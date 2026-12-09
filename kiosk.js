@@ -108,12 +108,12 @@ function wireProduct(ctx){
   const cards=ctx.data.nodes.filter(n=>n.n.startsWith('Размер /'));
   cards.forEach((n,i)=>hit(ctx,n,()=>{colaSize=i;cards.forEach(c=>{const el=ctx.els.get(c.id);el.style.outline=c.id===n.id?'4px solid #fab41e':'';el.style.outlineOffset='0px'});const photo=descendants(ctx,n.id).find(c=>c.im),hero=ctx.data.nodes.find(c=>c.n==='Фото товара');if(photo&&hero){ctx.els.get(hero.id).querySelector('img').src=photo.im.src;const el=ctx.els.get(photo.id);el.getAnimations().forEach(a=>a.cancel());if(effectMode===1)el.animate([{transform:'scale(1)',offset:0,easing:'ease-out'},{transform:'scale(1.1)',offset:150/350,easing:'ease-in-out'},{transform:'scale(1)',offset:1}],{duration:350})}setText(ctx,'Название товара',i?'Эвервесс Кола 0,5л':'Эвервесс Кола 0,4л');updateProduct()},'Выбрать '+(i?'0,5 л':'0,4 л')));
   const updateProduct=()=>{const cost=[149,179][colaSize??0]*draftQuantity;setText(ctx,'Количество',String(draftQuantity));for(const n of ctx.data.nodes.filter(n=>n.n==='Кнопка / Продолжить')){const el=ctx.els.get(n.id);el.style.background=colaSize===null?'#f1f1f1':'#fab41e';el.replaceChildren();const text=element('span','',colaSize===null?'В корзину за':`В корзину за ${fmt(cost)}`);Object.assign(text.style,{display:'grid',placeItems:'center',height:'100%',fontSize:'28px'});el.append(text);hit(ctx,n,colaSize===null?null:()=>{addItem({name:colaSize?'Эвервесс Кола 0,5л':'Эвервесс Кола 0,4л',price:[149,179][colaSize],quantity:draftQuantity,image:ctx.data.nodes.find(n=>n.n==='Фото товара')?.im?.src,kind:'cola',size:colaSize});show('525:15907')},'В корзину')} };
-  ctx.data.nodes.filter(n=>n.n==='Кнопка / Увеличить количество'||n.n==='Кнопка / Уменьшить количество').forEach(n=>hit(ctx,n,()=>{draftQuantity=Math.max(1,Math.min(5,draftQuantity+(n.n.includes('Увеличить')?1:-1)));updateProduct()},n.n));
+  ctx.data.nodes.filter(n=>n.n==='Кнопка / Увеличить количество'||n.n==='Кнопка / Уменьшить количество').forEach(n=>hit(ctx,n,()=>{draftQuantity=Math.max(1,Math.min(99,draftQuantity+(n.n.includes('Увеличить')?1:-1)));updateProduct()},n.n));
   updateProduct();
  }else if(id==='525:14536'){
   ctx.data.nodes.filter(n=>/^\d+ ₽$/.test(n.text||'')).forEach(n=>ctx.els.get(n.id).textContent=fmt(189*draftQuantity));
   ctx.data.nodes.filter(n=>n.n==='Кнопка / Продолжить').forEach(n=>hit(ctx,n,()=>{addItem({name:'Клубничный чай 0,5л',price:189,quantity:draftQuantity,image:ctx.data.nodes.find(n=>n.n==='Фото товара')?.im?.src,kind:'tea'});show('525:15907')},'В корзину'));
-  ctx.data.nodes.filter(n=>n.n==='Кнопка / Увеличить количество'||n.n==='Кнопка / Уменьшить количество').forEach(n=>hit(ctx,n,()=>{draftQuantity=Math.max(1,Math.min(5,draftQuantity+(n.n.includes('Увеличить')?1:-1)));setText(ctx,'Количество',String(draftQuantity));ctx.data.nodes.filter(n=>/^\d+ ₽$/.test(n.text||'')).forEach(n=>ctx.els.get(n.id).textContent=fmt(189*draftQuantity))},n.n));
+  ctx.data.nodes.filter(n=>n.n==='Кнопка / Увеличить количество'||n.n==='Кнопка / Уменьшить количество').forEach(n=>hit(ctx,n,()=>{draftQuantity=Math.max(1,Math.min(99,draftQuantity+(n.n.includes('Увеличить')?1:-1)));setText(ctx,'Количество',String(draftQuantity));ctx.data.nodes.filter(n=>/^\d+ ₽$/.test(n.text||'')).forEach(n=>ctx.els.get(n.id).textContent=fmt(189*draftQuantity))},n.n));
  }else{
   bindText(ctx,'Добавить',()=>openBurger());bindText(ctx,'Соусы',()=>openBurger(true,'sauce'));bindText(ctx,'Убрать',()=>openBurger(true,'remove'));
   // The working burger editor carries quantities and modifiers; draft states remain available for visual review.
@@ -132,7 +132,7 @@ function wireCart(ctx){
   row.append(img,element('h3','',item.name),element('p','description',item.description||''),element('strong','row-price',fmt(item.price*item.quantity)));
   const actions=element('div','row-actions');
   if(item.kind==='burger'){const edit=element('button','','Изменить');edit.onclick=()=>{editIndex=index;openBurger()};actions.append(edit)}
-  const counter=element('div','row-counter');for(const delta of [-1,1]){const b=element('button');const icon=element('img');icon.src=delta<0?'assets/icon1.svg':'assets/icon5.svg';b.append(icon);b.setAttribute('aria-label',(delta<0?'Уменьшить ':'Увеличить ')+item.name);b.disabled=delta>0&&item.quantity>=5;b.onclick=()=>{item.quantity+=delta;if(item.quantity===0)cart.splice(index,1);save();show(currentId)};if(delta>0)counter.append(element('span','',String(item.quantity)));counter.append(b)}actions.append(counter);row.append(actions);container.append(row);
+  const counter=element('div','row-counter');for(const delta of [-1,1]){const b=element('button');const icon=element('img');icon.src=delta<0?'assets/icon1.svg':'assets/icon5.svg';b.append(icon);b.setAttribute('aria-label',(delta<0?'Уменьшить ':'Увеличить ')+item.name);b.disabled=delta>0&&item.quantity>=99;b.onclick=()=>{item.quantity+=delta;if(item.quantity===0)cart.splice(index,1);save();show(currentId)};if(delta>0)counter.append(element('span','',String(item.quantity)));counter.append(b)}actions.append(counter);row.append(actions);container.append(row);
  });
  bindText(ctx,'Назад',()=>show('525:15907'));bindText(ctx,'Очистить корзину',cart.length?()=>{cart=[];save();show(currentId)}:null);
  bindText(ctx,'К оплате',cart.length?()=>show('580:19408'):null,'');setText(ctx,'Сумма к оплате',fmt(total()));
@@ -172,9 +172,10 @@ function wirePayment(ctx){bindText(ctx,'В корзину',()=>show('543:25245')
  const receipt=ctx.data.nodes.find(n=>n.n==='Действие / Электронный чек');if(receipt)hit(ctx,receipt,null,'Электронный чек','Нет экрана ввода адреса для чека');
 }
 function disableUnbound(ctx){for(const n of ctx.data.nodes.filter(n=>/^(Кнопка \/|Вкладка \/|Клавиша \/)/.test(n.n))){const el=ctx.els.get(n.id);if(!el.dataset.bound)hit(ctx,n,null,n.n,'Поведение или следующий экран не представлены')}}
-function show(id){
+function show(id,data=screens[id]){
  if(!screens[id])return;const oldScroll=document.querySelector('.catalog-scroll');if(oldScroll)catalogOffset=oldScroll.scrollTop;currentId=id;shell.hidden=true;currentContexts=[];screenHost.replaceChildren();
- const ctx=mount(screens[id],screenHost);document.title=screens[id].name+' — Киоск';
+ const ctx=mount(data,screenHost);document.title=screens[id].name+' — Киоск';
+ document.querySelectorAll('.catalog-scroll').forEach(el=>el.scrollTop=catalogOffset);
  if(!preview){
   currentContexts.forEach(wireCatalog);
   if(screens[id].name.includes('Экран товара')){draftQuantity=1;colaSize=id==='519:10617'?0:null;wireProduct(ctx)}
@@ -185,7 +186,6 @@ function show(id){
   if(id==='570:13159'){bindText(ctx,'Только бургер',()=>openBurger());bindText(ctx,'Собрать комбо',()=>{comboConfig=null;comboBurgerIndex=0;comboDrinkIndex=null;comboAsk=true;show('525:18670')})}
   currentContexts.forEach(context=>{context.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>{if(!context.els.get(n.id).dataset.bound)hit(context,n,null,'Информация о товаре')});disableUnbound(context)});
  }
- document.querySelectorAll('.catalog-scroll').forEach(el=>el.scrollTop=catalogOffset);
  history.replaceState(null,'','#screen='+encodeURIComponent(id));
 }
 function gallery(){stage.hidden=true;document.body.style.overflow='auto';const list=element('main');list.id='screen-gallery';list.append(element('h1','','Экраны Screens (Drafts)'));for(const d of Object.values(screens).filter(d=>d.name.includes('K-'))){const a=element('a','',d.name);a.href='./?preview=1#screen='+encodeURIComponent(d.id);list.append(a)}document.body.append(list)}

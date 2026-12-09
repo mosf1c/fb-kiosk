@@ -52,7 +52,7 @@ assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear
 (async()=>{
  const nodes=new Map(),messages=[],prepared=[];let resolveMenu,receive;
  const parent={postMessage:message=>messages.push(message)};
- const app={document:{querySelector(selector){if(!nodes.has(selector))nodes.set(selector,{style:{}});return nodes.get(selector);},querySelectorAll:()=>[]},
+ const app={document:{querySelector(selector){if(!nodes.has(selector))nodes.set(selector,{style:{},animate:()=>({cancel(){}})});return nodes.get(selector);},querySelectorAll:()=>[]},
   parent,window:{},location:{origin:'https://example.test'},innerWidth:1080,innerHeight:1920,
   fetch:()=>new Promise(resolve=>{resolveMenu=resolve;}),addEventListener:(name,fn)=>{if(name==='message')receive=fn;},
   setTimeout,clearTimeout,ProductPhysics:{clear(){}},prepared};
@@ -77,6 +77,7 @@ assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear
  assert.equal(attempted.length,3,'Blocked plus taps reach physics without selecting a mode');assert.equal(paid.querySelector('.price').textContent,'325 ₽');
  vm.runInContext('toggleIngredient(modifiers[1]);',app);assert.equal(removed.querySelector('.price').textContent,'0 ₽');assert.equal(removed.querySelector('button').textContent,'Вернуть');
  vm.runInContext('toggleIngredient(modifiers[1]);',app);assert.equal(removed.querySelector('.price').textContent,'Входит');assert.equal(removed.querySelector('button').textContent,'Удалить');
+ vm.runInContext('state.quantity=98;updateTotal();',app);nodes.get('#product-plus').onclick();assert.equal(vm.runInContext('state.quantity',app),99);assert.equal(nodes.get('#product-plus').disabled,true);nodes.get('#product-plus').onclick();assert.equal(vm.runInContext('state.quantity',app),99);assert.equal(vm.runInContext("state.counts.paid",app),5);
  assert.equal(nodes.get('.info').onclick,null);assert.ok(/class="info"[^>]* disabled/.test(fs.readFileSync('product.html','utf8')));
  const name=height=>({offsetHeight:height,style:{height:'50px'}}),rowNames=[name(50),name(25),name(25),name(25),name(25),name(25)];
  const rowCards=rowNames.map((title,i)=>({offsetTop:i<4?0:400,querySelector:()=>title}));
