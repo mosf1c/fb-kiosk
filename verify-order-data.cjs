@@ -73,6 +73,17 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split(
   const area=auth.els.get(number.id),mask=area.children[0],input=area.children[1];assert.equal(mask.children[0].textContent,'+7');assert.equal(mask.children[1].textContent,'\u202f');assert.equal(mask.children.map(span=>span.textContent).join(''),'+7\u202f('+((phone||'0000000000').slice(0,3))+')\u202f'+((phone||'0000000000').slice(3,6))+'-'+((phone||'0000000000').slice(6,8))+'-'+((phone||'0000000000').slice(8,10)));assert.equal(area.style.width,'456px');assert.equal(input.readOnly,['551:10748','551:11214'].includes(id));if(id==='551:10981')assert.ok(mask.children.every(span=>span.style.color==='#e95252'));else assert.equal(mask.children[0].style.color,'#111');
  }
  console.log('PASS: all five login states use the 520px phone field and Mono DEMO Medium; country prefix, masking, locked states and error colors preserved.');
+ vm.runInContext(fs.readFileSync('kiosk.js','utf8').match(/^const sections=.*;$/m)[0],ctx);
+ const catalog=screens['534:5853'],catalogView={data:catalog,map:new Map(catalog.nodes.map(n=>[n.id,n])),els:new Map(catalog.nodes.map(n=>[n.id,makeNode()]))},catalogContent=makeNode();catalogContent.append(catalogView.els.get(catalog.id));catalogView.els.get(catalog.id).isConnected=true;
+ const titles=catalog.nodes.filter(n=>n.n==='Название'&&n.text!==undefined),cards=catalog.nodes.filter(n=>n.w===232&&n.t==='INSTANCE');
+ for(const title of titles)catalogView.els.get(title.id).offsetHeight=title.h;
+ ctx.catalogViews=[catalogView];vm.runInContext('alignCatalogRows(catalogViews)',ctx);
+ for(const title of titles)assert.equal(catalogView.els.get(title.id).style.height,'50px');for(const card of cards)assert.equal(catalogView.els.get(card.id).style.height,'297px','Kinder and adjacent two-line cards must have equal heights');
+ assert.equal(catalogView.els.get(catalog.id).style.height,'404px');assert.equal(vm.runInContext("categoryY['Фирменные']",ctx),404);
+ for(const title of titles)catalogView.els.get(title.id).offsetHeight=25;vm.runInContext('alignCatalogRows(catalogViews)',ctx);
+ for(const title of titles)assert.equal(catalogView.els.get(title.id).style.height,'25px');for(const card of cards)assert.equal(catalogView.els.get(card.id).style.height,'272px');
+ assert.equal(catalogView.els.get(catalog.id).style.height,'379px');assert.equal(vm.runInContext("categoryY['Фирменные']",ctx),379);assert.equal(vm.runInContext("categoryY['БУРГЕРЫ']",ctx),379);
+ console.log('PASS: catalog rows share the tallest title and card height, shrink for one-line titles, and update category offsets.');
  console.log('PASS: independent quantity limit 99; modal background preservation and nested login; sidebar initial state without flash and subsequent animated expansion.');
  console.log('PASS: 96 models; all photos; catalog name coverage; immutable choices; cart editing; quantity totals; storage round-trip; combo extras; separate ancillary quantities, totals, serving, persistence and clearing; grouped modifiers, removals and combo component labels.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

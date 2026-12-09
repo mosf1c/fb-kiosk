@@ -186,6 +186,7 @@ function disableUnbound(ctx){for(const n of ctx.data.nodes.filter(n=>/^(Кноп
 function show(id,data=screens[id]){
  if(!screens[id])return;const oldScroll=document.querySelector('.catalog-scroll');if(oldScroll)catalogOffset=oldScroll.scrollTop;currentId=id;shell.hidden=true;currentContexts=[];screenHost.replaceChildren();
  const ctx=mount(data,screenHost);document.title=screens[id].name+' — Киоск';
+ if(!preview){const catalogContexts=[...currentContexts];alignCatalogRows(catalogContexts);document.fonts?.ready.then(()=>alignCatalogRows(catalogContexts));}
  document.querySelectorAll('.catalog-scroll').forEach(el=>el.scrollTop=catalogOffset);
  if(!preview){
   currentContexts.forEach(wireCatalog);
