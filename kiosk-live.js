@@ -185,7 +185,7 @@ function compactPayment(ctx){
 const detailedPayment=wirePayment;wirePayment=function(ctx){
  detailedPayment(ctx);compactPayment(ctx);
  for(const n of ctx.data.nodes.filter(n=>n.text==='Войти в аккаунт'))Object.assign(ctx.els.get(n.id).style,{textDecoration:'underline',textUnderlineOffset:'4px'});
- const earn=ctx.data.nodes.find(n=>n.n==='Начисление баллов');if(earn){const row=ctx.els.get(earn.id);Object.assign(row.style,{display:'flex',alignItems:'center',gap:'16px'});for(const n of (ctx.children.get(earn.id)||[]).slice().sort((a,b)=>a.x-b.x)){const child=ctx.els.get(n.id);Object.assign(child.style,{position:'relative',left:'auto',top:'auto',width:n.n==='Подпись / Начисление'?'auto':n.text!==undefined?'max-content':n.w+'px',flex:n.n==='Подпись / Начисление'?'1':'none',whiteSpace:'nowrap'});row.append(child);}}
+ const earn=ctx.data.nodes.find(n=>n.n==='Начисление баллов');if(earn){const row=ctx.els.get(earn.id);Object.assign(row.style,{display:'flex',alignItems:'center',gap:'8px'});for(const n of (ctx.children.get(earn.id)||[]).slice().sort((a,b)=>a.x-b.x)){const child=ctx.els.get(n.id);Object.assign(child.style,{position:'relative',left:'auto',top:'auto',width:n.n==='Подпись / Начисление'?'auto':n.text!==undefined?'max-content':n.w+'px',flex:n.n==='Подпись / Начисление'?'1':'none',whiteSpace:'nowrap'});row.append(child);}}
 };
 
 function renderCartComposition(item){const block=element('div','description');for(const line of KioskComposition.itemLines(item,products))block.append(element('div','composition-line'+(line.removed?' composition-removed':''),line.text));return block;}
