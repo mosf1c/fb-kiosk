@@ -62,8 +62,19 @@ function mountDrinks(parent,y){
 }
 function descendants(ctx,id){const out=[],queue=[...(ctx.children.get(id)||[])];for(let i=0;i<queue.length;i++){out.push(queue[i]);queue.push(...(ctx.children.get(queue[i].id)||[]))}return out;}
 function parentNode(ctx,n){return ctx.map.get(n.p)||n;}
+function fitTextControl(ctx,n){
+ const box=ctx.els.get(n.id),children=(ctx.children.get(n.id)||[]).filter(child=>ctx.els.get(child.id)?.parentElement===box),labels=children.filter(child=>child.text!==undefined);
+ if(labels.length!==1||labels[0].h>36||labels[0].text.includes('\n'))return;
+ const label=ctx.els.get(labels[0].id);label.style.whiteSpace='nowrap';label.style.overflowWrap='normal';
+ if(ctx.data.name==='Sidebar'||!(n.r>=24)||n.h>80||box.classList.contains('live-cta')||box.classList.contains('account-live')||['На подносе','С собой','Бургер','Закуска','Напиток'].includes(labels[0].text))return;
+ const ordered=[...children].sort((a,b)=>a.x-b.x);if(!ordered.length||ordered.some(child=>child.h>n.h))return;
+ const left=ordered[0].x,right=Math.max(0,n.w-Math.max(...ordered.map(child=>child.x+child.w))),gap=ordered.length>1?Math.max(0,ordered[1].x-ordered[0].x-ordered[0].w):0;
+ box.classList.add('content-button');Object.assign(box.style,{display:'flex',alignItems:'center',justifyContent:'center',width:'max-content',padding:`0 ${right}px 0 ${left}px`,gap:gap+'px'});
+ for(const child of ordered){const el=ctx.els.get(child.id);Object.assign(el.style,{position:'relative',left:'auto',top:'auto',flex:'none'});if(child.text!==undefined)el.style.width='max-content';box.append(el);}
+}
 function hit(ctx,n,fn,label,reason){
  if(!n)return;const e=ctx.els.get(n.id);if(!e)return;e.querySelector(':scope > .hit')?.remove();
+ fitTextControl(ctx,n);
  const b=element('button','hit');b.setAttribute('aria-label',label||n.n);b.disabled=!fn;e.classList.toggle('control-disabled',!fn);e.setAttribute('aria-disabled',String(!fn));
  if(n.n==='Кнопка / Информация о товаре')e.classList.add('info-control');
  if(reason){b.title=reason;e.classList.add('inactive')}else e.classList.remove('inactive');

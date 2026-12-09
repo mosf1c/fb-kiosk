@@ -35,6 +35,18 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('cart-composition.js','utf
  ctx.document={querySelector:()=>scroll};ctx.parentNode=(context,n)=>context.map.get(n.p)||n;ctx.hit=()=>{};ctx.sidebar=sidebar;
  vm.runInContext('wireCatalog(sidebar)',ctx);const sub=nodes.find(n=>n.n==='Подкатегории / Выбор раздела');assert.equal(sidebar.els.get(sub.id).style.height,'0px');assert.equal(sidebar.els.get(sub.id).style.transition,'none');
  scroll.scrollTop=692;listeners.get('scroll')();assert.equal(sidebar.els.get(sub.id).style.height,'350px');assert.notEqual(sidebar.els.get(sub.id).style.transition,'none');
+ const makeNode=(cls='',text='')=>{const classes=new Set(cls.split(' ').filter(Boolean)),node={style:{},textContent:text,children:[],classList:{add:(...names)=>names.forEach(n=>classes.add(n)),remove:(...names)=>names.forEach(n=>classes.delete(n)),contains:n=>classes.has(n)},append(...children){for(const child of children){if(child.parentElement)child.parentElement.children=child.parentElement.children.filter(n=>n!==child);node.children.push(child);child.parentElement=node;}},replaceChildren(...children){for(const child of node.children)child.parentElement=null;node.children=[];node.append(...children);}};return node;};
+ ctx.element=(tag,cls,text)=>makeNode(cls,text);ctx.phone='9999999980';sessionValues.set('kiosk-authorized','yes');
+ for(const [id,right]of [['544:25432','0px'],['525:15907','32px'],['525:17215','32px']]){
+  const data=screens[id],header={data,map:new Map(data.nodes.map(n=>[n.id,n])),els:new Map(data.nodes.map(n=>[n.id,makeNode()]))};ctx.currentId=id;ctx.header=header;
+  vm.runInContext('paintAccount(header)',ctx);const label=data.nodes.find(n=>n.text==='Программа лояльности'||n.text?.startsWith('+7 (***)')),button=header.els.get(label.p);
+  assert.equal(button.style.width,'max-content');assert.equal(button.style.left,'auto');assert.equal(button.style.right,right);assert.equal(button.children[0].textContent,'+7 (***) ***-99-80');assert.ok(button.children[1].classList.contains('account-live-balance'));
+ }
+ vm.runInContext(fs.readFileSync('kiosk.js','utf8').split('function fitTextControl(ctx,n){')[1].split('function hit(ctx,')[0].replace(/^/,'function fitTextControl(ctx,n){'),ctx);
+ const buttonNode=screens['544:25432'].nodes.find(n=>n.id==='544:25440'),buttonChildren=screens['544:25432'].nodes.filter(n=>n.p===buttonNode.id),control=makeNode();
+ const controls={data:{name:'Cart'},children:new Map([[buttonNode.id,buttonChildren]]),els:new Map([[buttonNode.id,control],...buttonChildren.map(n=>[n.id,makeNode('',n.text)] )])};for(const child of buttonChildren)control.append(controls.els.get(child.id));ctx.controls=controls;ctx.controlNode=buttonNode;
+ vm.runInContext('fitTextControl(controls,controlNode)',ctx);assert.equal(control.style.width,'max-content');assert.equal(control.style.padding,'0 32px 0 24px');assert.equal(control.style.gap,'16px');const buttonLabel=controls.els.get(buttonChildren.find(n=>n.text).id);assert.equal(buttonLabel.style.whiteSpace,'nowrap');assert.equal(buttonLabel.style.width,'max-content');
+ console.log('PASS: loyalty button hugs text on all header variants and retains its right edge; text buttons retain design padding and prevent wrapping.');
  console.log('PASS: independent quantity limit 99; modal background preservation and nested login; sidebar initial state without flash and subsequent animated expansion.');
  console.log('PASS: 94 models; all photos; catalog name coverage; immutable choices; cart editing; quantity totals; storage round-trip; combo extras; separate ancillary quantities, totals, serving, persistence and clearing; grouped modifiers, removals and combo component labels.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

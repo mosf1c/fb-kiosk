@@ -45,3 +45,6 @@ button:disabled,button:disabled .cta-content,button:disabled .cta-content *{colo
 .modifiers{align-items:flex-start}
 .modifiers .card .name{height:auto;min-height:25px;max-height:50px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .info:disabled{color:var(--yellow)!important}
+
+button{white-space:nowrap}
+.card .add-button,.card .remove-button{min-width:max-content;padding:0 24px}

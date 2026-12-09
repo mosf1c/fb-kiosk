@@ -166,9 +166,11 @@ function logout(){clearTimeout(authTimer);sessionStorage.removeItem('kiosk-autho
 function paintAccount(ctx){
  const active=sessionStorage.getItem('kiosk-authorized')==='yes',masked=()=>'+7 (***) ***-'+(phone.slice(-4,-2)||'**')+'-'+(phone.slice(-2)||'**');
  for(const n of ctx.data.nodes.filter(n=>n.text==='Программа лояльности'||n.text?.startsWith('+7 (***)'))){
-  const parent=ctx.map.get(n.p);if(!parent||parent.w<250||parent.h>100)continue;const box=ctx.els.get(parent.id);
-  if(active){if(n.text==='Программа лояльности'){box.replaceChildren();box.classList.add('account-live');box.style.left=(parent.x+parent.w-335)+'px';box.style.width='335px';const num=element('span','account-live-number',masked()),balance=element('span','account-live-balance','1392'),im=element('img');im.src=screens[currentId].name.includes('Корзина')?'assets/figma-header-coins.svg':'assets/draft-525_17264.svg';im.alt='Баллы';balance.append(im);box.append(num,balance);}else ctx.els.get(n.id).textContent=masked();hit(ctx,parent,logout,'Выйти из программы лояльности');}
-  else if(n.text?.startsWith('+7 (***)')){box.replaceChildren();box.classList.remove('account-live');Object.assign(box.style,{background:'#fab41e',boxShadow:'none',outline:'none',border:'0',display:'grid',placeItems:'center',fontSize:'21px'});box.append(element('span','','Программа лояльности'));hit(ctx,parent,()=>show('545:26180'),'Программа лояльности');}
+  const parent=ctx.map.get(n.p);if(!parent||parent.w<250||parent.h>100)continue;const box=ctx.els.get(parent.id),owner=ctx.map.get(parent.p);
+  box.replaceChildren();box.classList.remove('account-live','account-guest');box.classList.add(active?'account-live':'account-guest');
+  Object.assign(box.style,{left:'auto',right:((owner?.w||1080)-parent.x-parent.w)+'px',width:'max-content',fontSize:'21px',fontWeight:'500',lineHeight:'26px',border:'0',outline:'none',boxShadow:active?'inset 0 0 0 4px #fab41e':'none',background:active?'#fff':'#fab41e'});
+  if(active){const num=element('span','account-live-number',masked()),balance=element('span','account-live-balance','1392'),im=element('img');im.src=screens[currentId].name.includes('Корзина')?'assets/figma-header-coins.svg':'assets/draft-525_17264.svg';im.alt='Баллы';balance.append(im);box.append(num,balance);hit(ctx,parent,logout,'Выйти из программы лояльности');}
+  else{box.append(element('span','account-guest-label','Программа лояльности'));hit(ctx,parent,()=>show('545:26180'),'Программа лояльности');}
  }
 }
 function compactPayment(ctx){
