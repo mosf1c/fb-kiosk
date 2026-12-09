@@ -4,7 +4,7 @@
 <body>
 <main id="kiosk">
   <section class="product" aria-label="Карточка товара">
-    <button class="info" aria-label="Информация о товаре">i</button>
+    <button class="info" aria-label="Информация о товаре" disabled aria-disabled="true">i</button>
     <button class="close" aria-label="Закрыть карточку"><img src="assets/icon4.svg" alt=""></button>
     <div class="hero"><img id="hero" src="assets/d65d0e9510a97d3a0ebbeb5d4904f3c99561462f.png" alt="Праймбургер" draggable="false"></div>
     <h1 id="title">Праймбургер</h1>
@@ -27,14 +27,6 @@
     <button id="cart" disabled>В корзину за</button>
   </footer>
   <div id="toast" role="status"></div>
-  <dialog id="information" aria-labelledby="info-title">
-    <h2 id="info-title">Анимация нажатия</h2>
-    <fieldset class="animation-options"><legend>Выберите вариант</legend>
-      <label><input type="radio" name="animation-mode" value="1" checked><span><b>1 · Масштабирование</b><small>Фото и количество увеличиваются или уменьшаются</small></span></label>
-      <label><input type="radio" name="animation-mode" value="2"><span><b>2 · Разброс продуктов</b><small>Шесть нажатий на + за секунду при количестве 5 запускают разброс. Без касаний объекты исчезнут через 5 секунд.</small></span></label>
-    </fieldset>
-    <button id="dismiss-info">Готово</button>
-  </dialog>
 </main>
 <script src="assets/matter.min.js"></script>
 <script src="physics.js"></script>

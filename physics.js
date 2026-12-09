@@ -22,7 +22,7 @@ const ProductPhysics=(()=>{
     if(!photo)return;
     const now=performance.now(),recent=(attempts.get(photo)||[]).filter(t=>now-t<1000);
     recent.push(now);attempts.set(photo,recent);
-    if(recent.length>5){attempts.delete(photo);explode(photo);}
+    if(recent.length>=3){attempts.delete(photo);explode(photo);}
   }
   function texture(photo){
     const key=photo.currentSrc;

@@ -20,7 +20,7 @@ function openProduct(p,item=null,kind='cart',tab){
   const close=element('button','loading-close');close.setAttribute('aria-label','Закрыть карточку');const icon=element('img');icon.src='assets/icon4.svg';close.append(icon);close.onclick=()=>{productFrame.contentWindow.postMessage({type:'cancel-product'},location.origin);closeProductShell();};loading.append(close);shell.append(loading);
  }
  loading.querySelector('.loading-error').hidden=true;shell.classList.add('product-loading');shell.hidden=false;
- const send=()=>{if(requestId!==productRequest||shell.hidden)return;productFrame.contentWindow.postMessage({type:'prepare-product',requestId,product:p,item,context:kind,tab},location.origin);productFrame.contentWindow.postMessage({type:'set-animation-mode',mode:effectMode},location.origin);};
+ const send=()=>{if(requestId!==productRequest||shell.hidden)return;productFrame.contentWindow.postMessage({type:'prepare-product',requestId,product:p,item,context:kind,tab},location.origin);};
  productFrame.onload=send;send();
 }
 function openBurger(reset=true,tab){const item=editIndex!==null?cart[editIndex]:null;openProduct(findProduct('Праймбургер'),item,'cart',tab);}

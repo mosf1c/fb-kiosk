@@ -102,7 +102,7 @@ let draftQuantity=1,colaSize=null;
 function wireProduct(ctx){
  const id=ctx.data.id;
  ctx.data.nodes.filter(n=>n.n==='Кнопка / Назад'||n.n==='Кнопка / Закрыть').forEach(n=>hit(ctx,n,()=>show('525:15907'),'Назад'));
- ctx.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>hit(ctx,n,openSettings,'Настройки анимации'));
+ ctx.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>hit(ctx,n,null,'Информация о товаре'));
  if(id==='525:18531'||id==='519:10617'){
   const cards=ctx.data.nodes.filter(n=>n.n.startsWith('Размер /'));
   cards.forEach((n,i)=>hit(ctx,n,()=>{colaSize=i;cards.forEach(c=>{const el=ctx.els.get(c.id);el.style.outline=c.id===n.id?'4px solid #fab41e':'';el.style.outlineOffset='0px'});const photo=descendants(ctx,n.id).find(c=>c.im),hero=ctx.data.nodes.find(c=>c.n==='Фото товара');if(photo&&hero){ctx.els.get(hero.id).querySelector('img').src=photo.im.src;const el=ctx.els.get(photo.id);el.getAnimations().forEach(a=>a.cancel());if(effectMode===1)el.animate([{transform:'scale(1)',offset:0,easing:'ease-out'},{transform:'scale(1.1)',offset:150/350,easing:'ease-in-out'},{transform:'scale(1)',offset:1}],{duration:350})}setText(ctx,'Название товара',i?'Эвервесс Кола 0,5л':'Эвервесс Кола 0,4л');updateProduct()},'Выбрать '+(i?'0,5 л':'0,4 л')));
@@ -122,11 +122,7 @@ function wireProduct(ctx){
 function addItem(item){if(editIndex!==null){cart[editIndex]=item;editIndex=null}else cart.push(item);save();}
 function openBurger(reset=true,tab){shell.hidden=false;if(reset)productFrame.contentWindow.postMessage({type:'prepare-product',item:editIndex!==null?cart[editIndex]:null,tab},location.origin);}
 function openComboBurger(){editingCombo=true;shell.hidden=false;productFrame.contentWindow.postMessage({type:'prepare-product',item:comboConfig?{config:comboConfig}:null,tab:'add'},location.origin)}
-function openSettings(){
- let dialog=document.querySelector('#settings');
- if(!dialog){dialog=element('dialog');dialog.id='settings';dialog.innerHTML='<h2>Анимация нажатия</h2><label><input type="radio" name="main-animation" value="1" checked> 1 · Масштабирование</label><label><input type="radio" name="main-animation" value="2"> 2 · Разброс продуктов</label><p>Разброс запускается после шести нажатий на + за секунду при количестве 5. Без касаний объекты исчезнут через 5 секунд.</p><button>Готово</button>';document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.querySelectorAll('input').forEach(input=>input.onchange=()=>{effectMode=Number(input.value);productFrame.contentWindow.postMessage({type:'set-animation-mode',mode:effectMode},location.origin)});}
- dialog.querySelectorAll('input').forEach(input=>input.checked=Number(input.value)===effectMode);dialog.showModal();
-}
+
 function wireCart(ctx){
  const scroll=ctx.data.nodes.find(n=>n.n==='Корзина / Вертикальная прокрутка');if(!scroll)return;
  const container=ctx.els.get(scroll.id);container.replaceChildren();container.classList.add('live-cart-list');
@@ -186,7 +182,7 @@ function show(id){
   if(screens[id].name.includes('K-030'))wireCombo(ctx);
   if(screens[id].name.includes('K-070'))wirePayment(ctx);
   if(id==='570:13159'){bindText(ctx,'Только бургер',()=>openBurger());bindText(ctx,'Собрать комбо',()=>{comboConfig=null;comboBurgerIndex=0;comboDrinkIndex=null;comboAsk=true;show('525:18670')})}
-  currentContexts.forEach(context=>{context.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>{if(!context.els.get(n.id).dataset.bound)hit(context,n,openSettings,'Настройки анимации')});disableUnbound(context)});
+  currentContexts.forEach(context=>{context.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>{if(!context.els.get(n.id).dataset.bound)hit(context,n,null,'Информация о товаре')});disableUnbound(context)});
  }
  document.querySelectorAll('.catalog-scroll').forEach(el=>el.scrollTop=catalogOffset);
  history.replaceState(null,'','#screen='+encodeURIComponent(id));

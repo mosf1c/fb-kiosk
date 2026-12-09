@@ -30,8 +30,8 @@ const api=ctx.testPhysics;
 const photo=name=>({complete:true,naturalWidth:192,naturalHeight:144,currentSrc:name,classList:{add(){throw Error('Source photo must stay visible');}},getBoundingClientRect:()=>({left:200,top:800,width:192,height:144})});
 const a=photo('a'),b=photo('b');
 function advance(ms){now+=ms;for(const [key,timer]of [...timers])if(timer.at<=now){timers.delete(key);timer.fn();}}
-function burst(source){for(let i=0;i<6;i++){api.attempt(source);advance(100);}}
-for(let i=0;i<5;i++){api.attempt(a);advance(100);}assert.equal(engines.length,0);
+function burst(source){for(let i=0;i<3;i++){api.attempt(source);advance(100);}}
+for(let i=0;i<2;i++){api.attempt(a);advance(100);}assert.equal(engines.length,0);
 api.attempt(a);assert.equal(engines.length,1);assert.equal(engines[0].world.bodies.filter(b=>!b.isStatic).length,5);
 assert.ok(engines[0].world.bodies.filter(b=>!b.isStatic).every(b=>b.restitution<=.2&&b.density>=.006));
 // Another modifier must immediately replace collision bodies, even while old sprites fade.
@@ -43,8 +43,8 @@ advance(4000);const active=layers.at(-1),piece=active.children[0];
 piece.fire('pointerdown',{button:0,pointerId:1,clientX:200,clientY:800,preventDefault(){},stopPropagation(){}});
 advance(4999);assert.equal(engines[1].world.bodies.filter(b=>!b.isStatic).length,5);
 advance(1);assert.equal(engines[1].world.bodies.length,0);assert.ok(active.classList.contains('retiring'));
-const previous=engines.length;for(let i=0;i<6;i++){api.attempt(a);advance(210);}assert.equal(engines.length,previous,'Six slow taps must not trigger');
-api.clear();for(let i=0;i<5;i++)api.attempt(a);api.clear();api.attempt(a);assert.equal(engines.length,previous,'Closing a card resets the tap window');
+const previous=engines.length;for(let i=0;i<3;i++){api.attempt(a);advance(510);}assert.equal(engines.length,previous,'Three slow taps must not trigger');
+api.clear();for(let i=0;i<2;i++)api.attempt(a);api.clear();api.attempt(a);assert.equal(engines.length,previous,'Closing a card resets the tap window');
 burst(a);const finalEngine=engines.at(-1);for(let i=0;i<4;i++){const pending=[...frames.values()];frames.clear();now+=16;for(const fn of pending)fn(now);}
 assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear();
 
@@ -62,5 +62,22 @@ assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear
  assert.deepEqual(prepared,['new']);assert.deepEqual(messages.map(m=>m.requestId),[2]);assert.equal(messages[0].type,'product-ready');
  const cancelled=request(3,'cancelled');await receive({origin:app.location.origin,source:parent,data:{type:'cancel-product'}});await cancelled;
  assert.deepEqual(prepared,['new']);
+ // Real quantity handlers must update both the modifier price and the order total.
+ const cards=new Map(),attempted=[];
+ function card(index){const parts=new Map(),node=()=>({style:{},classList:{toggle(){}},setAttribute(){},animate:()=>({cancel(){}})});const result={classList:{toggle(){}},querySelector(selector){if(!parts.has(selector))parts.set(selector,node());return parts.get(selector);},querySelectorAll:()=>[]};cards.set('mod-'+index,result);return result;}
+ const paid=card(0),removed=card(1);
+ app.document.getElementById=id=>cards.get(id);app.ProductPhysics.attempt=p=>attempted.push(p);
+ app.renderKioskCta=(button,label,price)=>{button.textContent=price;};
+ vm.runInContext("modifiers=[{id:'paid',index:0,price:65,max:5,group:'add'},{id:'remove',index:1,price:0,group:'remove'}];sizes=[{price:100}];state={size:0,quantity:1,counts:{},excluded:{}};paintModifier(modifiers[0]);",app);
+ assert.equal(paid.querySelector('.price').textContent,'65 ₽');
+ vm.runInContext('changeModifier(modifiers[0],1);changeModifier(modifiers[0],1);',app);
+ assert.equal(paid.querySelector('.price').textContent,'130 ₽');assert.equal(nodes.get('#cart').textContent,'230 ₽');
+ vm.runInContext('changeModifier(modifiers[0],-1);',app);assert.equal(paid.querySelector('.price').textContent,'65 ₽');
+ vm.runInContext('for(let i=0;i<4;i++)changeModifier(modifiers[0],1);for(let i=0;i<3;i++)changeModifier(modifiers[0],1);',app);
+ assert.equal(attempted.length,3,'Blocked plus taps reach physics without selecting a mode');assert.equal(paid.querySelector('.price').textContent,'325 ₽');
+ vm.runInContext('toggleIngredient(modifiers[1]);',app);assert.equal(removed.querySelector('.price').textContent,'0 ₽');assert.equal(removed.querySelector('button').textContent,'Вернуть');
+ vm.runInContext('toggleIngredient(modifiers[1]);',app);assert.equal(removed.querySelector('.price').textContent,'Входит');assert.equal(removed.querySelector('button').textContent,'Удалить');
+ assert.equal(nodes.get('.info').onclick,null);assert.ok(/class="info"[^>]* disabled/.test(fs.readFileSync('product.html','utf8')));
  console.log('PASS: rapid-tap threshold; heavier physics; five active bodies; immediate collision cleanup; inactivity and pointer reset; source photo retained; request ordering and cancellation.');
+ console.log('PASS: modifier subtotal and cart total; default burst path; removal/restore labels and prices; Info disabled.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
