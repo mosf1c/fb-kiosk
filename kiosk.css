@@ -72,3 +72,5 @@ button{white-space:nowrap}
 .cart-extra-counter{justify-content:space-between}
 .cart-extra-counter span{width:48px;flex:none}
 .cart-upsells[hidden],.cart-upsell-heading[hidden]{display:none!important}
+
+.payment-earned-value{display:inline-flex;align-items:center;gap:8px;flex:none;white-space:nowrap}

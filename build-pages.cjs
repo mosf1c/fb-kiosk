@@ -19,5 +19,19 @@ for (const file of files) {
   fs.copyFileSync(path.join(root, file), destination);
 }
 fs.cpSync(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true, dereference: false });
+// Version runtime URLs so Pages' ten-minute asset cache cannot mix releases.
+const revision = require('node:crypto').createHash('sha256');
+for (const file of files) revision.update(file).update(fs.readFileSync(path.join(root, file)));
+const version = revision.digest('hex').slice(0, 12);
+for (const file of files) {
+  const destination = path.join(output, file);
+  if (file.endsWith('.html')) {
+    const html = fs.readFileSync(destination, 'utf8').replace(/\b(src|href)="([^"?:]+\.(?:js|css|html))"/g, (_, attribute, url) => `${attribute}="${url}?v=${version}"`);
+    fs.writeFileSync(destination, html);
+  } else if (file.endsWith('.js')) {
+    const code = fs.readFileSync(destination, 'utf8').replace(/fetch\((['"])(draft-data\/[^'"]+\.json)\1\)/g, (_, quote, url) => `fetch(${quote}${url}?v=${version}${quote})`);
+    fs.writeFileSync(destination, code);
+  }
+}
 fs.writeFileSync(path.join(output, '.nojekyll'), '');
 console.log('Static site built in dist/ (no application server required).');
