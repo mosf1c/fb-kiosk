@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="280" height="157" viewBox="0 0 280 157" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Vector 189">
+<use xlink:href="#stroke0_0_4" fill="white"/>
+<mask id="stroke1_0_4" maskUnits="userSpaceOnUse" x="0" y="0" width="280" height="157" fill="black">
+<rect fill="white" width="280" height="157"/>
+<use xlink:href="#stroke0_0_4"/>
+</mask>
+<path d="M28 15H131L142 4L153 15H252C265.255 15 276 25.7452 276 39V129C276 142.255 265.255 153 252 153H28C14.7452 153 4 142.255 4 129V39C4 25.7452 14.7452 15 28 15Z" stroke-width="8" stroke-linejoin="round" stroke="#F1F1F1" mask="url(#stroke1_0_4)"/>
+</g>
+<defs>
+<path id="stroke0_0_4" d="M131 15H28C14.7452 15 4 25.7452 4 39V129C4 142.255 14.7452 153 28 153H252C265.255 153 276 142.255 276 129V39C276 25.7452 265.255 15 252 15H153L142 4L131 15Z"/>
+</defs>
+</svg>

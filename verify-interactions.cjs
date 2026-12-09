@@ -78,6 +78,39 @@ assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear
  vm.runInContext('toggleIngredient(modifiers[1]);',app);assert.equal(removed.querySelector('.price').textContent,'0 ₽');assert.equal(removed.querySelector('button').textContent,'Вернуть');
  vm.runInContext('toggleIngredient(modifiers[1]);',app);assert.equal(removed.querySelector('.price').textContent,'Входит');assert.equal(removed.querySelector('button').textContent,'Удалить');
  assert.equal(nodes.get('.info').onclick,null);assert.ok(/class="info"[^>]* disabled/.test(fs.readFileSync('product.html','utf8')));
+ const name=height=>({offsetHeight:height,style:{height:'50px'}}),rowNames=[name(50),name(25),name(25),name(25),name(25),name(25)];
+ const rowCards=rowNames.map((title,i)=>({offsetTop:i<4?0:400,querySelector:()=>title}));
+ app.document.querySelectorAll=selector=>selector==='.panel.modifiers:not([hidden])'?[{querySelectorAll:()=>rowCards}]:[];
+ vm.runInContext('alignModifierRows()',app);
+ assert.deepEqual(rowNames.map(n=>n.style.height),['50px','50px','50px','50px','25px','25px']);
+ rowNames.forEach(n=>n.offsetHeight=25);vm.runInContext('alignModifierRows()',app);assert.ok(rowNames.every(n=>n.style.height==='25px'),'A row of short names must shrink back to one line');
  console.log('PASS: rapid-tap threshold; heavier physics; five active bodies; immediate collision cleanup; inactivity and pointer reset; source photo retained; request ordering and cancellation.');
  console.log('PASS: modifier subtotal and cart total; default burst path; removal/restore labels and prices; Info disabled.');
+ console.log('PASS: title heights are shared within each row and shrink for single-line rows.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+// Confirmation controls are exercised without a browser; no mutation before explicit Yes.
+{
+ const make=()=>{const n=new Surface('div');n.append=(...children)=>{for(const child of children)Surface.prototype.append.call(n,child);};n.isConnected=true;n.focus=()=>{};n.contains=target=>target===n||n.children.some(child=>child.contains(target));return n;};
+ const stage=make();stage.getBoundingClientRect=()=>({left:0,top:0,width:1080,height:1920});
+ const anchor=make();anchor.getBoundingClientRect=()=>({left:856,top:611,width:56,height:56,bottom:667});
+ const cartContext={AbortController,document:{addEventListener(){}},addEventListener(){},stage,
+  element(tag,cls,text){const n=make();n.className=cls||'';n.textContent=text;return n;},
+  localStorage:{getItem:()=>null,setItem(){}},sessionStorage:{getItem:()=>null},products:require('./draft-data/products.json'),cart:[{quantity:1,price:499}],editIndex:null,currentId:'cart',save(){},show(){}};
+ vm.createContext(cartContext);vm.runInContext(fs.readFileSync('cart-extras.js','utf8'),cartContext);cartContext.anchor=anchor;
+ vm.runInContext("confirmCartAction(anchor,'Удалить товар?',()=>cart.splice(0,1));",cartContext);
+ assert.equal(cartContext.cart.length,1);let popup=stage.children.at(-1);
+ assert.equal(popup.style.left,'744px');assert.equal(popup.style.top,'679px');
+ popup.children[1].children[0].onclick();assert.equal(cartContext.cart.length,1);assert.ok(popup.removed);
+ vm.runInContext("confirmCartAction(anchor,'Удалить товар?',()=>cart.splice(0,1));",cartContext);
+ stage.children.at(-1).children[1].children[1].onclick();assert.equal(cartContext.cart.length,0);
+ cartContext.cart=[{quantity:1,price:499}];vm.runInContext("setCartExtra('napkin',2);requestClearCart(anchor);",cartContext);
+ assert.equal(cartContext.cart.length,1);assert.equal(vm.runInContext('cartExtras.napkin',cartContext),2);
+ stage.children.at(-1).children[1].children[1].onclick();assert.equal(cartContext.cart.length,0);assert.equal(vm.runInContext('cartExtras.napkin',cartContext),0);
+ vm.runInContext("confirmCartAction(anchor,'Удалить товар?',()=>{});",cartContext);const first=stage.children.at(-1);
+ vm.runInContext("confirmCartAction(anchor,'Очистить корзину?',()=>{});",cartContext);assert.ok(first.removed);vm.runInContext('dismissCartConfirmation()',cartContext);
+ assert.equal(vm.runInContext("canCustomizeProduct(products.find(p=>p.id==='P050'))",cartContext),false);
+ assert.equal(vm.runInContext("canCustomizeProduct(products.find(p=>p.id==='P007'))",cartContext),true);
+ assert.equal(vm.runInContext("canCustomizeProduct(products.find(p=>p.id==='P052'))",cartContext),true);
+ console.log('PASS: confirmation placement and cancellation; explicit deletion and cart clearing; at most one prompt; ready-made products cannot be edited.');
+}

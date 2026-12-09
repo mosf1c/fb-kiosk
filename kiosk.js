@@ -65,6 +65,7 @@ function parentNode(ctx,n){return ctx.map.get(n.p)||n;}
 function hit(ctx,n,fn,label,reason){
  if(!n)return;const e=ctx.els.get(n.id);if(!e)return;e.querySelector(':scope > .hit')?.remove();
  const b=element('button','hit');b.setAttribute('aria-label',label||n.n);b.disabled=!fn;e.classList.toggle('control-disabled',!fn);e.setAttribute('aria-disabled',String(!fn));
+ if(n.n==='Кнопка / Информация о товаре')e.classList.add('info-control');
  if(reason){b.title=reason;e.classList.add('inactive')}else e.classList.remove('inactive');
  if(fn)b.onclick=ev=>{ev.stopPropagation();if(!b.disabled)fn(ev)};e.append(b);e.dataset.bound='true';
 }

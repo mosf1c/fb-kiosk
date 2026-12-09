@@ -43,3 +43,10 @@ button:disabled,button:disabled .cta-content,button:disabled .cta-content *{colo
 .loading-footer i:last-child{flex:1}
 .loading-close{position:absolute;right:68px;top:68px;width:64px;height:64px;border-radius:50%;background:#f1f1f1;display:grid;place-items:center}
 .loading-error{position:absolute;top:1200px;left:100px;width:808px;text-align:center;font-size:24px;line-height:30px}
+.info-control.control-disabled .node-text{color:#fab41e!important}
+.row-counter button:disabled,.cart-extra-counter button:disabled{opacity:1}
+.cart-confirmation{position:absolute;z-index:300;width:280px;height:157px;background:url('assets/cart-confirm-outline.svg') no-repeat center;isolation:isolate}
+.cart-confirmation>strong{position:absolute;left:20px;top:39px;width:240px;font-size:21px;font-weight:500;line-height:26px;text-align:center}
+.cart-confirmation-actions{position:absolute;left:20px;bottom:20px;width:240px;height:56px;display:flex;gap:16px}
+.cart-confirmation button{width:112px;height:56px;border:0;border-radius:60px;background:#f1f1f1;color:#111;font-size:21px;font-weight:700;line-height:26px}
+.cart-confirmation button.confirm-yes{background:#e65f5f;color:#fff}
