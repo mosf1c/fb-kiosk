@@ -56,7 +56,7 @@ assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear
   parent,window:{},location:{origin:'https://example.test'},innerWidth:1080,innerHeight:1920,
   fetch:()=>new Promise(resolve=>{resolveMenu=resolve;}),addEventListener:(name,fn)=>{if(name==='message')receive=fn;},
   setTimeout,clearTimeout,ProductPhysics:{clear(){}},prepared};
- vm.createContext(app);vm.runInContext(fs.readFileSync('app.js','utf8'),app);vm.runInContext('prepare=(product)=>prepared.push(product.id);',app);
+ vm.createContext(app);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split('window.renderKioskCta=')[0],app);vm.runInContext(fs.readFileSync('app.js','utf8'),app);vm.runInContext('prepare=(product)=>prepared.push(product.id);',app);
  const request=(id,product)=>receive({origin:app.location.origin,source:parent,data:{type:'prepare-product',requestId:id,product:{id:product}}});
  const first=request(1,'old'),second=request(2,'new');resolveMenu({ok:true,json:async()=>[]});await Promise.all([first,second]);
  assert.deepEqual(prepared,['new']);assert.deepEqual(messages.map(m=>m.requestId),[2]);assert.equal(messages[0].type,'product-ready');

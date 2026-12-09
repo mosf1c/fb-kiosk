@@ -8,10 +8,10 @@ let catalogOffset=0,editingCombo=false,comboConfig=null,comboAsk=true,comboBurge
 let burgersExpanded=false,requestedCategory=null;
 const sections=[['534:5853',0],['534:5863',692],['534:5886',2298],['534:5897',2965],['534:5909',3657],['534:5920',4374],['534:5928',4778],['534:5938',5470],['534:5949',6162],['534:5960',6879],['534:5967',7258],['534:5986',8526],['534:5993',8905],['534:6024',11137],['534:6038',12142]];
 const categoryY={'НОВИНКИ':0,'БУРГЕРЫ':692,'Фирменные':692,'С курицей и рыбой':2298,'Стандартные':2965,'Джуниор':3657,'Special':4374,'ЗАКУСКИ':4778,'РОЛЛЫ':5470,'КАРТОШКА':6162,'САЛАТЫ':6879,'КОМБО':7258,'АКЦИИ':8526,'НАПИТКИ':8905,'СОУСЫ':11137,'РАЗНОЕ':12142};
-const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+const fmt=n=>formatKioskNumber(n)+' ₽';
 const total=()=>cart.reduce((sum,p)=>sum+p.price*p.quantity,0)+cartExtrasTotal();
 function save(){try{localStorage.setItem('kiosk-draft-cart',JSON.stringify(cart))}catch{}}
-function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=formatKioskText(text);return e;}
 function fit(){const scale=Math.min(innerWidth/1080,innerHeight/1920);stage.style.transform=`scale(${scale})`;stage.style.left=(innerWidth-1080*scale)/2+'px';stage.style.top=(innerHeight-1920*scale)/2+'px'}
 addEventListener('resize',fit);fit();
 function mount(data,parent){
@@ -24,7 +24,7 @@ function mount(data,parent){
   if(n.clip)s.overflow='hidden';if(n.z!==undefined)s.zIndex=n.z;
   if(n.asset)s.opacity='1';
   if(n.text!==undefined){
-   e.textContent=n.text.replace(/\u2028/g,'\n');s.color=n.bg||'#111';s.fontSize=n.fs+'px';s.fontWeight=/Black|Heavy/.test(n.font?.style)?900:/Bold/.test(n.font?.style)?700:500;
+   e.textContent=formatKioskText(n.text.replace(/\u2028/g,'\n'));s.color=n.bg||'#111';s.fontSize=n.fs+'px';s.fontWeight=/Black|Heavy/.test(n.font?.style)?900:/Bold/.test(n.font?.style)?700:500;
    s.textAlign=(n.align||'LEFT').toLowerCase();s.lineHeight=n.lh?.unit==='PIXELS'?n.lh.value+'px':n.lh?.unit==='PERCENT'?n.lh.value/100:1.2;
    s.justifyContent=n.va==='CENTER'?'center':n.va==='BOTTOM'?'flex-end':'flex-start';
    if(n.ls?.unit==='PIXELS')s.letterSpacing=n.ls.value+'px';
@@ -66,7 +66,7 @@ function fitTextControl(ctx,n){
  const box=ctx.els.get(n.id),children=(ctx.children.get(n.id)||[]).filter(child=>ctx.els.get(child.id)?.parentElement===box),labels=children.filter(child=>child.text!==undefined);
  if(labels.length!==1||labels[0].h>36||labels[0].text.includes('\n'))return;
  const label=ctx.els.get(labels[0].id);label.style.whiteSpace='nowrap';label.style.overflowWrap='normal';
- if(ctx.data.name==='Sidebar'||!(n.r>=24)||n.h>80||box.classList.contains('live-cta')||box.classList.contains('account-live')||['На подносе','С собой','Бургер','Закуска','Напиток'].includes(labels[0].text))return;
+ if(['Активировать промокод','Действие / Электронный чек'].includes(n.n)||ctx.data.name==='Sidebar'||!(n.r>=24)||n.h>80||box.classList.contains('live-cta')||box.classList.contains('account-live')||['На подносе','С собой','Бургер','Закуска','Напиток'].includes(labels[0].text))return;
  const ordered=[...children].sort((a,b)=>a.x-b.x);if(!ordered.length||ordered.some(child=>child.h>n.h))return;
  const left=ordered[0].x,right=Math.max(0,n.w-Math.max(...ordered.map(child=>child.x+child.w))),gap=ordered.length>1?Math.max(0,ordered[1].x-ordered[0].x-ordered[0].w):0;
  box.classList.add('content-button');Object.assign(box.style,{display:'flex',alignItems:'center',justifyContent:'center',width:'max-content',padding:`0 ${right}px 0 ${left}px`,gap:gap+'px'});

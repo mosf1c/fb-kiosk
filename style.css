@@ -18,7 +18,7 @@ nav{margin:32px auto 0;width:580px;height:80px;padding:8px;display:flex;backgrou
 footer{position:absolute;left:0;bottom:0;width:1080px;height:156px;border-top:12px solid var(--yellow);padding:32px;display:flex;gap:32px;align-items:center}footer>button{height:80px;border-radius:40px;background:var(--gray);font-size:32px;line-height:38px}#back{width:220px;display:flex;align-items:center;justify-content:center;gap:8px}.product-counter{width:200px;height:80px;flex:none;display:flex;align-items:center;border-radius:60px;background:var(--gray)}.product-counter button{width:80px;height:80px;display:grid;place-items:center}.product-counter span{display:inline-block;width:40px;text-align:center;font-size:32px;font-weight:700;line-height:38px;transform-origin:center}#product-minus:not(:disabled) img{filter:brightness(.084)}#product-plus:disabled img{opacity:.22}#cart{width:532px;background:var(--yellow)}#cart b{font-weight:900}#cart:disabled{background:var(--gray);color:#cbcbcb}
 #toast{position:absolute;bottom:190px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:22px 36px;border-radius:24px;font-size:26px;opacity:0;pointer-events:none;transition:opacity 160ms}#toast.visible{opacity:1}dialog{border:0;border-radius:32px;padding:48px;width:700px;font-size:28px}dialog::backdrop{background:#0005}dialog h2{margin-top:0}dialog button{background:var(--yellow);border-radius:30px;padding:16px 40px}
 
-.card .remove-button.included{border-color:#ff151f;color:#ff151f}.card.excluded .photo{opacity:1}#back{justify-content:flex-start;padding-left:24px}
+.card .remove-button.included{border-color:#e95252;color:#e95252}.card.excluded .photo{opacity:1}#back{justify-content:flex-start;padding-left:24px}
 
 /* Modifier cards handle taps themselves, so suppress the browser's touch flash too. */
 .card{-webkit-tap-highlight-color:transparent}
@@ -38,7 +38,7 @@ footer{position:absolute;left:0;bottom:0;width:1080px;height:156px;border-top:12
 nav{width:max-content;max-width:944px}nav button{padding:0 40px!important;width:auto!important;flex:none}nav[hidden],[data-tab][hidden]{display:none!important}.card .photo{object-fit:contain}.product-description{text-align:center;width:850px;margin:0 auto;font-size:28px;line-height:38px;color:#777}.product:has(nav[hidden]) .panels{margin-top:32px}.product-counter button img{width:48px;height:48px}dialog::backdrop{backdrop-filter:blur(12px)}.sizes .card .name{min-height:50px}
 .card.blocked{cursor:default}.card.blocked .add-button{border-color:#f1f1f1;color:#cbcbcb}
 .panels{margin-top:28px;padding-top:4px;height:873px}.product:has(nav[hidden]) .panels{margin-top:32px;padding-top:0}
-.cta-content{display:inline-flex;align-items:center;justify-content:center;gap:16px;white-space:nowrap;line-height:34px}.cta-label{font-weight:500}.cta-price{font-weight:900}.cta-previous{font-weight:500;opacity:.5}#cart{display:grid;place-items:center}.sauce-limit-note{width:100%;height:25px;font-size:21px;line-height:25px;text-align:center;color:#dc1e1e;opacity:0;transform:translateY(4px);transition:opacity 180ms ease,transform 180ms ease}.sauce-limit .sauce-limit-note{opacity:1;transform:translateY(0)}#panel-sauce .card{outline:4px solid transparent;outline-offset:0;transition:outline-color 180ms ease}.sauce-limit .card.has-sauce{outline-color:#dc1e1e!important}.sauce-limit.sauce-limit-exit .sauce-limit-note{opacity:0;transform:translateY(-4px)}.sauce-limit-exit .card.has-sauce{outline-color:transparent!important}
+.cta-content{display:inline-flex;align-items:center;justify-content:center;gap:16px;white-space:nowrap;line-height:34px}.cta-label{font-weight:500}.cta-price{font-weight:900}.cta-previous{font-weight:500;opacity:.5}#cart{display:grid;place-items:center}.sauce-limit-note{width:100%;height:25px;font-size:21px;line-height:25px;text-align:center;color:#e95252;opacity:0;transform:translateY(4px);transition:opacity 180ms ease,transform 180ms ease}.sauce-limit .sauce-limit-note{opacity:1;transform:translateY(0)}#panel-sauce .card{outline:4px solid transparent;outline-offset:0;transition:outline-color 180ms ease}.sauce-limit .card.has-sauce{outline-color:#e95252!important}.sauce-limit.sauce-limit-exit .sauce-limit-note{opacity:0;transform:translateY(-4px)}.sauce-limit-exit .card.has-sauce{outline-color:transparent!important}
 button:disabled,button:disabled .cta-content,button:disabled .cta-content *{color:#cbcbcb!important}
 
 /* Modifier cards hug one or two title lines; longer names are clamped. */
@@ -48,3 +48,10 @@ button:disabled,button:disabled .cta-content,button:disabled .cta-content *{colo
 
 button{white-space:nowrap}
 .card .add-button,.card .remove-button{min-width:max-content;padding:0 24px}
+.modifiers{column-gap:32px}
+.modifiers .card{width:200px;padding:16px 0;background:#fff}
+.modifiers .photo-frame,.modifiers .card .photo{width:200px;height:150px}
+.modifiers .card .name{width:186px;flex:none}
+.modifiers .card .price{width:200px;flex:none}
+.modifiers .card .action,.modifiers .card .add-button,.modifiers .card .remove-button{width:168px}
+.modifiers .card .counter{justify-content:space-between}

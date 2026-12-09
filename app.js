@@ -1,5 +1,5 @@
 'use strict';
-const $=s=>document.querySelector(s), money=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+const $=s=>document.querySelector(s), money=n=>formatKioskNumber(n)+' ₽';
 let product,sizes=[],modifiers=[],context='cart',autoTimer,availableTabs=[];
 let state={size:null,quantity:1,counts:{},excluded:{},tab:'size'};
 const animations=new WeakMap();
@@ -20,7 +20,7 @@ function updateTotal(){
  renderKioskCta($('#cart'),context==='combo'?'Добавить':'В корзину за',state.size===null?null:context==='combo'?(extras()?'+'+money(extras()):null):money((sizes[state.size].price+extras())*state.quantity));
 }
 function selectSize(index,animate=true){const changed=state.size!==index;state.size=index;document.querySelectorAll('.sizes .card').forEach((el,i)=>{el.classList.toggle('selected',i===index);el.setAttribute('aria-pressed',String(i===index))});$('#title').textContent=sizes[index].name;loadPhoto($('#hero'),sizes[index].image);$('#hero').alt=sizes[index].name;if(animate)pulse($(`#size-${index} .photo`));updateTotal();clearTimeout(autoTimer);const next=availableTabs.find(t=>t!=='size');if(changed&&animate&&next)autoTimer=setTimeout(()=>switchTab(next),400);}
-function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=formatKioskText(text);return n;}
 function loadPhoto(im,src){
  const frame=im.parentElement;frame.classList.remove('image-unavailable');frame.classList.add('image-pending');im.style.opacity='0';
  im.onload=()=>{if(im.getAttribute('src')!==src)return;frame.classList.remove('image-pending');im.style.opacity='';};

@@ -15,7 +15,7 @@
 .cart-row h3{grid-column:2;grid-row:1;position:static;margin:0;font-size:24px;line-height:29px}
 .cart-row .description{grid-column:2;grid-row:2;position:static;left:auto;top:auto;width:auto;max-width:none;min-height:76px;margin:8px 0 0;font-size:16px;line-height:20px;color:#777;white-space:normal;overflow-wrap:break-word}
 .cart-row .row-price{grid-column:2;grid-row:3;position:static;align-self:start;margin-top:8px;font-size:24px;line-height:29px}
-.composition-line{white-space:normal}.composition-removed{color:#e65f5f}
+.composition-line{white-space:normal}.composition-removed{color:#e95252}
 /* The lower actions share the price baseline; reserve their width on the final composition line. */
 .description>.composition-line:last-child{max-width:calc(100% - 393px)}
 button:disabled,button:disabled .cta-content,button:disabled .cta-content *{color:#cbcbcb!important}
@@ -49,7 +49,7 @@ button:disabled,button:disabled .cta-content,button:disabled .cta-content *{colo
 .cart-confirmation>strong{position:absolute;left:20px;top:39px;width:240px;font-size:21px;font-weight:500;line-height:26px;text-align:center}
 .cart-confirmation-actions{position:absolute;left:20px;bottom:20px;width:240px;height:56px;display:flex;gap:16px}
 .cart-confirmation button{width:112px;height:56px;border:0;border-radius:60px;background:#f1f1f1;color:#111;font-size:21px;font-weight:700;line-height:26px}
-.cart-confirmation button.confirm-yes{background:#e65f5f;color:#fff}
+.cart-confirmation button.confirm-yes{background:#e95252;color:#fff}
 .modal-preserved-screen{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 
 .account-guest{display:flex;align-items:center;justify-content:center;padding:0 32px;border-radius:60px;white-space:nowrap}
@@ -57,3 +57,18 @@ button:disabled,button:disabled .cta-content,button:disabled .cta-content *{colo
 .content-button{white-space:nowrap}
 button{white-space:nowrap}
 .row-actions>.cart-edit{width:max-content;min-width:169px;padding:0 32px}
+.combo-grid{gap:32px;align-items:flex-start}
+.combo-card{width:200px;padding:16px 0;background:#fff}
+.combo-card>img{width:200px;height:150px}
+.combo-card>strong{width:186px;min-height:25px;max-height:50px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;flex:none}
+.combo-extra{height:25px;flex:none}
+.combo-select{width:168px;height:56px;flex:none}
+.cart-upsell.cart-suggestion-card{width:200px;height:361px;padding:16px 0}
+.cart-upsell.cart-suggestion-card>img{width:200px;height:150px;flex:none}
+.cart-upsell.cart-suggestion-card>strong{width:186px;height:50px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;flex:none}
+.cart-upsell.cart-suggestion-card>small{height:25px;margin-top:16px;flex:none}
+.cart-extra-action{width:168px;margin-top:16px}
+.cart-upsell .cart-extra-add{width:168px}
+.cart-extra-counter{justify-content:space-between}
+.cart-extra-counter span{width:48px;flex:none}
+.cart-upsells[hidden],.cart-upsell-heading[hidden]{display:none!important}

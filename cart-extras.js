@@ -50,13 +50,15 @@ function layoutCartContent(ctx){
  Object.assign(extras.style,{position:'relative',left:'0',top:'0',width:'100%',height:'auto',pointerEvents:'auto'});
 }
 function refreshCartTotals(ctx){
+ updateCartExtrasVisibility(ctx);
  const empty=document.querySelector('.live-cart-list .cart-empty');if(empty){empty.hidden=false;empty.textContent=hasCartItems()?'В корзине пока нет блюд':'Корзина пуста';}
- for(const n of ctx.data.nodes.filter(n=>n.n==='Заголовок')){if(n.text?.startsWith('Списать'))ctx.els.get(n.id).textContent=`Списать ${Math.min(1392,Math.floor(total()*.15))} баллов`;else if(n.text?.startsWith('Заберите'))ctx.els.get(n.id).textContent=`Заберите ${Math.floor(total()*.05)} баллов`;}
+ for(const n of ctx.data.nodes.filter(n=>n.n==='Заголовок')){if(n.text?.startsWith('Списать'))ctx.els.get(n.id).textContent=`Списать ${formatKioskNumber(Math.min(1392,Math.floor(total()*.15)))} баллов`;else if(n.text?.startsWith('Заберите'))ctx.els.get(n.id).textContent=`Заберите ${formatKioskNumber(Math.floor(total()*.05))} баллов`;}
  const sums=ctx.data.nodes.filter(n=>n.n==='Сумма к оплате'),main=sums.find(n=>n.font?.style==='Black')||sums[0];
  if(main){const parent=ctx.map.get(main.p),button=ctx.els.get(parent.id);renderKioskCta(button,'К оплате',fmt(amountDue()),appliedPoints()?fmt(total()):null);button.classList.add('live-cta');button.style.background=hasCartItems()?'#fab41e':'#f1f1f1';button.style.color=hasCartItems()?'#111':'#cbcbcb';hit(ctx,parent,hasCartItems()?()=>show(sessionStorage.getItem('kiosk-authorized')==='yes'?'580:17988':'580:19408'):null,'К оплате');}
  bindText(ctx,'Очистить корзину',hasCartItems()?e=>requestClearCart(e.currentTarget):null);
 }
 function renderCartExtras(ctx){
+ updateCartExtrasVisibility(ctx);
  const source=ctx.data.nodes.find(n=>n.n==='Апсейлы / Горизонтальная прокрутка');if(!source)return;const box=ctx.els.get(source.id);box.replaceChildren();box.classList.add('cart-upsells');
  for(const option of cartExtraOptions()){
   const card=element('article','cart-upsell cart-suggestion-card'),image=element('img');card.dataset.extra=option.id;card.setAttribute('aria-label',option.name);card.tabIndex=0;image.src=option.image;image.alt=option.name;image.draggable=false;
@@ -68,4 +70,8 @@ function renderCartExtras(ctx){
   card.onclick=e=>{const button=e.target.closest('button');if(button?.classList.contains('extra-minus'))change(-1);else if(button?.classList.contains('extra-plus')||!cartExtras[option.id])change(1);};
   card.onkeydown=e=>{if(e.target===card&&['Enter',' '].includes(e.key)&&!cartExtras[option.id]){e.preventDefault();change(1);}};paint();box.append(card);
  }
+}
+function updateCartExtrasVisibility(ctx){
+ const empty=!hasCartItems();
+ for(const n of ctx.data.nodes.filter(n=>n.n==='Апсейлы / Горизонтальная прокрутка'||n.n==='Заголовок / Может пригодиться')){const node=ctx.els.get(n.id);node.hidden=empty;if(n.n==='Заголовок / Может пригодиться')node.classList.add('cart-upsell-heading');}
 }

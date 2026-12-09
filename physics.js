@@ -25,21 +25,22 @@ const ProductPhysics=(()=>{
     if(recent.length>=3){attempts.delete(photo);explode(photo);}
   }
   function texture(photo){
-    const key=photo.currentSrc;
+    const width=photo.offsetWidth||192,height=photo.offsetHeight||144;
+    const key=photo.currentSrc+':'+width+'x'+height;
     if(textures.has(key))return textures.get(key);
     // Match object-fit:cover, then trim only fully transparent padding.
-    const canvas=document.createElement('canvas');canvas.width=192;canvas.height=144;
+    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
-    const scale=Math.min(192/photo.naturalWidth,144/photo.naturalHeight);
-    ctx.drawImage(photo,(192-photo.naturalWidth*scale)/2,(144-photo.naturalHeight*scale)/2,photo.naturalWidth*scale,photo.naturalHeight*scale);
-    const pixels=ctx.getImageData(0,0,192,144).data;
-    let left=192,top=144,right=-1,bottom=-1;
-    for(let y=0;y<144;y++)for(let x=0;x<192;x++)if(pixels[(y*192+x)*4+3]>8){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}
+    const scale=Math.min(width/photo.naturalWidth,height/photo.naturalHeight);
+    ctx.drawImage(photo,(width-photo.naturalWidth*scale)/2,(height-photo.naturalHeight*scale)/2,photo.naturalWidth*scale,photo.naturalHeight*scale);
+    const pixels=ctx.getImageData(0,0,width,height).data;
+    let left=width,top=height,right=-1,bottom=-1;
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(pixels[(y*width+x)*4+3]>8){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}
     if(right<left)return null;
     const w=right-left+1,h=bottom-top+1;
     const cropped=document.createElement('canvas');cropped.width=w;cropped.height=h;
     cropped.getContext('2d').drawImage(canvas,left,top,w,h,0,0,w,h);
-    const result={url:cropped.toDataURL(),w,h,left,top};textures.set(key,result);return result;
+    const result={url:cropped.toDataURL(),w,h,left,top,frameWidth:width,frameHeight:height};textures.set(key,result);return result;
   }
   function explode(photo){
     if(!photo?.complete||!photo.naturalWidth)return;
@@ -50,7 +51,7 @@ const ProductPhysics=(()=>{
     const scale=bounds.width/frame.offsetWidth;
     // Use layout coordinates so an unfinished scale pulse doesn't affect the sprite size.
     const photoBounds=photo.getBoundingClientRect();
-    const origin={x:(photoBounds.left+photoBounds.width/2-bounds.left)/scale-96+sprite.left+sprite.w/2,y:(photoBounds.top+photoBounds.height/2-bounds.top)/scale-72+sprite.top+sprite.h/2};
+    const origin={x:(photoBounds.left+photoBounds.width/2-bounds.left)/scale-sprite.frameWidth/2+sprite.left+sprite.w/2,y:(photoBounds.top+photoBounds.height/2-bounds.top)/scale-sprite.frameHeight/2+sprite.top+sprite.h/2};
     const W=frame.clientWidth,H=frame.clientHeight;
     const engine=Engine.create({gravity:{x:0,y:1.4},positionIterations:8,velocityIterations:8});
     const wallOptions={isStatic:true,restitution:.12,friction:.5};
