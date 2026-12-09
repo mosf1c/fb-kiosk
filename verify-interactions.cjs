@@ -1,0 +1,66 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const Matter=require('./assets/matter.min.js');
+
+// Exercise the real physics engine with a deterministic clock and a minimal render surface.
+let now=0,id=0;const timers=new Map(),frames=new Map(),engines=[],layers=[];
+class Surface {
+ constructor(tag){this.tag=tag;this.children=[];this.style={};this.events=new Map();const names=new Set();this.classList={add:n=>names.add(n),contains:n=>names.has(n)};}
+ append(child){this.children.push(child);child.parentElement=this;}
+ setAttribute(){} setPointerCapture(){}
+ addEventListener(name,fn,options){this.events.set(name,{fn,signal:options?.signal});}
+ fire(name,event){const listener=this.events.get(name);if(listener&&!listener.signal?.aborted)listener.fn(event);}
+ closest(){return this;}
+ getBoundingClientRect(){return {left:0,top:0,width:1008,height:1696};}
+ animate(){return {finished:new Promise(resolve=>{this.finishFade=resolve;})};}
+ remove(){this.removed=true;}
+}
+const frame=new Surface('frame');frame.offsetWidth=frame.clientWidth=1008;frame.clientHeight=1696;
+frame.append=function(child){layers.push(child);Surface.prototype.append.call(this,child);};
+const document={querySelector:()=>frame,createElement(tag){const s=new Surface(tag);if(tag==='canvas'){
+ s.getContext=()=>({drawImage(){},getImageData(){const data=new Uint8ClampedArray(192*144*4);for(let y=50;y<70;y++)for(let x=80;x<100;x++)data[(y*192+x)*4+3]=255;return {data};}});
+ s.toDataURL=()=> 'data:image/png;base64,test';
+}return s;}};
+const physics={...Matter,Engine:{...Matter.Engine,create(options){const engine=Matter.Engine.create(options);engines.push(engine);return engine;}}};
+const ctx={Matter:physics,document,performance:{now:()=>now},AbortController,
+ requestAnimationFrame:fn=>{frames.set(++id,fn);return id;},cancelAnimationFrame:key=>frames.delete(key),
+ setTimeout:(fn,delay)=>{timers.set(++id,{fn,at:now+delay});return id;},clearTimeout:key=>timers.delete(key)};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync('physics.js','utf8')+'\nglobalThis.testPhysics=ProductPhysics;',ctx);
+const api=ctx.testPhysics;
+const photo=name=>({complete:true,naturalWidth:192,naturalHeight:144,currentSrc:name,classList:{add(){throw Error('Source photo must stay visible');}},getBoundingClientRect:()=>({left:200,top:800,width:192,height:144})});
+const a=photo('a'),b=photo('b');
+function advance(ms){now+=ms;for(const [key,timer]of [...timers])if(timer.at<=now){timers.delete(key);timer.fn();}}
+function burst(source){for(let i=0;i<6;i++){api.attempt(source);advance(100);}}
+for(let i=0;i<5;i++){api.attempt(a);advance(100);}assert.equal(engines.length,0);
+api.attempt(a);assert.equal(engines.length,1);assert.equal(engines[0].world.bodies.filter(b=>!b.isStatic).length,5);
+assert.ok(engines[0].world.bodies.filter(b=>!b.isStatic).every(b=>b.restitution<=.2&&b.density>=.006));
+// Another modifier must immediately replace collision bodies, even while old sprites fade.
+burst(b);assert.equal(engines.length,2);assert.equal(engines[0].world.bodies.length,0);assert.ok(layers[0].classList.contains('retiring'));
+assert.equal(engines[1].world.bodies.filter(b=>!b.isStatic).length,5);
+api.clear(a);assert.equal(engines[1].world.bodies.filter(b=>!b.isStatic).length,5);
+// Ordinary flight does not renew the timer; a real pointer interaction does.
+advance(4000);const active=layers.at(-1),piece=active.children[0];
+piece.fire('pointerdown',{button:0,pointerId:1,clientX:200,clientY:800,preventDefault(){},stopPropagation(){}});
+advance(4999);assert.equal(engines[1].world.bodies.filter(b=>!b.isStatic).length,5);
+advance(1);assert.equal(engines[1].world.bodies.length,0);assert.ok(active.classList.contains('retiring'));
+const previous=engines.length;for(let i=0;i<6;i++){api.attempt(a);advance(210);}assert.equal(engines.length,previous,'Six slow taps must not trigger');
+api.clear();for(let i=0;i<5;i++)api.attempt(a);api.clear();api.attempt(a);assert.equal(engines.length,previous,'Closing a card resets the tap window');
+burst(a);const finalEngine=engines.at(-1);for(let i=0;i<4;i++){const pending=[...frames.values()];frames.clear();now+=16;for(const fn of pending)fn(now);}
+assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear();
+
+// Delayed menu loading and rapid switching must acknowledge only the latest product request.
+(async()=>{
+ const nodes=new Map(),messages=[],prepared=[];let resolveMenu,receive;
+ const parent={postMessage:message=>messages.push(message)};
+ const app={document:{querySelector(selector){if(!nodes.has(selector))nodes.set(selector,{style:{}});return nodes.get(selector);},querySelectorAll:()=>[]},
+  parent,window:{},location:{origin:'https://example.test'},innerWidth:1080,innerHeight:1920,
+  fetch:()=>new Promise(resolve=>{resolveMenu=resolve;}),addEventListener:(name,fn)=>{if(name==='message')receive=fn;},
+  setTimeout,clearTimeout,ProductPhysics:{clear(){}},prepared};
+ vm.createContext(app);vm.runInContext(fs.readFileSync('app.js','utf8'),app);vm.runInContext('prepare=(product)=>prepared.push(product.id);',app);
+ const request=(id,product)=>receive({origin:app.location.origin,source:parent,data:{type:'prepare-product',requestId:id,product:{id:product}}});
+ const first=request(1,'old'),second=request(2,'new');resolveMenu({ok:true,json:async()=>[]});await Promise.all([first,second]);
+ assert.deepEqual(prepared,['new']);assert.deepEqual(messages.map(m=>m.requestId),[2]);assert.equal(messages[0].type,'product-ready');
+ const cancelled=request(3,'cancelled');await receive({origin:app.location.origin,source:parent,data:{type:'cancel-product'}});await cancelled;
+ assert.deepEqual(prepared,['new']);
+ console.log('PASS: rapid-tap threshold; heavier physics; five active bodies; immediate collision cleanup; inactivity and pointer reset; source photo retained; request ordering and cancellation.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,12 +1,28 @@
 // Live behavior uses immutable product snapshots from the supplied workbooks.
 phone=sessionStorage.getItem('kiosk-phone')||'';
 let cartOffset=0;
+let productRequest=0;
 let products=[],comboState=null,productReturn='525:15907',authReturn='525:15907',authTimer;
-const normalized=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/эвервесс|evervess/g,'евер весс').replace(/[^a-zа-я0-9]/g,'');
+const normalized=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/киндер/g,'kinder').replace(/эвервесс|evervess/g,'евер весс').replace(/[^a-zа-я0-9]/g,'');
 const catalogHome=()=>sessionStorage.getItem('kiosk-authorized')==='yes'?'525:17215':hasCartItems()?'525:14596':'525:15907';
 function findProduct(name){const key=normalized(name);return products.find(p=>normalized(p.name)===key)||products.find(p=>normalized(p.name.replace(/\s+(?:0,\d+\s*л|8\s*шт\.)$/i,''))===key)||products.find(p=>p.id==='P064'&&key===normalized('Клубничный чай 0,5л'));}
-function productRoute(name){const p=findProduct(name);if(!p)return null;if(p.status==='Неактивен'||p.category==='Комбо'&&!p.combo)return null;return ()=>{if(p.combo)startCombo(p);else if(p.id==='P007')show('570:13159');else openProduct(p)};}
-function openProduct(p,item=null,kind='cart',tab){productReturn=currentId;shell.hidden=false;productFrame.contentWindow.postMessage({type:'prepare-product',product:p,item,context:kind,tab},location.origin);productFrame.contentWindow.postMessage({type:'set-animation-mode',mode:effectMode},location.origin);}
+function productRoute(name){const p=findProduct(name);if(!p)return null;if(p.status==='Неактивен'||p.category==='Комбо'&&!p.combo&&p.id!=='P050')return null;return ()=>{if(p.combo)startCombo(p);else if(p.id==='P007')show('570:13159');else openProduct(p)};}
+function closeProductShell(){
+ productRequest++;shell.hidden=true;shell.classList.remove('product-loading');productFrame.onload=null;
+ if(editingCombo){editingCombo=false;show(productReturn)}else{editIndex=null;show(screens[productReturn]?.name.includes('Экран товара')?catalogHome():productReturn)}
+}
+function openProduct(p,item=null,kind='cart',tab){
+ productReturn=currentId;const requestId=++productRequest;
+ let loading=shell.querySelector('.product-loading-view');
+ if(!loading){
+  loading=element('div','product-loading-view');loading.setAttribute('role','status');loading.setAttribute('aria-label','Загрузка карточки товара');
+  loading.innerHTML='<div class="loading-card"><div class="loading-photo"></div><div class="loading-title"></div><div class="loading-tabs"></div><div class="loading-options"><i></i><i></i><i></i></div><p class="loading-error" hidden>Не удалось загрузить карточку. Закройте её и попробуйте ещё раз.</p></div><div class="loading-footer"><i></i><i></i><i></i></div>';
+  const close=element('button','loading-close');close.setAttribute('aria-label','Закрыть карточку');const icon=element('img');icon.src='assets/icon4.svg';close.append(icon);close.onclick=()=>{productFrame.contentWindow.postMessage({type:'cancel-product'},location.origin);closeProductShell();};loading.append(close);shell.append(loading);
+ }
+ loading.querySelector('.loading-error').hidden=true;shell.classList.add('product-loading');shell.hidden=false;
+ const send=()=>{if(requestId!==productRequest||shell.hidden)return;productFrame.contentWindow.postMessage({type:'prepare-product',requestId,product:p,item,context:kind,tab},location.origin);productFrame.contentWindow.postMessage({type:'set-animation-mode',mode:effectMode},location.origin);};
+ productFrame.onload=send;send();
+}
 function openBurger(reset=true,tab){const item=editIndex!==null?cart[editIndex]:null;openProduct(findProduct('Праймбургер'),item,'cart',tab);}
 function openComboBurger(){if(!comboState)return;const option=comboState.product.combo[comboState.step].options[comboState.choices[comboState.step]];const p=products.find(p=>p.id===option.productId);if(!p)return;const v=p.variants.find(v=>v.id===option.variantId)||p.variants[0];editingCombo=true;openProduct({...p,variants:[v],image:v.image},{config:comboState.items[comboState.step]?.config},'combo','add');}
 function addItem(item){const snapshot=structuredClone(item);snapshot.price=Number(snapshot.price);snapshot.quantity=Math.max(1,Math.min(5,Number(snapshot.quantity)||1));if(!Number.isFinite(snapshot.price))return;if(editIndex!==null){cart[editIndex]=snapshot;editIndex=null}else cart.push(snapshot);save();}
@@ -79,7 +95,7 @@ show=function(id){
  if(screens[id].name.includes('Экран товара')){const p=products.find(p=>p.id===(id==='525:14536'?'P064':id==='525:18531'||id==='519:10617'?'P071':'P007'));openProduct(p);}
 };
 // The iframe sends a snapshot; cancelling never mutates the saved cart.
-addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==productFrame.contentWindow)return;if(e.data?.type==='close-product'){shell.hidden=true;if(editingCombo){editingCombo=false;show(productReturn)}else{editIndex=null;show(screens[productReturn]?.name.includes('Экран товара')?catalogHome():productReturn)}}if(e.data?.type==='add-product'){shell.hidden=true;if(editingCombo){comboState.items[comboState.step]=structuredClone(e.data.item);editingCombo=false;advanceCombo();}else{const returnTo=editIndex!==null?productReturn:null;addItem(e.data.item);show(returnTo||catalogHome());}}});
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==productFrame.contentWindow)return;if(e.data?.type==='product-ready'&&e.data.requestId===productRequest&&!shell.hidden){productFrame.onload=null;shell.classList.remove('product-loading');}if(e.data?.type==='product-error'&&e.data.requestId===productRequest&&!shell.hidden)shell.querySelector('.loading-error').hidden=false;if(e.data?.type==='close-product')closeProductShell();if(e.data?.type==='add-product'){shell.hidden=true;if(editingCombo){comboState.items[comboState.step]=structuredClone(e.data.item);editingCombo=false;advanceCombo();}else{const returnTo=editIndex!==null?productReturn:null;addItem(e.data.item);show(returnTo||catalogHome());}}});
 let navigationMoving=false,scrollSettle;
 function wireCatalog(ctx){
  const root=ctx.data.nodes[0];

@@ -27,3 +27,19 @@ button:disabled,button:disabled .cta-content,button:disabled .cta-content *{colo
 .combo-question-answers{position:absolute;left:20px;bottom:20px;width:240px;height:56px;display:flex;gap:16px}
 .combo-question button{width:112px;min-width:0;height:56px;padding:0;border:0;border-radius:60px;background:#f1f1f1;color:#111;font-size:21px;font-weight:700;line-height:26px}
 .combo-question button:last-child{background:#fab41e}
+.product-loading-view{display:none;position:absolute;inset:0;background:#fff}
+#product-shell.product-loading #product-frame{visibility:hidden}
+#product-shell.product-loading .product-loading-view{display:block}
+.loading-card{position:absolute;left:36px;top:36px;width:1008px;height:1696px;outline:8px solid #f1f1f1;border-radius:48px}
+.loading-photo,.loading-title,.loading-tabs,.loading-options i,.loading-footer i{display:block;background:#f1f1f1;border-radius:24px}
+.loading-photo{position:absolute;top:32px;left:128px;width:752px;height:564px}
+.loading-title{position:absolute;top:628px;left:254px;width:500px;height:50px}
+.loading-tabs{position:absolute;top:710px;left:214px;width:580px;height:80px;border-radius:64px}
+.loading-options{position:absolute;top:822px;left:152px;display:flex;gap:16px}
+.loading-options i{width:224px;height:334px}
+.loading-footer{position:absolute;left:32px;right:32px;bottom:32px;display:flex;gap:32px}
+.loading-footer i{height:80px;border-radius:40px;width:209px}
+.loading-footer i:nth-child(2){width:200px}
+.loading-footer i:last-child{flex:1}
+.loading-close{position:absolute;right:68px;top:68px;width:64px;height:64px;border-radius:50%;background:#f1f1f1;display:grid;place-items:center}
+.loading-error{position:absolute;top:1200px;left:100px;width:808px;text-align:center;font-size:24px;line-height:30px}

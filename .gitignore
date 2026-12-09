@@ -21,6 +21,7 @@
 !/verify-pages.cjs
 !/verify.cjs
 !/verify-order-data.cjs
+!/verify-interactions.cjs
 !/assets/
 !/draft-data/
 /draft-data/*
