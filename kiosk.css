@@ -74,3 +74,5 @@ button{white-space:nowrap}
 .cart-upsells[hidden],.cart-upsell-heading[hidden]{display:none!important}
 
 .payment-earned-value{display:inline-flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
+[data-name="Поле / Номер телефона"] .phone-mask{display:flex;align-items:center;justify-content:center;text-align:center}
+[data-name="Поле / Номер телефона"] .phone-space{display:block;width:.2em;flex:0 0 .2em}
