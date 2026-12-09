@@ -1,0 +1,23 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const root = __dirname;
+const output = path.join(root, 'dist');
+const files = [
+  'index.html', 'product.html', 'kiosk.css', 'style.css',
+  'kiosk.js', 'kiosk-live.js', 'app.js', 'physics.js',
+  'cart-extras.js', 'cart-composition.js', 'ui-cta.js',
+  'draft-data/screens.json', 'draft-data/products.json', 'draft-data/drinks.json'
+];
+// Recreate only the fixed build directory, never a caller-supplied path.
+if (path.dirname(output) !== root || path.basename(output) !== 'dist') throw new Error('Invalid output directory');
+fs.rmSync(output, { recursive: true, force: true });
+fs.mkdirSync(output);
+for (const file of files) {
+  const destination = path.join(output, file);
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  fs.copyFileSync(path.join(root, file), destination);
+}
+fs.cpSync(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true, dereference: false });
+fs.writeFileSync(path.join(output, '.nojekyll'), '');
+console.log('Static site built in dist/ (no application server required).');

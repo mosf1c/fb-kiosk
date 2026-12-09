@@ -1,0 +1,2 @@
+'use strict';
+window.renderKioskCta=function(button,label,price,previous){button.replaceChildren();const group=document.createElement('span');group.className='cta-content';const text=document.createElement('span');text.className='cta-label';text.textContent=label;group.append(text);if(price){const sum=document.createElement('strong');sum.className='cta-price';sum.textContent=price;group.append(sum);}if(previous){const old=document.createElement('del');old.className='cta-previous';old.textContent=previous;group.append(old);}button.append(group);};
