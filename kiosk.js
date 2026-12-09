@@ -6,8 +6,8 @@ let screens,drinks,currentId='525:15907',currentContexts=[],phone='',editIndex=n
 let cart=[];try{const saved=JSON.parse(localStorage.getItem('kiosk-draft-cart')||'[]');if(Array.isArray(saved))cart=saved.filter(x=>x&&Number.isFinite(x.price)&&Number.isFinite(x.quantity));}catch{}
 let catalogOffset=0,editingCombo=false,comboConfig=null,comboAsk=true,comboBurgerIndex=null,comboDrinkIndex=null;
 let burgersExpanded=false,requestedCategory=null;
-const sections=[['534:5853',0],['534:5863',692],['534:5886',2298],['534:5897',2965],['534:5909',3657],['534:5920',4374],['534:5928',4778],['534:5938',5470],['534:5949',6162],['534:5960',6879],['534:5967',7258],['534:5986',8526],['534:5993',8905],['534:6024',11137],['534:6038',12142]];
-const categoryY={'НОВИНКИ':0,'БУРГЕРЫ':692,'Фирменные':692,'С курицей и рыбой':2298,'Стандартные':2965,'Джуниор':3657,'Special':4374,'ЗАКУСКИ':4778,'РОЛЛЫ':5470,'КАРТОШКА':6162,'САЛАТЫ':6879,'КОМБО':7258,'АКЦИИ':8526,'НАПИТКИ':8905,'СОУСЫ':11137,'РАЗНОЕ':12142};
+const sections=[["534:5853",0],["534:5863",404],["534:5886",2373],["534:5897",3040],["534:5909",3732],["534:5920",4449],["534:5928",4853],["534:5938",5545],["534:5949",6237],["534:5960",6954],["534:5967",7333],["534:5986",8601],["534:5993",8980],["534:6024",11212],["534:6038",12217]];
+const categoryY={"НОВИНКИ":0,"БУРГЕРЫ":404,"Фирменные":404,"С курицей и рыбой":2373,"Стандартные":3040,"Джуниор":3732,"Special":4449,"ЗАКУСКИ":4853,"РОЛЛЫ":5545,"КАРТОШКА":6237,"САЛАТЫ":6954,"КОМБО":7333,"АКЦИИ":8601,"НАПИТКИ":8980,"СОУСЫ":11212,"РАЗНОЕ":12217};
 const fmt=n=>formatKioskNumber(n)+' ₽';
 const total=()=>cart.reduce((sum,p)=>sum+p.price*p.quantity,0)+cartExtrasTotal();
 function save(){try{localStorage.setItem('kiosk-draft-cart',JSON.stringify(cart))}catch{}}
@@ -50,7 +50,7 @@ function mount(data,parent){
 }
 function mountCatalog(container){
  container.classList.add('catalog-scroll');container.style.height='1390px';
- const content=element('div');Object.assign(content.style,{position:'relative',height:'12521px',width:'760px'});container.append(content);
+ const content=element('div');Object.assign(content.style,{position:'relative',height:(sections.at(-1)[1]+screens[sections.at(-1)[0]].nodes[0].h)+'px',width:'760px'});container.append(content);
  for(const [id,y]of sections){if(id==='drinks'){mountDrinks(content,y);continue;}const data=screens[id];if(!data)continue;const ctx=mount(data,content),root=ctx.els.get(id);root.style.left='16px';root.style.top=y+'px';}
 }
 function mountDrinks(parent,y){
@@ -99,7 +99,7 @@ function wireDraftCatalog(ctx){
  if(ctx.data.name==='Sidebar'){
   const labels=ctx.data.nodes.filter(n=>n.text&&Object.hasOwn(categoryY,n.text.trim()));
   const sub=ctx.data.nodes.find(n=>n.n==='Подкатегории / Выбор раздела'),burger=ctx.map.get(sub?.p),menu=ctx.map.get(burger?.p);
-  const update=()=>{const scroll=document.querySelector('.catalog-scroll');if(!scroll)return;const y=scroll.scrollTop+40;const computed=Object.entries(categoryY).filter(([name])=>name!=='БУРГЕРЫ').sort((a,b)=>a[1]-b[1]).filter(([,top])=>top<=y).at(-1)?.[0]||'НОВИНКИ';const active=requestedCategory&&categoryY[requestedCategory]>scroll.scrollHeight-scroll.clientHeight&&scroll.scrollTop>=scroll.scrollHeight-scroll.clientHeight-2?requestedCategory:computed;const burgerActive=y>=692&&y<4778;burgersExpanded=burgerActive;
+  const update=()=>{const scroll=document.querySelector('.catalog-scroll');if(!scroll)return;const y=scroll.scrollTop+40;const computed=Object.entries(categoryY).filter(([name])=>name!=='БУРГЕРЫ').sort((a,b)=>a[1]-b[1]).filter(([,top])=>top<=y).at(-1)?.[0]||'НОВИНКИ';const active=requestedCategory&&categoryY[requestedCategory]>scroll.scrollHeight-scroll.clientHeight&&scroll.scrollTop>=scroll.scrollHeight-scroll.clientHeight-2?requestedCategory:computed;const burgerActive=y>=categoryY['Фирменные']&&y<categoryY['ЗАКУСКИ'];burgersExpanded=burgerActive;
    if(sub&&burger){ctx.els.get(sub.id).style.display=burgerActive?'block':'none';ctx.els.get(burger.id).style.height=(burger.h-(burgerActive?0:350))+'px';ctx.els.get(burger.id).style.background='transparent';for(const item of ctx.data.nodes)if(item.p===burger.p&&item.y>burger.y)ctx.els.get(item.id).style.top=(item.y-(burgerActive?0:350))+'px';if(menu)ctx.els.get(menu.id).style.height=(menu.h-(burgerActive?0:350))+'px';ctx.els.get(ctx.data.id).style.height=(burgerActive?1542:1192)+'px';}
    for(const n of labels){const label=n.text.trim(),p=ctx.els.get(n.p),b=p.querySelector(':scope > .hit'),main=label===label.toUpperCase();const selected=label==='БУРГЕРЫ'?false:main?label===active:burgerActive&&label===active;p.style.background=selected?'white':'transparent';p.style.borderRadius='16px';if(b)b.setAttribute('aria-pressed',String(selected));if(!main){ctx.els.get(n.id).style.color=selected?'#111':'#777';ctx.els.get(n.id).style.fontWeight=selected?'700':'500';}}
   };
