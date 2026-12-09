@@ -7,6 +7,16 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('cart-composition.js','utf
  assert.equal(products.length,94);assert.equal(products.filter(p=>p.combo).length,10);for(const p of products){assert.ok(fs.existsSync(p.image),p.name);for(const v of p.variants){assert.ok(fs.existsSync(v.image),v.name);assert.ok(Number.isFinite(v.price));}for(const m of p.modifiers)assert.ok(fs.existsSync(m.image),m.name);for(const step of p.combo||[])for(const o of step.options){assert.ok(fs.existsSync(o.image),o.name);assert.ok(Number.isFinite(o.extra));}}
  const unresolved=vm.runInContext("[...new Set(Object.values(screens).filter(s=>s.name.startsWith('Раздел /')).flatMap(s=>s.nodes.filter(n=>n.w===232&&n.t==='INSTANCE').map(n=>n.n)))].filter(n=>!findProduct(n))",Object.assign(ctx,{screens}));assert.deepEqual([...unresolved],[]);
  assert.equal(vm.runInContext("typeof productRoute('Киндер комбо')",ctx),'function');const kinder=products.find(p=>p.id==='P050');assert.equal(kinder.variants.length,1);assert.equal(kinder.modifiers.length,0);assert.ok(kinder.description);assert.equal(kinder.combo,undefined);
+ for(const combo of products.filter(p=>p.combo)){
+  const drinks=combo.combo.find(step=>step.name==='Напиток').options;
+  for(const id of ['P072','P073'])for(const [size,variant]of products.find(p=>p.id===id).variants.entries()){
+   const matches=drinks.filter(o=>o.productId===id&&o.variantId===variant.id);assert.equal(matches.length,1,combo.name+' / '+variant.name);const option=matches[0],cola=drinks.find(o=>o.productId==='P071'&&o.variantId==='P071-'+size);
+   assert.equal(option.extra,cola.extra);assert.equal(option.image,variant.image);
+   ctx.comboInput={product:combo,choices:[0,0,drinks.indexOf(cola)],items:[null,null,null],quantity:1};vm.runInContext('comboState=comboInput',ctx);const colaTotal=vm.runInContext('comboPrice()',ctx);
+   ctx.comboInput.choices[2]=drinks.indexOf(option);assert.equal(vm.runInContext('comboPrice()',ctx),colaTotal,'Matching drink sizes must have the same combo total');
+  }
+  for(const step of combo.combo.filter(step=>step.name!=='Напиток'))for(const option of step.options)assert.ok(!/\s\d+$/.test(option.name),'Snack count needs шт.: '+option.name);
+ }
  const item={name:'Праймбургер XXL',price:629,quantity:2,config:{size:1,quantity:2,counts:{cheese:2}}};ctx.input=item;vm.runInContext('addItem(input)',ctx);item.price=1;item.config.counts.cheese=0;assert.equal(ctx.cart[0].price,629);assert.equal(ctx.cart[0].config.counts.cheese,2);assert.equal(vm.runInContext('total()',ctx),1258);
  ctx.editIndex=0;ctx.input={name:'Праймбургер',price:464,quantity:3,config:{quantity:3,counts:{cheese:1}}};vm.runInContext('addItem(input)',ctx);assert.equal(ctx.cart.length,1);assert.equal(vm.runInContext('total()',ctx),1392);
  const roundTrip=JSON.parse(JSON.stringify(ctx.cart));ctx.cart=roundTrip;assert.equal(vm.runInContext('total()',ctx),1392);
