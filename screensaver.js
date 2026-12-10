@@ -1,6 +1,6 @@
 'use strict';
-// Set this to a relative MP4 asset path once the final video is supplied.
-const kioskScreensaverVideo=null;
+// Relative MP4 path with a content hash for reliable updates.
+const kioskScreensaverVideo='assets/screensaver-franklins-gta-2051e12970.mp4';
 
 function createKioskScreensaver({overlay,video,fallback,start,surfaces,media=null,enabled=()=>true,onDismiss=()=>{}}){
  let active=false;

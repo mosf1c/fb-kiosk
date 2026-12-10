@@ -37,7 +37,7 @@ for (const file of files) {
     refs.add((resolved === '.' || resolved === './') ? 'index.html' : resolved);
   }
   // Images assigned dynamically from the exported menu and Figma node data.
-  for (const match of text.matchAll(/["'`](assets\/[A-Za-z0-9_.\/-]+\.(?:png|svg|jpg|jpeg|webp|ttf|otf|js|json))["'`]/g)) refs.add(match[1]);
+  for (const match of text.matchAll(/["'`](assets\/[A-Za-z0-9_.\/-]+\.(?:png|svg|jpg|jpeg|webp|ttf|otf|js|json|mp4))["'`]/g)) refs.add(match[1]);
 }
 for (const ref of refs) {
   const file = path.join(root, ref);
