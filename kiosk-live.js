@@ -84,12 +84,20 @@ function wireAuth(ctx){
  input.oninput=()=>{phone=input.value.replace(/\D/g,'').replace(/^(?:7|8)(\d{10})$/,'$1').slice(0,10);if(failed){show('545:26180');return;}paint();};}
  function paint(){
   if(input)input.value=formatPhone();if(mask){mask.replaceChildren();const prefix=element('span','','+7'),space=element('span','phone-space','\u202f');prefix.style.color=space.style.color=failed?'#e95252':'#111';mask.append(prefix,space);let index=0;for(const c of '(000)\u202f000-00-00'){const digit=c==='0',filled=digit&&index<phone.length,text=digit?(phone[index++]||'0'):c,span=element('span',c==='\u202f'?'phone-space':'',text);const punctuationFilled=c==='('?phone.length>=1:c===')'?phone.length>=3:c==='-'?phone.length>=index:phone.length>=3;span.style.color=failed?'#e95252':(digit?filled:punctuationFilled)?'#111':'#f1f1f1';mask.append(span);}}
-  for(const n of ctx.data.nodes.filter(n=>n.n.startsWith('Клавиша /'))){const erase=/Очистить|Стереть/.test(n.n),disabled=locked||erase&&!phone,b=ctx.els.get(n.id).querySelector(':scope > .hit');if(b)b.disabled=disabled;for(const child of descendants(ctx,n.id)){const e=ctx.els.get(child.id);if(child.asset)e.style.filter=disabled?'none':'brightness(.084)';if(child.text)e.style.color=disabled?'#cbcbcb':'#111';}}
-  for(const n of ctx.data.nodes.filter(n=>n.text==='Войти')){const button=ctx.els.get(n.p);button.style.background=phone.length===10?'#fab41e':'#f1f1f1';ctx.els.get(n.id).style.color=phone.length===10?'#111':'#cbcbcb';hit(ctx,ctx.map.get(n.p),phone.length===10?submit:null,'Войти');}
+  for(const n of ctx.data.nodes.filter(n=>n.n.startsWith('Клавиша /'))){const erase=/Очистить|Стереть/.test(n.n),disabled=locked||(erase?!phone:phone.length===10),box=ctx.els.get(n.id),b=box.querySelector(':scope > .hit');if(b)b.disabled=disabled;box.classList.toggle('control-disabled',disabled);box.setAttribute('aria-disabled',String(disabled));for(const child of descendants(ctx,n.id)){const e=ctx.els.get(child.id);if(child.asset)e.style.filter=disabled?'brightness(0) invert(79.607843%)':'brightness(0) invert(6.666667%)';if(child.text)e.style.color=disabled?'#cbcbcb':'#111';}}
+  for(const n of ctx.data.nodes.filter(n=>n.text==='Войти')){const ready=!locked&&phone.length===10,button=ctx.els.get(n.p);button.style.background=ready?'#fab41e':'#f1f1f1';ctx.els.get(n.id).style.color=ready?'#111':'#cbcbcb';hit(ctx,ctx.map.get(n.p),ready?submit:null,'Войти');}
  }
  function submit(){if(phone.length!==10)return;const rejected=/^9{10}$/.test(phone);sessionStorage.setItem('kiosk-phone',phone);show('551:10748');authTimer=setTimeout(()=>{if(currentId!=='551:10748')return;if(!rejected)sessionStorage.setItem('kiosk-authorized','yes');show(rejected?'551:10981':'551:11214');},450);}
  for(const n of ctx.data.nodes.filter(n=>n.n.startsWith('Клавиша /')))hit(ctx,n,locked?null:()=>{const key=n.n.split(' / ')[1];if(key==='Очистить')phone='';else if(key==='Стереть')phone=phone.slice(0,-1);else if(/^\d$/.test(key)&&phone.length<10)phone+=key;if(failed){show('545:26180');return;}paint();},n.n);
- bindText(ctx,'Успешно',()=>show(afterAuth()));paint();
+ paint();if(currentId==='551:11214'){lockAuthSuccess(ctx);clearTimeout(authTimer);authTimer=setTimeout(()=>{if(currentId==='551:11214')show(afterAuth());},1000);}
+}
+function lockAuthSuccess(ctx){
+ if(ctx.data.id!=='551:11214')return;
+ for(const n of ctx.data.nodes.filter(n=>/^(Клавиша \/|Кнопка \/|Вкладка \/|Плашка \/ Успешный вход)/.test(n.n))){
+  hit(ctx,n,null,n.n);
+  for(const child of descendants(ctx,n.id)){const el=ctx.els.get(child.id);if(child.text!==undefined)el.style.color='#cbcbcb';if(child.asset)el.style.filter='brightness(0) invert(79.607843%)';}
+  if(n.n==='Кнопка / Закрыть'){const image=ctx.els.get(n.id).querySelector('img');if(image)image.src='assets/auth-close-disabled.svg';}
+ }
 }
 function cartScreen(){return sessionStorage.getItem('kiosk-authorized')==='yes'?(sessionStorage.getItem('kiosk-use-points')==='yes'?'543:24808':'544:25432'):'543:25245';}
 function afterAuth(){const n=screens[authReturn]?.name||'';return n.includes('Каталог')?catalogHome():n.includes('Корзина')?cartScreen():n.includes('K-070')?(sessionStorage.getItem('kiosk-authorized')==='yes'?'580:17988':'580:19408'):authReturn;}
@@ -115,6 +123,7 @@ show=function(id){
   for(const n of ctx.data.nodes.filter(n=>n.text==='62'&&screens[currentId].name.includes('K-070')))ctx.els.get(n.id).textContent=formatKioskNumber(Math.floor(amountDue()*.05));
   for(const n of ctx.data.nodes.filter(n=>n.n==='Заголовок'&&n.text?.startsWith('Заберите')))ctx.els.get(n.id).textContent=`Заберите ${formatKioskNumber(Math.floor(total()*.05))} баллов`;
   for(const n of ctx.data.nodes.filter(n=>n.text==='12'))ctx.els.get(n.id).textContent=String(cartQuantity());
+  lockAuthSuccess(ctx);
  }
  if(screens[id].name.includes('Корзина')){const surface=document.querySelector('.cart-working');if(surface)surface.scrollTop=cartOffset;}
  if(id==='570:13159'){const ctx=currentContexts[0];bindText(ctx,'Собрать комбо',()=>startCombo(findProduct('Прайм комбо'),true));bindText(ctx,'Только бургер',()=>openBurger());}
