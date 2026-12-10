@@ -75,10 +75,12 @@ function fitTextControl(ctx,n){
 function hit(ctx,n,fn,label,reason){
  if(!n)return;const e=ctx.els.get(n.id);if(!e)return;e.querySelector(':scope > .hit')?.remove();
  fitTextControl(ctx,n);
- const b=element('button','hit');b.setAttribute('aria-label',label||n.n);b.disabled=!fn;e.classList.toggle('control-disabled',!fn);e.setAttribute('aria-disabled',String(!fn));
+ const unavailable=!fn&&/^(Нет |Не представлен|Не задан|Стартовый экран|Поведение|Реальная оплата)/i.test(reason||'');
+ const b=element('button','hit');b.setAttribute('aria-label',label||n.n);b.disabled=!fn&&!unavailable;e.classList.toggle('control-disabled',b.disabled);e.setAttribute('aria-disabled',String(b.disabled));
  if(n.n==='Кнопка / Информация о товаре')e.classList.add('info-control');
- if(reason){b.title=reason;e.classList.add('inactive')}else e.classList.remove('inactive');
- if(fn)b.onclick=ev=>{ev.stopPropagation();if(!b.disabled)fn(ev)};e.append(b);e.dataset.bound='true';
+ if(reason)b.title=reason;e.classList.toggle('inactive',!!reason&&!unavailable);
+ if(unavailable){const property=n.stroke&&n.sw&&n.n!=='Кнопка / Информация о товаре'?(n.sa==='OUTSIDE'?'outlineColor':'boxShadow'):'backgroundColor';e.style[property]=property==='boxShadow'?`inset 0 0 0 ${n.sw}px #f1f1f1`:'#f1f1f1';b.onclick=ev=>{ev.stopPropagation();flashUnavailableControl(e,property,n.sw||4);};}
+ else if(fn)b.onclick=ev=>{ev.stopPropagation();if(!b.disabled)fn(ev)};e.append(b);e.dataset.bound='true';
 }
 function bindText(ctx,text,fn,reason){for(const n of ctx.data.nodes.filter(n=>n.text?.trim()===text))hit(ctx,parentNode(ctx,n),fn,text,reason)}
 function setText(ctx,name,value){ctx.data.nodes.filter(n=>n.n===name).forEach(n=>{ctx.els.get(n.id).textContent=value})}
@@ -114,7 +116,7 @@ let draftQuantity=1,colaSize=null;
 function wireProduct(ctx){
  const id=ctx.data.id;
  ctx.data.nodes.filter(n=>n.n==='Кнопка / Назад'||n.n==='Кнопка / Закрыть').forEach(n=>hit(ctx,n,()=>show('525:15907'),'Назад'));
- ctx.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>hit(ctx,n,null,'Информация о товаре'));
+ ctx.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>hit(ctx,n,null,'Информация о товаре','Нет экрана КБЖУ'));
  if(id==='525:18531'||id==='519:10617'){
   const cards=ctx.data.nodes.filter(n=>n.n.startsWith('Размер /'));
   cards.forEach((n,i)=>hit(ctx,n,()=>{colaSize=i;cards.forEach(c=>{const el=ctx.els.get(c.id);el.style.outline=c.id===n.id?'4px solid #fab41e':'';el.style.outlineOffset='0px'});const photo=descendants(ctx,n.id).find(c=>c.im),hero=ctx.data.nodes.find(c=>c.n==='Фото товара');if(photo&&hero){ctx.els.get(hero.id).querySelector('img').src=photo.im.src;const el=ctx.els.get(photo.id);el.getAnimations().forEach(a=>a.cancel());if(effectMode===1)el.animate([{transform:'scale(1)',offset:0,easing:'ease-out'},{transform:'scale(1.1)',offset:150/350,easing:'ease-in-out'},{transform:'scale(1)',offset:1}],{duration:350})}setText(ctx,'Название товара',i?'Эвервесс Кола 0,5л':'Эвервесс Кола 0,4л');updateProduct()},'Выбрать '+(i?'0,5 л':'0,4 л')));
@@ -196,7 +198,7 @@ function show(id,data=screens[id]){
   if(screens[id].name.includes('K-030'))wireCombo(ctx);
   if(screens[id].name.includes('K-070'))wirePayment(ctx);
   if(id==='570:13159'){bindText(ctx,'Только бургер',()=>openBurger());bindText(ctx,'Собрать комбо',()=>{comboConfig=null;comboBurgerIndex=0;comboDrinkIndex=null;comboAsk=true;show('525:18670')})}
-  currentContexts.forEach(context=>{context.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>{if(!context.els.get(n.id).dataset.bound)hit(context,n,null,'Информация о товаре')});disableUnbound(context)});
+  currentContexts.forEach(context=>{context.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>{if(!context.els.get(n.id).dataset.bound)hit(context,n,null,'Информация о товаре','Нет экрана КБЖУ')});disableUnbound(context)});
  }
  history.replaceState(null,'','#screen='+encodeURIComponent(id));
 }

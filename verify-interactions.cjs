@@ -2,6 +2,16 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const Matter=require('./assets/matter.min.js');
 
+// Missing screens respond to taps; incomplete forms and order steps stay disabled.
+{
+ const animations=[],make=()=>{const classes=new Set();return{style:{},dataset:{},children:[],classList:{add:name=>classes.add(name),toggle:(name,on)=>on?classes.add(name):classes.delete(name),contains:name=>classes.has(name)},setAttribute(){},querySelector(){return null;},append(child){this.children.push(child);},animate(keyframes,options){const animation={cancelled:false,cancel(){this.cancelled=true;}};animations.push({keyframes,options,animation});return animation;}};};
+ const box=make(),node={id:'button',n:'Способ оплаты / СБП',stroke:'#f1f1f1',sw:4},feedback={element:make,fitTextControl(){},box,node,view:{els:new Map([['button',box]])}};
+ vm.createContext(feedback);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split('window.renderKioskCta=')[0],feedback);vm.runInContext('function hit(ctx,'+fs.readFileSync('kiosk.js','utf8').split('function hit(ctx,')[1].split('function bindText')[0],feedback);
+ vm.runInContext("hit(view,node,null,'СБП','Реальная оплата отключена')",feedback);const button=box.children.at(-1);assert.equal(button.disabled,false);assert.equal(box.classList.contains('control-disabled'),false);button.onclick({stopPropagation(){}});button.onclick({stopPropagation(){}});assert.equal(animations.length,2);assert.ok(animations[0].animation.cancelled);assert.equal(animations[1].keyframes[1].boxShadow,'inset 0 0 0 4px #e95252');assert.equal(animations[1].options.duration,400);
+ for(const reason of [undefined,'Корзина пуста','Не выбран полный состав комбо']){feedback.reason=reason;vm.runInContext("hit(view,node,null,'Продолжить',reason)",feedback);assert.equal(box.children.at(-1).disabled,true);assert.equal(box.children.at(-1).onclick,undefined);}
+ console.log('PASS: missing-screen feedback restores interactive styling, pulses the outline, cancels repeated animations and preserves conditional locks.');
+}
+
 // Exercise the real physics engine with a deterministic clock and a minimal render surface.
 let now=0,id=0;const timers=new Map(),frames=new Map(),engines=[],layers=[];
 class Surface {
@@ -78,7 +88,7 @@ assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear
  vm.runInContext('toggleIngredient(modifiers[1]);',app);assert.equal(removed.querySelector('.price').textContent,'0 ₽');assert.equal(removed.querySelector('button').textContent,'Вернуть');
  vm.runInContext('toggleIngredient(modifiers[1]);',app);assert.equal(removed.querySelector('.price').textContent,'Входит');assert.equal(removed.querySelector('button').textContent,'Удалить');
  vm.runInContext('state.quantity=98;updateTotal();',app);nodes.get('#product-plus').onclick();assert.equal(vm.runInContext('state.quantity',app),99);assert.equal(nodes.get('#product-plus').disabled,true);nodes.get('#product-plus').onclick();assert.equal(vm.runInContext('state.quantity',app),99);assert.equal(vm.runInContext("state.counts.paid",app),5);
- assert.equal(nodes.get('.info').onclick,null);assert.ok(/class="info"[^>]* disabled/.test(fs.readFileSync('product.html','utf8')));
+ assert.equal(typeof nodes.get('.info').onclick,'function');assert.ok(!/class="info"[^>]* disabled/.test(fs.readFileSync('product.html','utf8')));
  const name=height=>({offsetHeight:height,style:{height:'50px'}}),rowNames=[name(50),name(25),name(25),name(25),name(25),name(25)];
  const rowCards=rowNames.map((title,i)=>({offsetTop:i<4?0:400,querySelector:()=>title}));
  app.document.querySelectorAll=selector=>selector==='.panel.modifiers:not([hidden])'?[{querySelectorAll:()=>rowCards}]:[];
@@ -86,7 +96,7 @@ assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear
  assert.deepEqual(rowNames.map(n=>n.style.height),['50px','50px','50px','50px','25px','25px']);
  rowNames.forEach(n=>n.offsetHeight=25);vm.runInContext('alignModifierRows()',app);assert.ok(rowNames.every(n=>n.style.height==='25px'),'A row of short names must shrink back to one line');
  console.log('PASS: rapid-tap threshold; heavier physics; five active bodies; immediate collision cleanup; inactivity and pointer reset; source photo retained; request ordering and cancellation.');
- console.log('PASS: modifier subtotal and cart total; default burst path; removal/restore labels and prices; Info disabled.');
+ console.log('PASS: modifier subtotal and cart total; default burst path; removal/restore labels and prices; Info feedback enabled.');
  console.log('PASS: title heights are shared within each row and shrink for single-line rows.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
 
