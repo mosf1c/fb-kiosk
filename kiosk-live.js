@@ -89,11 +89,11 @@ function wireAuth(ctx){
  }
  function submit(){if(phone.length!==10)return;const rejected=/^9{10}$/.test(phone);sessionStorage.setItem('kiosk-phone',phone);show('551:10748');authTimer=setTimeout(()=>{if(currentId!=='551:10748')return;if(!rejected)sessionStorage.setItem('kiosk-authorized','yes');show(rejected?'551:10981':'551:11214');},450);}
  for(const n of ctx.data.nodes.filter(n=>n.n.startsWith('Клавиша /')))hit(ctx,n,locked?null:()=>{const key=n.n.split(' / ')[1];if(key==='Очистить')phone='';else if(key==='Стереть')phone=phone.slice(0,-1);else if(/^\d$/.test(key)&&phone.length<10)phone+=key;if(failed){show('545:26180');return;}paint();},n.n);
- paint();if(currentId==='551:11214'){lockAuthSuccess(ctx);clearTimeout(authTimer);authTimer=setTimeout(()=>{if(currentId==='551:11214')show(afterAuth());},1000);}
+ paint();if(currentId==='551:11214'){lockAuthSuccess(ctx);const field=ctx.data.nodes.find(n=>n.n==='Поле / Номер телефона');if(field)ctx.els.get(field.id).animate([{boxShadow:'inset 0 0 0 4px #f1f1f1',offset:0,easing:'ease-out'},{boxShadow:'inset 0 0 0 4px #fab41e',offset:.5,easing:'ease-in-out'},{boxShadow:'inset 0 0 0 4px #f1f1f1',offset:1}],{duration:1000});clearTimeout(authTimer);authTimer=setTimeout(()=>{if(currentId==='551:11214')show(afterAuth());},1000);}
 }
 function lockAuthSuccess(ctx){
  if(ctx.data.id!=='551:11214')return;
- for(const n of ctx.data.nodes.filter(n=>/^(Клавиша \/|Кнопка \/|Вкладка \/|Плашка \/ Успешный вход)/.test(n.n))){
+ for(const n of ctx.data.nodes.filter(n=>/^(Клавиша \/|Кнопка \/|Вкладка \/)/.test(n.n))){
   hit(ctx,n,null,n.n);
   for(const child of descendants(ctx,n.id)){const el=ctx.els.get(child.id);if(child.text!==undefined)el.style.color='#cbcbcb';if(child.asset)el.style.filter='brightness(0) invert(79.607843%)';}
   if(n.n==='Кнопка / Закрыть'){const image=ctx.els.get(n.id).querySelector('img');if(image)image.src='assets/auth-close-disabled.svg';}
