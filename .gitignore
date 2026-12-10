@@ -14,6 +14,8 @@
 !/cart-extras.js
 !/cart-composition.js
 !/ui-cta.js
+!/screensaver.js
+!/verify-screensaver.cjs
 !/kiosk.css
 !/style.css
 !/server.cjs
