@@ -1,7 +1,7 @@
 'use strict';
 // Relative MP4 path with a content hash for reliable updates.
 const kioskScreensaverVideo='assets/screensaver-franklins-gta-2051e12970.mp4';
-const kioskIdleScreensaverVideo='assets/screensaver-pikador-a46703d707.mp4';
+const kioskIdleScreensaverVideo='assets/screensaver-pikador-7de903fa30.mp4';
 
 function createKioskScreensaver({overlay,video,fallback,surfaces,media=null,idleMedia=null,enabled=()=>true,onDismiss=()=>{},now=()=>Date.now(),schedule=setTimeout,cancel=clearTimeout}){
  let active=false,currentMedia=null,lastActivity=now(),timer=null,playRequest=0;
