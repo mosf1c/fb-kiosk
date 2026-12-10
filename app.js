@@ -63,6 +63,11 @@ function closeProduct(){clearTimeout(autoTimer);ProductPhysics.clear();if(parent
 $('#back').onclick=closeProduct;$('.close').onclick=closeProduct;$('.info').onclick=()=>flashUnavailableControl($('.info'));
 function fit(){const scale=Math.min(innerWidth/1080,innerHeight/1920);$('#kiosk').style.transform=`scale(${scale})`;$('#kiosk').style.left=(innerWidth-1080*scale)/2+'px';$('#kiosk').style.top=(innerHeight-1920*scale)/2+'px';}addEventListener('resize',fit);fit();
 document.fonts?.ready.then(alignModifierRows);
+// Relay interaction inside the iframe to the parent kiosk's inactivity timer.
+let lastKioskActivity=-Infinity;
+for(const name of ['pointerdown','pointermove','wheel','keydown','input','scroll'])document.addEventListener(name,()=>{
+ const now=Date.now();if(parent!==window&&now-lastKioskActivity>=200){lastKioskActivity=now;parent.postMessage({type:'kiosk-activity'},location.origin);}
+},{capture:true,passive:true});
 let models,prepareRequest=0;const loaded=fetch('draft-data/products.json').then(r=>{if(!r.ok)throw Error('Menu unavailable');return r.json();}).then(p=>{models=p;if(parent===window)prepare(p.find(p=>p.id==='P007'));});
 loaded.catch(()=>{});
 addEventListener('message',async e=>{

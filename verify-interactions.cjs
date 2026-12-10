@@ -60,9 +60,9 @@ assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear
 
 // Delayed menu loading and rapid switching must acknowledge only the latest product request.
 (async()=>{
- const nodes=new Map(),messages=[],prepared=[];let resolveMenu,receive;
+ const nodes=new Map(),messages=[],prepared=[],activityEvents=new Map();let resolveMenu,receive;
  const parent={postMessage:message=>messages.push(message)};
- const app={document:{querySelector(selector){if(!nodes.has(selector))nodes.set(selector,{style:{},animate:()=>({cancel(){}})});return nodes.get(selector);},querySelectorAll:()=>[]},
+ const app={document:{addEventListener:(name,fn)=>activityEvents.set(name,fn),querySelector(selector){if(!nodes.has(selector))nodes.set(selector,{style:{},animate:()=>({cancel(){}})});return nodes.get(selector);},querySelectorAll:()=>[]},
   parent,window:{},location:{origin:'https://example.test'},innerWidth:1080,innerHeight:1920,
   fetch:()=>new Promise(resolve=>{resolveMenu=resolve;}),addEventListener:(name,fn)=>{if(name==='message')receive=fn;},
   setTimeout,clearTimeout,ProductPhysics:{clear(){}},prepared};
@@ -72,6 +72,7 @@ assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear
  assert.deepEqual(prepared,['new']);assert.deepEqual(messages.map(m=>m.requestId),[2]);assert.equal(messages[0].type,'product-ready');
  const cancelled=request(3,'cancelled');await receive({origin:app.location.origin,source:parent,data:{type:'cancel-product'}});await cancelled;
  assert.deepEqual(prepared,['new']);
+ activityEvents.get('pointerdown')();assert.equal(messages.at(-1).type,'kiosk-activity','Product interaction reaches idle timer');
  // Real quantity handlers must update both the modifier price and the order total.
  const cards=new Map(),attempted=[];
  function card(index){const parts=new Map(),node=()=>({style:{},classList:{toggle(){}},setAttribute(){},animate:()=>({cancel(){}})});const result={classList:{toggle(){}},querySelector(selector){if(!parts.has(selector))parts.set(selector,node());return parts.get(selector);},querySelectorAll:()=>[]};cards.set('mod-'+index,result);return result;}
