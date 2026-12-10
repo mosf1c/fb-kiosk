@@ -22,6 +22,7 @@ function mount(data,parent){
   const s=e.style;Object.assign(s,{left:n.x+'px',top:n.y+'px',width:n.w+'px',height:n.h+'px'});
   if(n.r)s.borderRadius=n.r+'px';if(n.t==='ELLIPSE')s.borderRadius='50%';if(n.o!==undefined)s.opacity=n.o;
   if(n.clip)s.overflow='hidden';if(n.z!==undefined)s.zIndex=n.z;
+  if(data.name.startsWith('Раздел /')&&n.t==='INSTANCE'&&n.w===232)e.classList.add('catalog-card');
   if(n.asset)s.opacity='1';
   if(n.text!==undefined){
    e.textContent=formatKioskText(n.text.replace(/\u2028/g,'\n'));s.color=n.bg||'#111';s.fontSize=n.fs+'px';s.fontWeight=/Black|Heavy/.test(n.font?.style)?900:/Bold/.test(n.font?.style)?700:500;
