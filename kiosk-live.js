@@ -107,7 +107,7 @@ show=function(id){
  draftShow(id,frame?modalScreenData(id):undefined);if(preview)return;
  if(frame){const root=currentContexts[0].els.get(id);root.style.background='transparent';root.prepend(frame.background);}
  for(const ctx of currentContexts){
-  paintAccount(ctx);
+  paintAccount(ctx);wireScreensaverLogo(ctx);
   for(const n of ctx.data.nodes.filter(n=>n.n==='Подложка / Затемнение')){ctx.els.get(n.id).style.backdropFilter='blur(12px)';ctx.els.get(n.id).style.webkitBackdropFilter='blur(12px)';}
   for(const n of ctx.data.nodes.filter(n=>/Закрыть/i.test(n.n)&&(/Кнопка/.test(n.n)||n.asset))){hit(ctx,n,closeScreen,'Закрыть');}
   bindText(ctx,'На главную',()=>{cart=[];clearCartExtras();cartOffset=0;comboState=null;editIndex=null;phone='';sessionStorage.removeItem('kiosk-authorized');sessionStorage.removeItem('kiosk-use-points');sessionStorage.removeItem('kiosk-phone');save();show('525:15907')});
@@ -121,6 +121,9 @@ show=function(id){
  if(screens[id].name.includes('Экран товара')){const p=products.find(p=>p.id===(id==='525:14536'?'P064':id==='525:18531'||id==='519:10617'?'P071':'P007'));openProduct(p);}
 };
 // The iframe sends a snapshot; cancelling never mutates the saved cart.
+function wireScreensaverLogo(ctx){
+ for(const n of ctx.data.nodes.filter(n=>n.n==='Frame 1295'&&n.w===272&&n.h===96))hit(ctx,n,()=>screensaver.show(),'Открыть заставку');
+}
 addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==productFrame.contentWindow)return;if(e.data?.type==='product-ready'&&e.data.requestId===productRequest&&!shell.hidden){productFrame.onload=null;shell.classList.remove('product-loading');}if(e.data?.type==='product-error'&&e.data.requestId===productRequest&&!shell.hidden)shell.querySelector('.loading-error').hidden=false;if(e.data?.type==='close-product')closeProductShell();if(e.data?.type==='add-product'){shell.hidden=true;if(editingCombo){comboState.items[comboState.step]=structuredClone(e.data.item);editingCombo=false;advanceCombo();}else{const returnTo=editIndex!==null?productReturn:null;addItem(e.data.item);show(returnTo||catalogHome());}}});
 let navigationMoving=false,scrollSettle;
 function wireCatalog(ctx){
