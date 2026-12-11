@@ -51,7 +51,7 @@ function mount(data,parent){
 }
 function mountCatalog(container){
  container.classList.add('catalog-scroll');container.style.height='1390px';
- const content=element('div');Object.assign(content.style,{position:'relative',height:(sections.at(-1)[1]+screens[sections.at(-1)[0]].nodes[0].h)+'px',width:'760px'});container.append(content);
+ const content=element('div');Object.assign(content.style,{position:'relative',height:(sections.at(-1)[1]+screens[sections.at(-1)[0]].nodes[0].h+catalogBottomSpace)+'px',width:'760px'});container.append(content);
  for(const [id,y]of sections){if(id==='drinks'){mountDrinks(content,y);continue;}const data=screens[id];if(!data)continue;const ctx=mount(data,content),root=ctx.els.get(id);root.style.left='16px';root.style.top=y+'px';}
 }
 function mountDrinks(parent,y){

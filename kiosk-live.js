@@ -1,4 +1,5 @@
 // Live behavior uses immutable product snapshots from the supplied workbooks.
+const catalogBottomSpace=320;
 phone=sessionStorage.getItem('kiosk-phone')||'';
 let cartOffset=0;
 let productRequest=0;
@@ -203,7 +204,7 @@ function alignCatalogRows(contexts){
  let top=0;const changed=new Map();
  for(const [index,entry]of sections.entries()){const id=entry[0];changed.set(oldStarts[index][1],top);entry[1]=top;const ctx=sectionsOnPage.find(ctx=>ctx.data.id===id);if(ctx)ctx.els.get(id).style.top=top+'px';top+=heights.get(id)||screens[id].nodes[0].h;}
  for(const key of Object.keys(categoryY))if(changed.has(categoryY[key]))categoryY[key]=changed.get(categoryY[key]);
- if(content){content.style.height=top+'px';const scroll=content.parentElement;if(scroll?.dispatchEvent)scroll.dispatchEvent(new Event('scroll'));}
+ if(content){content.style.height=(top+catalogBottomSpace)+'px';const scroll=content.parentElement;if(scroll?.dispatchEvent)scroll.dispatchEvent(new Event('scroll'));}
 }
 function logout(){clearTimeout(authTimer);sessionStorage.removeItem('kiosk-authorized');sessionStorage.removeItem('kiosk-use-points');sessionStorage.removeItem('kiosk-phone');phone='';const name=screens[currentId].name;show(name.includes('Корзина')?'543:25245':name.includes('K-070')?'580:19408':catalogHome());}
 function paintAccount(ctx){
