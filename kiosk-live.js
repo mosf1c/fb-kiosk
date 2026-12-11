@@ -20,7 +20,7 @@ function prepareModalFrame(id){
  background.append(...screenHost.childNodes);
  const frame={family,background,originId:currentId};modalFrames.push(frame);return frame;
 }
-const normalized=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/киндер/g,'kinder').replace(/эвервесс|evervess/g,'евер весс').replace(/[^a-zа-я0-9]/g,'');
+const normalized=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/киндер/g,'kinder').replace(/пикадор/g,'pikador').replace(/эвервесс|evervess/g,'евер весс').replace(/[^a-zа-я0-9]/g,'');
 const catalogHome=()=>sessionStorage.getItem('kiosk-authorized')==='yes'?'525:17215':hasCartItems()?'525:14596':'525:15907';
 function findProduct(name){const key=normalized(name);return products.find(p=>normalized(p.name)===key)||products.find(p=>normalized(p.name.replace(/\s+(?:0,\d+\s*л|8\s*шт\.)$/i,''))===key)||products.find(p=>p.id==='P064'&&key===normalized('Клубничный чай 0,5л'));}
 function productRoute(name){const p=findProduct(name);if(!p)return null;if(p.status==='Неактивен'||p.category==='Комбо'&&!p.combo&&p.id!=='P050')return null;return ()=>{if(p.combo)startCombo(p);else if(p.id==='P007')show('570:13159');else openProduct(p)};}
@@ -139,17 +139,19 @@ function wireCatalog(ctx){
  const root=ctx.data.nodes[0];
  if(root.n.startsWith('Раздел /')){for(const n of ctx.data.nodes.filter(n=>n.w===232&&n.t==='INSTANCE'&&descendants(ctx,n.id).some(c=>c.n==='Название')))paintCatalogCard(ctx,n);return;}
  if(ctx.data.name!=='Sidebar'){wireDraftCatalog(ctx);return;}
- const labels=ctx.data.nodes.filter(n=>n.text&&Object.hasOwn(categoryY,n.text.trim())),sub=ctx.data.nodes.find(n=>n.n==='Подкатегории / Выбор раздела'),burger=ctx.map.get(sub?.p),menu=ctx.map.get(burger?.p);
- const scroll=document.querySelector('.catalog-scroll');if(!scroll)return;
- let initialized=false;
- const update=()=>{const y=scroll.scrollTop+1,computed=Object.entries(categoryY).filter(([n])=>n!=='БУРГЕРЫ').sort((a,b)=>a[1]-b[1]).filter(([,top])=>top<=y).at(-1)?.[0]||'НОВИНКИ';const active=requestedCategory&&(navigationMoving||categoryY[requestedCategory]>scroll.scrollHeight-scroll.clientHeight)?requestedCategory:computed;const expanded=categoryY[active]>=categoryY['Фирменные']&&categoryY[active]<categoryY['ЗАКУСКИ'];burgersExpanded=expanded;
- if(sub&&burger){const box=ctx.els.get(sub.id);box.style.display='block';box.style.overflow='hidden';box.style.transition=initialized?'height 240ms ease, opacity 200ms ease':'none';box.style.height=(expanded?350:0)+'px';box.style.opacity=expanded?'1':'0';box.style.pointerEvents=expanded?'auto':'none';const b=ctx.els.get(burger.id);b.style.transition=initialized?'height 240ms ease':'none';b.style.height=(burger.h-(expanded?0:350))+'px';b.style.background='transparent';for(const item of ctx.data.nodes)if(item.p===burger.p&&item.y>burger.y){const e=ctx.els.get(item.id);e.style.transition=initialized?'top 240ms ease':'none';e.style.top=(item.y-(expanded?0:350))+'px';}if(menu)ctx.els.get(menu.id).style.height=(menu.h-(expanded?0:350))+'px';ctx.els.get(ctx.data.id).style.height=(expanded?1542:1192)+'px';}
- for(const n of labels){const label=n.text.trim(),p=ctx.els.get(n.p),main=label===label.toUpperCase(),selected=label!=='БУРГЕРЫ'&&label===active;p.style.background=selected?'white':'transparent';p.style.borderRadius='16px';p.querySelector(':scope > .hit')?.setAttribute('aria-pressed',String(selected));if(!main){ctx.els.get(n.id).style.color=selected?'#111':'#777';ctx.els.get(n.id).style.fontWeight=selected?'700':'500';}}
+ const labels=ctx.data.nodes.filter(n=>n.text&&Object.hasOwn(categoryY,n.text.trim())),scroll=document.querySelector('.catalog-scroll');if(!scroll)return;
+ const groups=[{name:'БУРГЕРЫ',sub:'Подкатегории / Выбор раздела',labels:['Фирменные','С курицей и рыбой','Стандартные','Джуниор','Special']},{name:'НАПИТКИ',sub:'Подкатегории / Напитки',labels:['Горячие','Холодные']}].map(g=>({...g,node:ctx.data.nodes.find(n=>n.n===g.sub)}));
+ const menu=ctx.data.nodes.find(n=>n.n==='Категории'),rows=ctx.data.nodes.filter(n=>n.p===menu?.id).sort((a,b)=>a.y-b.y);let initialized=false;
+ const update=()=>{const y=scroll.scrollTop+1,computed=Object.entries(categoryY).filter(([name])=>!['БУРГЕРЫ','НАПИТКИ'].includes(name)).sort((a,b)=>a[1]-b[1]).filter(([,top])=>top<=y).at(-1)?.[0]||'НОВИНКИ',active=requestedCategory&&(navigationMoving||categoryY[requestedCategory]>scroll.scrollHeight-scroll.clientHeight)?requestedCategory:computed;burgersExpanded=groups[0].labels.includes(active);let top=0;
+ for(const row of rows){const group=groups.find(g=>g.node?.p===row.id),opened=group?.labels.includes(active),height=group?row.h-group.node.h+(opened?group.node.h:0):row.h,box=ctx.els.get(row.id);Object.assign(box.style,{top:top+'px',height:height+'px',transition:initialized?'top 240ms ease, height 240ms ease':'none'});if(group){box.style.background='transparent';const sub=ctx.els.get(group.node.id);Object.assign(sub.style,{display:'block',overflow:'hidden',height:(opened?group.node.h:0)+'px',opacity:opened?'1':'0',pointerEvents:opened?'auto':'none',transition:initialized?'height 240ms ease, opacity 200ms ease':'none'});}top+=height+12;}
+ if(menu){ctx.els.get(menu.id).style.height=top-12+'px';ctx.els.get(ctx.data.id).style.height=top-12+126+'px';}
+ for(const n of labels){const label=n.text.trim(),p=ctx.els.get(n.p),main=label===label.toUpperCase(),selected=!['БУРГЕРЫ','НАПИТКИ'].includes(label)&&label===active;p.style.background=selected?'white':'transparent';p.style.borderRadius='16px';p.querySelector(':scope > .hit')?.setAttribute('aria-pressed',String(selected));if(!main){ctx.els.get(n.id).style.color=selected?'#111':'#777';ctx.els.get(n.id).style.fontWeight=selected?'700':'500';}}
  initialized=true;
  };
- for(const n of labels){const label=n.text.trim();hit(ctx,parentNode(ctx,n),()=>{requestedCategory=label==='БУРГЕРЫ'?'Фирменные':label;navigationMoving=true;update();scroll.scrollTo({top:categoryY[requestedCategory],behavior:'smooth'});clearTimeout(scrollSettle);scrollSettle=setTimeout(()=>{navigationMoving=false;update()},800);},label);}
+ for(const n of labels){const label=n.text.trim();if(label==='ПИВО'){hit(ctx,parentNode(ctx,n),null,'Пиво','Нет ассортимента и цен для раздела Пиво');continue;}hit(ctx,parentNode(ctx,n),()=>{requestedCategory=groups.find(g=>g.name===label)?.labels[0]||label;navigationMoving=true;update();scroll.scrollTo({top:categoryY[requestedCategory],behavior:'smooth'});clearTimeout(scrollSettle);scrollSettle=setTimeout(()=>{navigationMoving=false;update()},800);},label);}
  scroll.addEventListener('scroll',()=>{update();if(navigationMoving){clearTimeout(scrollSettle);scrollSettle=setTimeout(()=>{navigationMoving=false;update()},140);}},{passive:true});for(const event of ['wheel','touchstart','pointerdown'])scroll.addEventListener(event,()=>{requestedCategory=null;navigationMoving=false;update()},{passive:true});update();
 }
+
 const draftMountCatalog=mountCatalog;
 mountCatalog=function(container){
  draftMountCatalog(container);const sticky=element('div','catalog-sticky-heading');container.prepend(sticky);const update=()=>{const y=container.scrollTop;let current=0;sections.forEach((s,i)=>{if(s[1]<=y)current=i});const d=screens[sections[current][0]],title=d.nodes.find(n=>n.text&&n.fs===36)||d.nodes.find(n=>n.text);sticky.textContent=title?.text||'';const next=sections[current+1]?.[1];sticky.style.transform=`translateY(${next===undefined?0:Math.min(0,next-y-107)}px)`;};container.addEventListener('scroll',update,{passive:true});update();
@@ -239,5 +241,5 @@ function renderCartComposition(item){const block=element('div','description');fo
 
 function restoreCartItem(item){
  if(item.productId==='P003'&&(item.variantId==='P011-0'||item.config?.size===1||item.size===1)){item.productId='P011';item.variantId='P011-0';if(item.config)item.config.size=0;if(item.size!==undefined)item.size=0;}
- const model=products.find(p=>p.id===item.productId)||findProduct(item.name);if(model){item.productId=model.id;item.image=model.combo?model.image:(model.variants[item.config?.size??item.size??0]?.image||model.image);}return item;
+ const model=products.find(p=>p.id===item.productId)||findProduct(item.name);if(model){item.productId=model.id;if(model.id==='P015')item.name=model.variants[item.config?.size??0]?.name||model.name;item.image=model.combo?model.image:(model.variants[item.config?.size??item.size??0]?.image||model.image);}return item;
 }
