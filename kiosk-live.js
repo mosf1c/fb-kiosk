@@ -148,7 +148,7 @@ function wireCatalog(ctx){
  for(const n of labels){const label=n.text.trim(),p=ctx.els.get(n.p),main=label===label.toUpperCase(),selected=!['БУРГЕРЫ','НАПИТКИ'].includes(label)&&label===active;p.style.background=selected?'white':'transparent';p.style.borderRadius='16px';p.querySelector(':scope > .hit')?.setAttribute('aria-pressed',String(selected));if(!main){ctx.els.get(n.id).style.color=selected?'#111':'#777';ctx.els.get(n.id).style.fontWeight=selected?'700':'500';}}
  initialized=true;
  };
- for(const n of labels){const label=n.text.trim();if(label==='ПИВО'){hit(ctx,parentNode(ctx,n),null,'Пиво','Нет ассортимента и цен для раздела Пиво');continue;}hit(ctx,parentNode(ctx,n),()=>{requestedCategory=groups.find(g=>g.name===label)?.labels[0]||label;navigationMoving=true;update();scroll.scrollTo({top:categoryY[requestedCategory],behavior:'smooth'});clearTimeout(scrollSettle);scrollSettle=setTimeout(()=>{navigationMoving=false;update()},800);},label);}
+ for(const n of labels){const label=n.text.trim();hit(ctx,parentNode(ctx,n),()=>{requestedCategory=groups.find(g=>g.name===label)?.labels[0]||label;navigationMoving=true;update();scroll.scrollTo({top:categoryY[requestedCategory],behavior:'smooth'});clearTimeout(scrollSettle);scrollSettle=setTimeout(()=>{navigationMoving=false;update()},800);},label);}
  scroll.addEventListener('scroll',()=>{update();if(navigationMoving){clearTimeout(scrollSettle);scrollSettle=setTimeout(()=>{navigationMoving=false;update()},140);}},{passive:true});for(const event of ['wheel','touchstart','pointerdown'])scroll.addEventListener(event,()=>{requestedCategory=null;navigationMoving=false;update()},{passive:true});update();
 }
 

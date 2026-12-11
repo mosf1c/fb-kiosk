@@ -31,7 +31,7 @@ const CART_EXTRAS_KEY='kiosk-draft-extras';
 let cartExtras={napkin:0,gloves:0,bag:0};
 try{const saved=JSON.parse(localStorage.getItem(CART_EXTRAS_KEY)||'{}');for(const key of Object.keys(cartExtras)){const value=Number(saved[key]);if(Number.isFinite(value))cartExtras[key]=Math.max(0,Math.min(99,Math.trunc(value)));}}catch{}
 function isTakeaway(){return sessionStorage.getItem('kiosk-serving')==='takeaway';}
-function cartExtraOptions(){const napkin=products.find(p=>p.id==='P090'),gloves=products.find(p=>p.id==='P091');return [{id:'napkin',name:'Влажная салфетка',price:napkin?.price??15,image:napkin?.image},{id:'gloves',name:'Перчатки',price:gloves?.price??30,image:gloves?.image},...(isTakeaway()?[{id:'bag',name:'Пакет на вынос',price:20,image:'assets/44300647f3b8cb14867cbbccaf61b656122eabb7.png'}]:[])];}
+function cartExtraOptions(){const napkin=products.find(p=>p.id==='P090'),gloves=products.find(p=>p.id==='P091');return [{id:'napkin',name:'Влажная салфетка',price:napkin?.price??15,image:napkin?.image},{id:'gloves',name:'Перчатки',price:gloves?.price??19,image:gloves?.image},...(isTakeaway()?[{id:'bag',name:'Пакет с ручками',price:25,image:'assets/44300647f3b8cb14867cbbccaf61b656122eabb7.png'}]:[])];}
 function cartExtrasTotal(){return cartExtraOptions().reduce((sum,p)=>sum+p.price*cartExtras[p.id],0);}
 function cartQuantity(){return cart.reduce((sum,p)=>sum+p.quantity,0)+cartExtraOptions().reduce((sum,p)=>sum+cartExtras[p.id],0);}
 function hasCartItems(){return cartQuantity()>0;}
