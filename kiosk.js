@@ -6,8 +6,8 @@ let screens,drinks,currentId='525:15907',currentContexts=[],phone='',editIndex=n
 let cart=[];try{const saved=JSON.parse(localStorage.getItem('kiosk-draft-cart')||'[]');if(Array.isArray(saved))cart=saved.filter(x=>x&&Number.isFinite(x.price)&&Number.isFinite(x.quantity));}catch{}
 let catalogOffset=0,editingCombo=false,comboConfig=null,comboAsk=true,comboBurgerIndex=null,comboDrinkIndex=null;
 let burgersExpanded=false,requestedCategory=null;
-const sections=[["534:5853",0],["534:5863",404],["534:5886",2373],["534:5897",3040],["534:5909",3732],["534:5920",4449],["534:5967",4853],["534:5986",6121],["534:5938",6500],["534:5949",7192],["534:5928",7909],["catalog:drinks-hot",8601],["534:5993",9268],["534:5960",10924],["catalog:beer",11303],["534:6024",12020],["534:6038",13025]];
-const categoryY={"НОВИНКИ":0,"БУРГЕРЫ":404,"Фирменные":404,"С курицей и рыбой":2373,"Стандартные":3040,"Джуниор":3732,"Special":4449,"КОМБО":4853,"АКЦИИ":6121,"РОЛЛЫ":6500,"КАРТОШКА":7192,"ЗАКУСКИ":7909,"НАПИТКИ":8601,"Горячие":8601,"Холодные":9268,"САЛАТЫ":10924,"ПИВО":11303,"СОУСЫ":12020,"РАЗНОЕ":13025};
+const sections=[["534:5853",0],["534:5863",404],["534:5886",2373],["534:5897",3040],["534:5909",3732],["534:5920",4449],["534:5967",4853],["534:5986",6121],["534:5938",6500],["534:5949",7192],["534:5928",7909],["534:5993",8601],["catalog:drinks-hot",10257],["534:5960",10924],["catalog:beer",11303],["534:6024",12020],["534:6038",13025]];
+const categoryY={"НОВИНКИ":0,"БУРГЕРЫ":404,"Фирменные":404,"С курицей и рыбой":2373,"Стандартные":3040,"Джуниор":3732,"Special":4449,"КОМБО":4853,"АКЦИИ":6121,"РОЛЛЫ":6500,"КАРТОШКА":7192,"ЗАКУСКИ":7909,"НАПИТКИ":8601,"Горячие":10257,"Холодные":8601,"САЛАТЫ":10924,"ПИВО":11303,"СОУСЫ":12020,"РАЗНОЕ":13025};
 const fmt=n=>formatKioskNumber(n)+' ₽';
 const total=()=>cart.reduce((sum,p)=>sum+p.price*p.quantity,0)+cartExtrasTotal();
 function save(){try{localStorage.setItem('kiosk-draft-cart',JSON.stringify(cart))}catch{}}
