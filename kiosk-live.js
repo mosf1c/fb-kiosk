@@ -74,7 +74,19 @@ function wireCart(ctx){
  bindText(ctx,'Назад',()=>show(catalogHome()));bindText(ctx,'Очистить корзину',hasCartItems()?e=>requestClearCart(e.currentTarget):null);bindText(ctx,'К оплате',hasCartItems()?()=>show(sessionStorage.getItem('kiosk-authorized')==='yes'?'580:17988':'580:19408'):null);for(const n of ctx.data.nodes.filter(n=>n.n==='Сумма к оплате'))setMoneyNode(ctx,n,fmt(total()));
  bindText(ctx,'На подносе',()=>{setOrderServing('tray');show(currentId)});bindText(ctx,'С собой',()=>{setOrderServing('takeaway');show(currentId)});markServing(ctx,sessionStorage.getItem('kiosk-serving')==='takeaway'?'С собой':'На подносе');bindText(ctx,'Ввести промокод',null,'Нет макета ввода промокода и правил скидки');ctx.data.nodes.filter(n=>/^Апсейлы/.test(n.n)).forEach(n=>ctx.els.get(n.id).style.pointerEvents='none');
 }
-function wirePayment(ctx){bindText(ctx,'В корзину',()=>show(cartScreen()));bindText(ctx,'Войти в аккаунт',()=>show('545:26180'));for(const n of ctx.data.nodes.filter(n=>n.text&&/^\d[\d\s ]* ₽$/.test(n.text)))setMoneyNode(ctx,n,fmt(total()));ctx.data.nodes.filter(n=>n.n.startsWith('Способ оплаты /')).forEach(n=>hit(ctx,n,null,n.n,'Реальная оплата отключена'));const receipt=ctx.data.nodes.find(n=>n.n==='Действие / Электронный чек');if(receipt)hit(ctx,receipt,null,'Электронный чек','Нет экрана ввода адреса');}
+function wirePayment(ctx){
+ bindText(ctx,'В корзину',()=>show(cartScreen()));bindText(ctx,'Войти в аккаунт',()=>show('545:26180'));
+ for(const n of ctx.data.nodes.filter(n=>n.n==='Сумма / К оплате'))setMoneyNode(ctx,n,fmt(amountDue()));
+ for(const n of ctx.data.nodes.filter(n=>n.n==='Сумма')){
+  const label=(ctx.children.get(n.p)||[]).find(n=>n.n==='Подпись')?.text;
+  if(label==='Списание баллов')setMoneyNode(ctx,n,'−'+fmt(appliedPoints()));
+  else if(label==='Сумма заказа')setMoneyNode(ctx,n,fmt(total()));
+ }
+ for(const n of ctx.data.nodes.filter(n=>n.n==='Количество / Начисление'))ctx.els.get(n.id).textContent=formatKioskNumber(Math.floor(amountDue()*.05));
+ ctx.data.nodes.filter(n=>n.n.startsWith('Способ оплаты /')).forEach(n=>hit(ctx,n,null,n.n,'Реальная оплата отключена'));
+ compactPayment(ctx);layoutPaymentRewards(ctx);
+ for(const n of ctx.data.nodes.filter(n=>n.text==='Войти в аккаунт'))Object.assign(ctx.els.get(n.id).style,{textDecoration:'underline',textUnderlineOffset:'4px'});
+}
 function formatPhone(){const s=phone;if(!s)return '';return '('+s.slice(0,3)+(s.length>=3?')\u202f':'')+s.slice(3,6)+(s.length>6?'-':'')+s.slice(6,8)+(s.length>8?'-':'')+s.slice(8,10);}
 function wireAuth(ctx){
  const locked=['551:10748','551:11214'].includes(currentId),failed=currentId==='551:10981';
@@ -117,11 +129,10 @@ show=function(id){
  if(frame){const root=currentContexts[0].els.get(id);root.style.background='transparent';root.prepend(frame.background);}
  for(const ctx of currentContexts){
   paintAccount(ctx);wireScreensaverLogo(ctx);
-  for(const n of ctx.data.nodes.filter(n=>n.n==='Подложка / Затемнение')){ctx.els.get(n.id).style.backdropFilter='blur(12px)';ctx.els.get(n.id).style.webkitBackdropFilter='blur(12px)';}
+  for(const n of ctx.data.nodes.filter(n=>n.n==='Подложка / Затемнение')){const blur=screens[id].name.includes('K-070')?'blur(15px)':'blur(12px)';ctx.els.get(n.id).style.backdropFilter=blur;ctx.els.get(n.id).style.webkitBackdropFilter=blur;}
   for(const n of ctx.data.nodes.filter(n=>/Закрыть/i.test(n.n)&&(/Кнопка/.test(n.n)||n.asset))){hit(ctx,n,closeScreen,'Закрыть');}
   bindText(ctx,'На главную',()=>{cart=[];clearCartExtras();cartOffset=0;comboState=null;editIndex=null;phone='';sessionStorage.removeItem('kiosk-authorized');sessionStorage.removeItem('kiosk-use-points');sessionStorage.removeItem('kiosk-phone');save();show('525:15907')});
   for(const n of ctx.data.nodes.filter(n=>n.text==='В корзину')){const parent=ctx.map.get(n.p);if(!parent)continue;const e=ctx.els.get(parent.id);if(e.offsetWidth>300){e.replaceChildren();e.classList.add('live-cta');e.style.background=hasCartItems()?'#fab41e':'#f1f1f1';renderKioskCta(e,'В корзину',hasCartItems()?fmt(total()):null);if(hasCartItems()){const count=element('span','cart-count',String(cartQuantity()));e.append(count);}hit(ctx,parent,hasCartItems()?()=>show(cartScreen()):null,'В корзину');}}
-  for(const n of ctx.data.nodes.filter(n=>n.text==='62'&&screens[currentId].name.includes('K-070')))ctx.els.get(n.id).textContent=formatKioskNumber(Math.floor(amountDue()*.05));
   for(const n of ctx.data.nodes.filter(n=>n.n==='Заголовок'&&n.text?.startsWith('Заберите')))ctx.els.get(n.id).textContent=`Заберите ${formatKioskNumber(Math.floor(total()*.05))} баллов`;
   for(const n of ctx.data.nodes.filter(n=>n.text==='12'))ctx.els.get(n.id).textContent=String(cartQuantity());
   lockAuthSuccess(ctx);
@@ -167,7 +178,6 @@ function enhanceCart(ctx){
  const sums=ctx.data.nodes.filter(n=>n.n==='Сумма к оплате');if(sums.length){const main=sums.find(n=>n.font?.style==='Black')||sums[0];setMoneyNode(ctx,main,fmt(amountDue()));for(const n of sums.filter(n=>n.id!==main.id))setMoneyNode(ctx,n,fmt(total()));}
 }
 const baseCart=wireCart;wireCart=function(ctx){baseCart(ctx);enhanceCart(ctx);refreshCartTotals(ctx);};
-const basePayment=wirePayment;wirePayment=function(ctx){basePayment(ctx);for(const n of ctx.data.nodes.filter(n=>n.n==='Сумма / К оплате'))setMoneyNode(ctx,n,fmt(amountDue()));for(const n of ctx.data.nodes.filter(n=>n.n==='Сумма')){const siblings=ctx.children.get(n.p)||[],label=siblings.find(n=>n.n==='Подпись')?.text;if(label==='Использование промокода')ctx.els.get(n.p).hidden=true;else if(label==='Списание баллов'){setMoneyNode(ctx,n,'−'+fmt(appliedPoints()));ctx.els.get(n.p).hidden=!appliedPoints();}else if(label==='Сумма заказа')setMoneyNode(ctx,n,fmt(total()));}};
 
 function paintCatalogCard(ctx,n){
  const p=findProduct(n.n),route=productRoute(n.n),card=ctx.els.get(n.id),desc=descendants(ctx,n.id);hit(ctx,n,route,n.n,route?null:'Нет состава или правила набора в таблицах');
@@ -232,11 +242,6 @@ function layoutPaymentRewards(ctx){
  for(const n of children.filter(n=>n!==caption)){const child=ctx.els.get(n.id);Object.assign(child.style,{position:'static',left:'auto',top:'auto',width:n.text!==undefined?'max-content':n.w+'px',flex:'none',margin:'0',padding:'0',whiteSpace:'nowrap'});value.append(child);}
  row.replaceChildren(label,value);if(button)row.append(button);
 }
-const detailedPayment=wirePayment;wirePayment=function(ctx){
- detailedPayment(ctx);compactPayment(ctx);
- for(const n of ctx.data.nodes.filter(n=>n.text==='Войти в аккаунт'))Object.assign(ctx.els.get(n.id).style,{textDecoration:'underline',textUnderlineOffset:'4px'});
- layoutPaymentRewards(ctx);
-};
 
 function renderCartComposition(item){const block=element('div','description');for(const line of KioskComposition.itemLines(item,products))block.append(element('div','composition-line'+(line.removed?' composition-removed':''),line.text));return block;}
 

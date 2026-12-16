@@ -67,7 +67,7 @@ function fitTextControl(ctx,n){
  const box=ctx.els.get(n.id),children=(ctx.children.get(n.id)||[]).filter(child=>ctx.els.get(child.id)?.parentElement===box),labels=children.filter(child=>child.text!==undefined);
  if(labels.length!==1||labels[0].h>36||labels[0].text.includes('\n'))return;
  const label=ctx.els.get(labels[0].id);label.style.whiteSpace='nowrap';label.style.overflowWrap='normal';
- if(['Активировать промокод','Действие / Электронный чек'].includes(n.n)||ctx.data.name==='Sidebar'||!(n.r>=24)||n.h>80||box.classList.contains('live-cta')||box.classList.contains('account-live')||['На подносе','С собой','Бургер','Закуска','Напиток'].includes(labels[0].text))return;
+ if(n.n==='Активировать промокод'||ctx.data.name==='Sidebar'||!(n.r>=24)||n.h>80||box.classList.contains('live-cta')||box.classList.contains('account-live')||['На подносе','С собой','Бургер','Закуска','Напиток'].includes(labels[0].text))return;
  const ordered=[...children].sort((a,b)=>a.x-b.x);if(!ordered.length||ordered.some(child=>child.h>n.h))return;
  const left=ordered[0].x,right=Math.max(0,n.w-Math.max(...ordered.map(child=>child.x+child.w))),gap=ordered.length>1?Math.max(0,ordered[1].x-ordered[0].x-ordered[0].w):0;
  box.classList.add('content-button');Object.assign(box.style,{display:'flex',alignItems:'center',justifyContent:'center',width:'max-content',padding:`0 ${right}px 0 ${left}px`,gap:gap+'px'});
@@ -183,7 +183,6 @@ function wireCombo(ctx){
 function wirePayment(ctx){bindText(ctx,'В корзину',()=>show('543:25245'));bindText(ctx,'Войти в аккаунт',()=>show('545:26180'));
  if(!preview)for(const n of ctx.data.nodes.filter(n=>n.text&&/^\d[\d\s ]* ₽$/.test(n.text)))ctx.els.get(n.id).textContent=fmt(total());
  ctx.data.nodes.filter(n=>n.n.startsWith('Способ оплаты /')).forEach(n=>hit(ctx,n,null,n.n,'Нет следующего экрана оплаты. Реальная оплата отключена'));
- const receipt=ctx.data.nodes.find(n=>n.n==='Действие / Электронный чек');if(receipt)hit(ctx,receipt,null,'Электронный чек','Нет экрана ввода адреса для чека');
 }
 function disableUnbound(ctx){for(const n of ctx.data.nodes.filter(n=>/^(Кнопка \/|Вкладка \/|Клавиша \/)/.test(n.n))){const el=ctx.els.get(n.id);if(!el.dataset.bound)hit(ctx,n,null,n.n,'Поведение или следующий экран не представлены')}}
 function show(id,data=screens[id]){
