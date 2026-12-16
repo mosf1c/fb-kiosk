@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Праймбургер — киоск</title><link rel="stylesheet" href="style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Праймбургер — киоск</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="dialogs.css"></head>
 <body>
 <main id="kiosk">
   <section class="product" aria-label="Карточка товара">
-    <button class="info" aria-label="Информация о товаре" title="Экран КБЖУ пока не представлен" style="background-color:#f1f1f1">i</button>
+    <button class="info" aria-label="Информация о товаре" title="Информация о товаре">i</button>
     <button class="close" aria-label="Закрыть карточку"><img src="assets/icon4.svg" alt=""></button>
     <div class="hero"><img id="hero" src="assets/d65d0e9510a97d3a0ebbeb5d4904f3c99561462f.png" alt="Праймбургер" draggable="false"></div>
     <h1 id="title">Праймбургер</h1>
@@ -22,7 +22,7 @@
     </div>
   </section>
   <footer>
-    <button id="back"><img src="assets/icon0.svg" alt="">Назад</button>
+    <button id="back"><img src="assets/icon0.svg" alt=""><span>Назад</span></button>
     <div class="product-counter"><button id="product-minus" aria-label="Уменьшить количество товара" disabled><img src="assets/icon6.svg" alt=""></button><span id="quantity" aria-live="polite">1</span><button id="product-plus" aria-label="Увеличить количество товара"><img src="assets/icon3.svg" alt=""></button></div>
     <button id="cart" disabled>В корзину за</button>
   </footer>
@@ -30,5 +30,5 @@
 </main>
 <script src="assets/matter.min.js"></script>
 <script src="physics.js"></script>
-<script src="cart-composition.js"></script><script src="ui-cta.js"></script><script src="app.js"></script>
+<script src="cart-composition.js"></script><script src="english.js"></script><script src="ui-cta.js"></script><script src="dialogs.js"></script><script src="app.js"></script>
 </body></html>

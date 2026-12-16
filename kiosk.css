@@ -79,3 +79,5 @@ button{white-space:nowrap}
 .payment-earned-value{display:inline-flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
 [data-name="Поле / Номер телефона"] .phone-mask{display:flex;align-items:center;justify-content:center;text-align:center}
 [data-name="Поле / Номер телефона"] .phone-space{display:block;width:.2em;flex:0 0 .2em}
+
+.catalog-source-badge.english-hit{display:grid;place-items:center;background:#fab41e;border:2px solid white;border-radius:12px;font-size:14px;font-weight:900;color:#111;line-height:1}
