@@ -120,7 +120,7 @@ const KioskDialogs=(()=>{
     const values=nutritionValues(data,total);
     ['ккал','Белки','Жиры','Углеводы'].forEach((label,i)=>{
      const part=node('div','facts-stat');
-     const value=values[i].toLocaleString(en?'en-US':'ru-RU',{useGrouping:false,maximumFractionDigits:2});
+     const value=values[i].toLocaleString(en?'en-US':'ru-RU',{useGrouping:false,maximumFractionDigits:values[i]>2?0:1});
      part.append(node('div','facts-value',value+(i?(en?' g':' г'):'')),node('div','facts-label',kioskText(label)));
      metrics.append(part);
     });
