@@ -5,15 +5,59 @@ let cartOffset=0;
 let productRequest=0;
 let products=[],comboState=null,productReturn='525:15907',authReturn='525:15907',authTimer;
 let modalFrames=[];
-let terminalTimer;
-const terminalWait='776:21327',terminalError='775:27161';
+const terminalWait='785:29230',terminalError='785:29423',orderSuccess='785:29911';
+const receiptDuration=10000;
+let receiptTimer, ticketNumber=9521;
+
 function wireTerminal(ctx){
- if(ctx.data.id===terminalWait){
-  // The prototype has no acquiring service. Simulate a declined attempt.
-  terminalTimer=setTimeout(()=>{if(currentId===terminalWait)show(terminalError);},3000);
- }else{
-  bindText(ctx,'Назад',()=>show(sessionStorage.getItem('kiosk-authorized')==='yes'?'580:17988':'580:19408'));
+ const waiting=ctx.data.id===terminalWait;
+ const panel=ctx.data.nodes.find(n=>n.n==='Окно / Оплата картой');
+ hit(ctx,panel,()=>{
+  if(currentId!==ctx.data.id)return;
+  if(waiting)show(terminalError);
+  else completeOrder();
+ },waiting?'Показать ошибку оплаты':'Завершить демонстрацию оплаты');
+ if(!waiting)bindText(ctx,'Назад',()=>show(sessionStorage.getItem('kiosk-authorized')==='yes'?'580:17988':'580:19408'));
+}
+
+function completeOrder(){
+ // Only the simulated terminal can finish a sale. Opening a preview never clears the cart.
+ if(preview||currentId!==terminalError)return;
+ ticketNumber=ticketNumber===9999?1000:ticketNumber+1;
+ cart=[];clearCartExtras();save();
+ clearTimeout(authTimer);
+ for(const key of ['kiosk-phone','kiosk-authorized','kiosk-use-points','kiosk-serving'])sessionStorage.removeItem(key);
+ phone='';editIndex=null;editingCombo=false;comboState=comboConfig=null;
+ comboAsk=true;comboBurgerIndex=comboDrinkIndex=null;
+ draftQuantity=1;colaSize=null;authReturn=productReturn='525:15907';
+ productRequest++;productFrame.onload=null;
+ productFrame.contentWindow.postMessage({type:'cancel-product'},location.origin);
+ miniScreen.reset();
+ show(orderSuccess);
+ cartOffset=catalogOffset=0;
+}
+
+function renderReceipt(ctx){
+ // A ticket is an identifier, so it must not receive the thousands separator.
+ ctx.els.get('785:29939').textContent=preview?'9522':String(ticketNumber);
+ const timer=ctx.els.get('785:29941');
+ timer.classList.add('receipt-timer');
+ timer.style.setProperty('--duration',receiptDuration+'ms');
+ const marker=element('span','receipt-marker');
+ for(const drift of [-25,12,-9,23,-17,4]){
+  const dot=element('i');
+  dot.style.setProperty('--drift',drift+'px');
+  dot.style.animationDelay=-marker.childElementCount*120+'ms';
+  marker.append(dot);
  }
+ timer.append(marker);
+ if(preview){timer.classList.add('receipt-preview');return;}
+ bindText(ctx,'Новый заказ',()=>show(catalogHome()));
+ receiptTimer=setTimeout(()=>{
+  if(currentId!==orderSuccess)return;
+  marker.replaceChildren();
+  screensaver.show('idle');
+ },receiptDuration);
 }
 function modalFamily(id){const data=screens[id];if(!data?.nodes.some(n=>n.p===id&&n.n.startsWith('Окно /')))return null;return /Вход|Регистрация/.test(data.name)?'auth':/^K-07[01]/.test(data.name)?'payment':data.name;}
 function modalScreenData(id){
@@ -137,7 +181,8 @@ function closeScreen(){clearTimeout(authTimer);if(screens[currentId]?.name.inclu
 const draftShow=show;
 show=function(id){
  if(!screens[id])return;
- clearTimeout(terminalTimer);
+ clearTimeout(receiptTimer);
+ if(!preview&&id===orderSuccess&&currentId!==terminalError)id=catalogHome();
  if(!preview&&!hasCartItems()&&/K-040|K-070|K-071/.test(screens[id].name)){
   cartOffset=0;
   editIndex=null;

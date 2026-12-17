@@ -71,7 +71,7 @@ function fitTextControl(ctx,n){
  if(ctx.data.name.startsWith('K-060')&&/^(Вкладка|Кнопка) \//.test(n.n)){
   Object.assign(label.style,{left:'0',width:'100%',textAlign:'center'});return;
  }
- if(box.classList.contains('mini-toggle')||n.n==='Активировать промокод'||ctx.data.name==='Sidebar'||!(n.r>=24)||n.h>80||box.classList.contains('live-cta')||box.classList.contains('account-live')||['На подносе','С собой','Бургер','Закуска','Напиток'].includes(labels[0].text))return;
+ if(box.classList.contains('mini-toggle')||n.n==='Активировать промокод'||ctx.data.name==='Sidebar'||!(n.r>=24)||n.h>80||n.n==='Кнопка / Новый заказ'||box.classList.contains('live-cta')||box.classList.contains('account-live')||['На подносе','С собой','Бургер','Закуска','Напиток'].includes(labels[0].text))return;
  const ordered=[...children].sort((a,b)=>a.x-b.x);if(!ordered.length||ordered.some(child=>child.h>n.h))return;
  const left=ordered[0].x,right=Math.max(0,n.w-Math.max(...ordered.map(child=>child.x+child.w))),gap=ordered.length>1?Math.max(0,ordered[1].x-ordered[0].x-ordered[0].w):0;
  box.classList.add('content-button');Object.assign(box.style,{display:'flex',alignItems:'center',justifyContent:'center',width:'max-content',padding:`0 ${right}px 0 ${left}px`,gap:gap+'px'});
@@ -218,6 +218,7 @@ function disableUnbound(ctx){for(const n of ctx.data.nodes.filter(n=>/^(Кноп
 function show(id,data=screens[id]){
  if(!screens[id])return;const oldScroll=document.querySelector('.catalog-scroll');if(oldScroll)catalogOffset=oldScroll.scrollTop;currentId=id;shell.hidden=true;currentContexts=[];screenHost.replaceChildren();
  const ctx=mount(data,screenHost);document.title=kioskLanguage()==='en'?kioskText('Франклинс Бургер — Киоск'):screens[id].name+' — Киоск';
+ if(id===orderSuccess)renderReceipt(ctx);
  if(!preview){const catalogContexts=[...currentContexts];alignCatalogRows(catalogContexts);document.fonts?.ready.then(()=>alignCatalogRows(catalogContexts));}
  document.querySelectorAll('.catalog-scroll').forEach(el=>el.scrollTop=catalogOffset);
  if(!preview){

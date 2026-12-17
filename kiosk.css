@@ -115,3 +115,55 @@ button{white-space:nowrap}
 @media (prefers-reduced-motion:reduce) {
  #viewport > #stage {transition:none}
 }
+
+/* Align the Cera Pro baselines with the Figma text boxes, especially the 312px ticket. */
+[data-id="785:29911"] .node-text { transform: translateY(-0.064em); }
+/* K-072. Both the remaining time and the moving marker use the same clock. */
+.receipt-timer::before {
+ content: "";
+ position: absolute;
+ inset: 0;
+ background: #fab41e;
+ border-radius: inherit;
+ transform-origin: right;
+ animation: receipt-time var(--duration) linear forwards;
+}
+.receipt-marker {
+ position: absolute;
+ top: 50%;
+ left: 0;
+ animation: receipt-move var(--duration) linear forwards;
+}
+.receipt-marker::after {
+ content: "";
+ position: absolute;
+ inset: -24px;
+ border: 8px solid white;
+ border-radius: 50%;
+ background: #fab41e;
+}
+.receipt-marker i {
+ position: absolute;
+ width: 8px;
+ height: 8px;
+ top: -4px;
+ left: -4px;
+ background: #fab41e;
+ border-radius: 50%;
+ animation: receipt-drop 720ms linear 14 forwards;
+}
+.receipt-preview::before, .receipt-preview .receipt-marker {
+ animation-delay: -2670ms;
+ animation-play-state: paused;
+}
+.receipt-preview i { animation-play-state: paused; }
+@keyframes receipt-time { to { transform: scaleX(0); } }
+@keyframes receipt-move { to { left: 100%; } }
+@keyframes receipt-drop {
+ from { transform: translate(0, 20px); opacity: 1; }
+  40% { transform: translate(var(--drift), 36px); opacity: 0.8; }
+ to { transform: translate(var(--drift), 78px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .receipt-marker i { display: none; }
+}

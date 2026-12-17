@@ -81,12 +81,12 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split(
  ctx.element=(tag,cls,text)=>{const node=makeNode(cls,text);node.animate=(frames,options)=>{node.lastAnimation={frames,options};return{cancel(){}};};node.classList.toggle=(name,on)=>on?node.classList.add(name):node.classList.remove(name);node.setAttribute=()=>{};node.querySelector=selector=>selector.includes('.hit')?node.children.find(n=>n.isHit)||null:null;return node;};ctx.descendants=(context,id)=>{const children=context.data.nodes.filter(n=>n.p===id);return children.flatMap(n=>[n,...ctx.descendants(context,n.id)]);};
  ctx.hit=(context,n,fn)=>{const box=context.els.get(n.id);box.children=box.children.filter(n=>!n.isHit);const b=ctx.element('button');b.isHit=true;b.disabled=!fn;b.onclick=fn;box.classList.toggle('control-disabled',!fn);box.append(b);};ctx.bindText=(context,text,fn)=>{for(const n of context.data.nodes.filter(n=>n.text===text))ctx.hit(context,context.map.get(n.p),fn);};
  // Payment uses real order values and keeps its layout compact in all loyalty states.
- for(const id of ['776:21327','775:27161']){
+ for(const id of ['785:29230','785:29423']){
   ctx.terminalId=id;
   assert.equal(vm.runInContext('modalFamily(terminalId)',ctx),'payment');
   const panel=screens[id].nodes.find(n=>n.n==='Окно / Оплата картой');
-  assert.deepEqual([panel.x,panel.y,panel.w,panel.h],[64,684,952,552]);
-  assert.equal(screens[id].nodes.some(n=>n.text==='Назад'),id==='775:27161');
+  assert.deepEqual([panel.x,panel.y,panel.w,panel.h],[64,604,952,712]);
+  assert.equal(screens[id].nodes.some(n=>n.text==='Назад'),id==='785:29423');
  }
  const paymentSavedCart=ctx.cart,paymentSavedSession=new Map(sessionValues);
  ctx.fmt=n=>ctx.formatKioskNumber(n)+' ₽';ctx.cart=[{price:1586,quantity:1}];vm.runInContext('clearCartExtras()',ctx);
@@ -129,6 +129,30 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split(
  for(const title of titles)catalogView.els.get(title.id).offsetHeight=25;vm.runInContext('alignCatalogRows(catalogViews)',ctx);
  for(const title of titles)assert.equal(catalogView.els.get(title.id).style.height,'25px');for(const card of cards)assert.equal(catalogView.els.get(card.id).style.height,'272px');
  assert.equal(catalogView.els.get(catalog.id).style.height,'667px');assert.equal(vm.runInContext("categoryY['Фирменные']",ctx),667);assert.equal(vm.runInContext("categoryY['БУРГЕРЫ']",ctx),667);
+ // Terminal transitions are tap-driven. Back and read-only previews must preserve the order.
+ Object.assign(ctx,{
+  currentId:'785:29230',preview:false,cart:[{price:399,quantity:1}],phone:'9000000000',
+  show:id=>ctx.currentId=id,miniScreen:{reset(){}},productFrame:{contentWindow:{postMessage(){}}},
+  location:{origin:'https://kiosk.test'},hit:(_ctx,_panel,fn)=>ctx.tapPanel=fn,
+  bindText:(_ctx,label,fn)=>{if(label==='Назад')ctx.tapBack=fn;}
+ });
+ for(const key of ['kiosk-authorized','kiosk-use-points','kiosk-serving','kiosk-phone'])sessionValues.set(key,'yes');
+ sessionValues.set('kiosk-lang','en');
+ vm.runInContext('cartExtras.gloves=2;wireTerminal({data:screens[currentId]})',ctx);
+ assert.equal(ctx.currentId,'785:29230');
+ ctx.tapPanel();assert.equal(ctx.currentId,'785:29423');
+ vm.runInContext('wireTerminal({data:screens[currentId]})',ctx);
+ ctx.tapBack();assert.equal(ctx.currentId,'580:17988');assert.equal(ctx.cart.length,1);
+ ctx.currentId='785:29423';ctx.preview=true;ctx.tapPanel();assert.equal(ctx.cart.length,1);
+ ctx.preview=false;ctx.tapPanel();assert.equal(ctx.currentId,'785:29911');
+ assert.equal(ctx.phone,'');assert.equal(ctx.cart.length,0);
+ assert.equal(vm.runInContext('hasCartItems()',ctx),false);
+ assert.equal(vm.runInContext('receiptDuration',ctx),10000);
+ for(const key of ['kiosk-authorized','kiosk-use-points','kiosk-serving','kiosk-phone'])assert.equal(sessionValues.has(key),false);
+ assert.equal(sessionValues.get('kiosk-lang'),'en');
+ assert.equal(vm.runInContext('modalFamily(orderSuccess)',ctx),null);
+ assert.ok(screens[ctx.currentId].nodes.some(n=>n.asset==='assets/queue-qr.svg'));
+ console.log('PASS: card payment taps, safe return, receipt and completed order reset.');
  console.log('PASS: catalog rows share the tallest title and card height, shrink for one-line titles, and update category offsets.');
  console.log('PASS: independent quantity limit 99; modal background preservation and nested login; sidebar initial state without flash and subsequent animated expansion.');
  console.log('PASS: 106 models; all photos; catalog name coverage; immutable choices; cart editing; quantity totals; storage round-trip; combo extras; separate ancillary quantities, totals, serving, persistence and clearing; grouped modifiers, removals and combo component labels.');
