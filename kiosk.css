@@ -91,3 +91,27 @@ button{white-space:nowrap}
 [data-name="Кнопка / Проверка номера"].control-disabled {background:#fab41e!important}
 .catalog-flag {border-radius:50%; overflow:hidden}
 .catalog-flag img {transform-origin:top left; transform:scale(.5)}
+
+#viewport {
+ position:absolute; width:1080px; height:1920px; overflow:hidden;
+ transform-origin:top left; background:#fff;
+}
+#viewport > #stage {
+ inset:0; transform-origin:bottom right; background:white;
+ transition:transform 350ms ease-in-out;
+}
+#viewport.is-mini > #stage {transform:scale(.8)}
+#mini-backdrop,#mini-restore {position:absolute;inset:0}
+#mini-backdrop {
+ isolation:isolate; overflow:hidden; pointer-events:none; background:#fff;
+ --yellow:#fab41e; --gray:#f1f1f1; --ink:#111;
+}
+#mini-backdrop::after {
+ content:""; position:absolute; inset:0; z-index:1000;
+ background:#111111b3; backdrop-filter:blur(15px); -webkit-backdrop-filter:blur(15px);
+}
+#mini-restore {width:100%;height:100%;touch-action:manipulation}
+.mini-toggle > .node-text {left:0!important; width:100%!important; text-align:center}
+@media (prefers-reduced-motion:reduce) {
+ #viewport > #stage {transition:none}
+}

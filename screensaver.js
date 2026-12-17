@@ -3,11 +3,11 @@
 const kioskScreensaverVideo='assets/screensaver-franklins-gta-2051e12970.mp4';
 const kioskIdleScreensaverVideo='assets/screensaver-pikador-7de903fa30.mp4';
 
-function createKioskScreensaver({overlay,video,fallback,surfaces,media=null,idleMedia=null,enabled=()=>true,onDismiss=()=>{},now=()=>Date.now(),schedule=setTimeout,cancel=clearTimeout}){
+function createKioskScreensaver({overlay,video,fallback,surfaces,media=null,idleMedia=null,enabled=()=>true,onShow=()=>{},onDismiss=()=>{},now=()=>Date.now(),schedule=setTimeout,cancel=clearTimeout}){
  let active=false,currentMedia=null,lastActivity=now(),timer=null,playRequest=0;
  function play(){if(currentMedia){const request=++playRequest;video.play()?.catch(()=>{if(request===playRequest&&active){video.hidden=true;fallback.hidden=false;}});}}
  function show(mode='manual'){
-  if(!enabled()||active)return;cancel(timer);timer=null;active=true;
+  if(!enabled()||active)return;cancel(timer);timer=null;active=true;onShow();
   const selected=mode==='idle'?idleMedia:media;
   if(selected!==currentMedia){playRequest++;video.pause();video.hidden=true;fallback.hidden=false;currentMedia=selected;if(selected)video.src=selected;}
   if(currentMedia&&video.readyState>0)video.currentTime=0;
@@ -35,6 +35,7 @@ const screensaver=createKioskScreensaver({
  overlay:document.querySelector('#screensaver'),video:document.querySelector('#screensaver-video'),fallback:document.querySelector('#screensaver-fallback'),
  surfaces:[document.querySelector('#screen'),document.querySelector('#product-shell')],media:kioskScreensaverVideo,idleMedia:kioskIdleScreensaverVideo,
  enabled:()=>!new URLSearchParams(location.search).has('preview')&&location.hash!=='#screens',
+ onShow:()=>miniScreen.reset(),
  onDismiss:()=>{productRequest++;productFrame.contentWindow.postMessage({type:'cancel-product'},location.origin);comboState=null;editingCombo=false;editIndex=null;const scroll=document.querySelector('.catalog-scroll');if(scroll)scroll.scrollTop=0;catalogOffset=0;show(catalogHome());}
 });
 document.addEventListener('visibilitychange',screensaver.visibility);

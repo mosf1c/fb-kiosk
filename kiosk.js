@@ -12,7 +12,7 @@ const fmt=n=>formatKioskNumber(n)+' ₽';
 const total=()=>cart.reduce((sum,p)=>sum+p.price*p.quantity,0)+cartExtrasTotal();
 function save(){try{localStorage.setItem('kiosk-draft-cart',JSON.stringify(cart))}catch{}}
 function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=formatKioskText(text);return e;}
-function fit(){const scale=Math.min(innerWidth/1080,innerHeight/1920);stage.style.transform=`scale(${scale})`;stage.style.left=(innerWidth-1080*scale)/2+'px';stage.style.top=(innerHeight-1920*scale)/2+'px'}
+function fit(){const frame=document.getElementById('viewport'),scale=Math.min(innerWidth/1080,innerHeight/1920);frame.style.transform=`scale(${scale})`;frame.style.left=(innerWidth-1080*scale)/2+'px';frame.style.top=(innerHeight-1920*scale)/2+'px'}
 addEventListener('resize',fit);fit();
 function mount(data,parent){
  const ctx={data,map:new Map(),els:new Map(),children:new Map()};
@@ -71,7 +71,7 @@ function fitTextControl(ctx,n){
  if(ctx.data.name.startsWith('K-060')&&/^(Вкладка|Кнопка) \//.test(n.n)){
   Object.assign(label.style,{left:'0',width:'100%',textAlign:'center'});return;
  }
- if(n.n==='Активировать промокод'||ctx.data.name==='Sidebar'||!(n.r>=24)||n.h>80||box.classList.contains('live-cta')||box.classList.contains('account-live')||['На подносе','С собой','Бургер','Закуска','Напиток'].includes(labels[0].text))return;
+ if(box.classList.contains('mini-toggle')||n.n==='Активировать промокод'||ctx.data.name==='Sidebar'||!(n.r>=24)||n.h>80||box.classList.contains('live-cta')||box.classList.contains('account-live')||['На подносе','С собой','Бургер','Закуска','Напиток'].includes(labels[0].text))return;
  const ordered=[...children].sort((a,b)=>a.x-b.x);if(!ordered.length||ordered.some(child=>child.h>n.h))return;
  const left=ordered[0].x,right=Math.max(0,n.w-Math.max(...ordered.map(child=>child.x+child.w))),gap=ordered.length>1?Math.max(0,ordered[1].x-ordered[0].x-ordered[0].w):0;
  box.classList.add('content-button');Object.assign(box.style,{display:'flex',alignItems:'center',justifyContent:'center',width:'max-content',padding:`0 ${right}px 0 ${left}px`,gap:gap+'px'});
@@ -125,7 +125,8 @@ function wireDraftCatalog(ctx){
  }
  bindText(ctx,'Программа лояльности',()=>show('545:26180'));
  bindText(ctx,'В корзину',cart.length?()=>show('543:25245'):null,cart.length?null:'Корзина пуста');
- bindText(ctx,'На главную',null,'Стартовый экран не представлен');bindText(ctx,'Мини-экран',null,'Не задан вид мини-экрана');
+ bindText(ctx,'На главную',null,'Стартовый экран не представлен');
+ for(const n of ctx.data.nodes.filter(n=>n.text==='Мини-экран'))miniScreen.bind(ctx,n);
  for(const n of ctx.data.nodes.filter(n=>n.text==='RU')){
   const button=ctx.els.get(n.p);
   const flag=button.querySelector('img');
@@ -232,6 +233,6 @@ function show(id,data=screens[id]){
  }
  history.replaceState(null,'','#screen='+encodeURIComponent(id));
 }
-function gallery(){stage.hidden=true;document.body.style.overflow='auto';const list=element('main');list.id='screen-gallery';list.append(element('h1','','Экраны Screens (Drafts)'));for(const d of Object.values(screens).filter(d=>d.name.includes('K-'))){const a=element('a','',d.name);a.href='./?preview=1#screen='+encodeURIComponent(d.id);list.append(a)}document.body.append(list)}
+function gallery(){document.getElementById('viewport').hidden=true;document.body.style.overflow='auto';const list=element('main');list.id='screen-gallery';list.append(element('h1','','Экраны Screens (Drafts)'));for(const d of Object.values(screens).filter(d=>d.name.includes('K-'))){const a=element('a','',d.name);a.href='./?preview=1#screen='+encodeURIComponent(d.id);list.append(a)}document.body.append(list)}
 function route(){if(!screens)return;if(location.hash==='#screens'){gallery();return}const id=new URLSearchParams(location.hash.slice(1)).get('screen');show(screens[id]?id:'525:15907')}
 addEventListener('hashchange',route);
