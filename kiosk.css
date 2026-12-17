@@ -116,20 +116,23 @@ button{white-space:nowrap}
  #viewport > #stage {transition:none}
 }
 
-/* Align the Cera Pro baselines with the Figma text boxes, especially the 312px ticket. */
-[data-id="785:29911"] .node-text { transform: translateY(-0.064em); }
-/* K-072. Both the remaining time and the moving marker use the same clock. */
+/* Cera Pro renders slightly lower in the browser than in Figma. */
+:is([data-name="Окно / Оплата заказа"], [data-name="Окно / Оплата картой"], [data-id="785:29911"]) .node-text {
+ transform: translateY(-0.064em);
+}
+
+/* The track stays full-size. Only the visible part of the yellow fill changes. */
 .receipt-timer::before {
  content: "";
  position: absolute;
  inset: 0;
  background: #fab41e;
  border-radius: inherit;
- transform-origin: right;
  animation: receipt-time var(--duration) linear forwards;
 }
 .receipt-marker {
  position: absolute;
+ z-index: 1;
  top: 50%;
  left: 0;
  animation: receipt-move var(--duration) linear forwards;
@@ -142,28 +145,32 @@ button{white-space:nowrap}
  border-radius: 50%;
  background: #fab41e;
 }
-.receipt-marker i {
+.receipt-drop {
  position: absolute;
+ top: 50%;
  width: 8px;
  height: 8px;
- top: -4px;
- left: -4px;
+ margin: -4px;
  background: #fab41e;
  border-radius: 50%;
- animation: receipt-drop 720ms linear 14 forwards;
+ opacity: 0;
+ animation: receipt-fall var(--flight) linear infinite;
 }
 .receipt-preview::before, .receipt-preview .receipt-marker {
- animation-delay: -2670ms;
+ animation-delay: var(--sample);
  animation-play-state: paused;
 }
-.receipt-preview i { animation-play-state: paused; }
-@keyframes receipt-time { to { transform: scaleX(0); } }
+.receipt-preview .receipt-drop { animation-play-state: paused; }
+@keyframes receipt-time {
+ from { clip-path: inset(0); }
+ to { clip-path: inset(0 0 0 100%); }
+}
 @keyframes receipt-move { to { left: 100%; } }
-@keyframes receipt-drop {
- from { transform: translate(0, 20px); opacity: 1; }
-  40% { transform: translate(var(--drift), 36px); opacity: 0.8; }
- to { transform: translate(var(--drift), 78px); opacity: 0; }
+@keyframes receipt-fall {
+ 0% { transform: translate(0, 10px); opacity: 1; animation-timing-function: ease-out; }
+ 40% { transform: translate(calc(var(--drift) * .8), 32px); opacity: .9; animation-timing-function: ease-in; }
+ 100% { transform: translate(var(--drift), 82px); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
- .receipt-marker i { display: none; }
+ .receipt-drop { display: none; }
 }

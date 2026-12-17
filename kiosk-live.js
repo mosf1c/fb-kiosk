@@ -44,18 +44,32 @@ function renderReceipt(ctx){
  timer.classList.add('receipt-timer');
  timer.style.setProperty('--duration',receiptDuration+'ms');
  const marker=element('span','receipt-marker');
- for(const drift of [-25,12,-9,23,-17,4]){
-  const dot=element('i');
-  dot.style.setProperty('--drift',drift+'px');
-  dot.style.animationDelay=-marker.childElementCount*120+'ms';
-  marker.append(dot);
- }
  timer.append(marker);
- if(preview){timer.classList.add('receipt-preview');return;}
+ // Each dot takes a fresh launch position only when its previous flight has ended.
+ const previewTime=2670,flight=720,drifts=[-24,13,-8,24,-17,5];
+ timer.style.setProperty('--flight',flight+'ms');
+ if(preview){
+  timer.classList.add('receipt-preview');
+  timer.style.setProperty('--sample',-previewTime+'ms');
+ }
+ drifts.forEach((drift,index)=>{
+  const dot=element('i','receipt-drop');
+  const delay=index*flight/drifts.length;
+  dot.style.setProperty('--drift',drift+'px');
+  dot.style.animationDelay=(preview?-delay:delay)+'ms';
+  if(preview)dot.style.left=(previewTime-delay)/receiptDuration*100+'%';
+  else{
+   const launch=()=>{dot.style.left=marker.offsetLeft+'px';};
+   dot.addEventListener('animationstart',launch);
+   dot.addEventListener('animationiteration',launch);
+  }
+  timer.append(dot);
+ });
+ if(preview)return;
  bindText(ctx,'Новый заказ',()=>show(catalogHome()));
  receiptTimer=setTimeout(()=>{
   if(currentId!==orderSuccess)return;
-  marker.replaceChildren();
+  timer.replaceChildren();
   screensaver.show('idle');
  },receiptDuration);
 }

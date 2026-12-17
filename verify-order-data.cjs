@@ -90,11 +90,14 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split(
  }
  const paymentSavedCart=ctx.cart,paymentSavedSession=new Map(sessionValues);
  ctx.fmt=n=>ctx.formatKioskNumber(n)+' ₽';ctx.cart=[{price:1586,quantity:1}];vm.runInContext('clearCartExtras()',ctx);
- for(const [id,authorized,usePoints,due,points,height]of [['580:19408',false,false,1586,0,1112],['580:17988',true,false,1586,0,1112],['580:17988',true,true,1349,237,1150]]){
+ for(const [id,authorized,usePoints,due,points,height]of [['580:19408',false,false,1586,0,1136],['580:17988',true,false,1586,0,1136],['580:17988',true,true,1349,237,1174]]){
   sessionValues.set('kiosk-authorized',authorized?'yes':'no');sessionValues.set('kiosk-use-points',usePoints?'yes':'no');
   const data=screens[id],view={data,map:new Map(data.nodes.map(n=>[n.id,n])),children:new Map(),els:new Map(data.nodes.map(n=>[n.id,ctx.element('div','',n.text)]))};
   for(const n of data.nodes){if(!view.children.has(n.p))view.children.set(n.p,[]);view.children.get(n.p).push(n);view.els.get(n.p)?.append(view.els.get(n.id));}
   ctx.payment=view;vm.runInContext('wirePayment(payment)',ctx);const find=name=>data.nodes.find(n=>n.n===name),box=name=>view.els.get(find(name).id);
+  assert.deepEqual(['Шапка / Оплата заказа','Выбор способа оплаты'].map(key=>[find(key).x,find(key).w]),[[64,824],[64,824]]);
+  assert.equal(find('Способ оплаты / Касса').y-find('Способ оплаты / Карта').h,16);
+  assert.deepEqual([find('Разделитель / Итог').y,find('Начисление баллов').y],[72,92]);
   assert.equal(box('Способ оплаты / Карта').querySelector('.hit').disabled,false);
   assert.equal(box('Сумма / К оплате').textContent,ctx.fmt(due));assert.equal(box('Окно / Оплата заказа').style.height||find('Окно / Оплата заказа').h+'px',height+'px');
   assert.equal(box('Окно / Оплата заказа').style.top||find('Окно / Оплата заказа').y+'px',(1920-height)/2+'px');
@@ -105,7 +108,7 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split(
   const row=box('Начисление баллов');assert.equal(row.style.gap,'8px');assert.equal(box('Подпись / Начисление').style.flex,'1 1 0');assert.ok(row.children.some(n=>n.classList.contains('payment-earned-value')));
  }
  ctx.cart=paymentSavedCart;sessionValues.clear();for(const [key,value]of paymentSavedSession)sessionValues.set(key,value);
- console.log('PASS: payment test 7 guest and loyalty totals, discount row visibility, centered compact height, login link, and two updated payment methods without receipt/SBP.');
+ console.log('PASS: K-070 guest and loyalty totals, discount row visibility, centered compact height, login link, and two updated payment methods without receipt/SBP.');
  for(const [id,phone]of [['545:26180',''],['551:10515','1234567890'],['551:10748','1234567890'],['551:11214','1234567890'],['551:10981','9999999999']]){
   const popup=screens[id].nodes.find(n=>n.n==='Окно / Авторизация');
   assert.deepEqual([popup.w,popup.h,popup.y],[952,1728,96]);
