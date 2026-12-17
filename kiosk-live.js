@@ -134,7 +134,12 @@ function wireCombo(ctx){
  if(st.ask&&selected!==null){const ask=element('div','combo-question');ask.setAttribute('role','group');ask.setAttribute('aria-label',formatKioskText('Изменить состав?'));ask.onclick=e=>e.stopPropagation();ask.append(element('strong','','Изменить состав?'));const answers=element('div','combo-question-answers');for(const yes of [false,true]){const b=element('button','',yes?'Да':'Нет');b.onclick=e=>{e.stopPropagation();yes?openComboBurger():advanceCombo();};answers.append(b);}ask.append(answers);grid.querySelector('.combo-card.selected').append(ask);}
  const optionStep=st.step;area.scrollTop=st.optionScroll?.[optionStep]||0;area.addEventListener('scroll',()=>{(st.optionScroll??=[])[optionStep]=area.scrollTop;},{passive:true});
  if(st.ask){const question=grid.querySelector('.combo-question');if(question){const bounds=area.getBoundingClientRect(),bottom=question.getBoundingClientRect().bottom,scale=bounds.width/area.clientWidth;if(scale>0&&bottom>bounds.bottom)area.scrollTop+=(bottom-bounds.bottom)/scale+8;}}
- ['Бургер','Закуска','Напиток'].forEach((label,i)=>{const enabled=st.choices.slice(0,i).every(choice=>choice!==null);bindText(ctx,label,enabled?()=>{st.step=i;st.ask=false;show(i===2?'539:24649':'525:18670')}:null);for(const n of ctx.data.nodes.filter(n=>n.text===label)){ctx.els.get(n.p).style.background=enabled&&i===st.step?'#fab41e':'transparent';ctx.els.get(n.id).style.color=enabled?'#111':'#cbcbcb';ctx.els.get(n.id).style.fontWeight='500';}});
+ ['Бургер','Закуска','Напиток'].forEach((label,i)=>{
+  bindSwitch(ctx,label,i===st.step,i<=unlockedStep?()=>{
+   st.step=i;st.ask=false;show(i===2?'539:24649':'525:18670');
+  }:null);
+  for(const n of ctx.data.nodes.filter(n=>n.text===label))ctx.els.get(n.id).style.fontWeight='500';
+ });
  setText(ctx,'Количество',String(st.quantity));ctx.data.nodes.filter(n=>/Кнопка \/ (Увеличить|Уменьшить) количество/.test(n.n)).forEach(n=>{const delta=n.n.includes('Увеличить')?1:-1,disabled=delta>0?st.quantity>=99:st.quantity===1;const im=ctx.els.get(n.id).querySelector('img');if(im)im.style.opacity=disabled?'.25':'1';hit(ctx,n,disabled?null:()=>{st.quantity+=delta;show(currentId);if(effectMode===1){const fresh=currentContexts[0];for(const target of fresh.data.nodes.filter(n=>n.n==='Фото товара'||n.n==='Количество')){const el=fresh.els.get(target.id);el.animate([{transform:'scale(1)',offset:0,easing:'ease-out'},{transform:`scale(${delta>0?1.1:.9})`,offset:150/350,easing:'ease-in-out'},{transform:'scale(1)',offset:1}],{duration:350});}}},n.n);});
  const canContinue=selected!==null&&st.choices.slice(0,st.step).every(choice=>choice!==null),full=st.choices.every(c=>c!==null);for(const n of ctx.data.nodes.filter(n=>n.n==='Кнопка / Продолжить')){const e=ctx.els.get(n.id);e.replaceChildren();e.classList.add('live-cta');e.style.background=canContinue?'#fab41e':'#f1f1f1';renderKioskCta(e,full?'В корзину за':'Продолжить',fmt(comboPrice()*st.quantity));hit(ctx,n,!canContinue?null:()=>{if(!full){advanceCombo();return;}const choices=st.choices.map((c,i)=>st.product.combo[i].options[c]);const returnTo=editIndex!==null?st.returnTo:null;addItem({productId:st.product.id,name:st.product.name,kind:'combo',price:comboPrice(),quantity:st.quantity,image:st.product.image,description:choices.map((o,i)=>o.name+(st.items[i]?.description?' · '+st.items[i].description:'')).join('\n'),combo:structuredClone({choices:st.choices,items:st.items})});comboState=null;show(returnTo||catalogHome());},full?'В корзину':'Продолжить');}
  ctx.data.nodes.filter(n=>n.n==='Кнопка / Назад').forEach(n=>hit(ctx,n,()=>{if(st.step>0){st.step--;st.ask=false;show('525:18670')}else closeScreen()},'Назад'));
@@ -164,13 +169,29 @@ function wirePayment(ctx){
  for(const n of ctx.data.nodes.filter(n=>n.text==='Войти в аккаунт'))Object.assign(ctx.els.get(n.id).style,{textDecoration:'underline',textUnderlineOffset:'4px'});
 }
 function formatPhone(){const s=phone;if(!s)return '';return '('+s.slice(0,3)+(s.length>=3?')\u202f':'')+s.slice(3,6)+(s.length>6?'-':'')+s.slice(6,8)+(s.length>8?'-':'')+s.slice(8,10);}
+function bindSwitch(ctx,label,selected,action){
+ for(const n of ctx.data.nodes.filter(n=>n.text===label)){
+  const parent=ctx.map.get(n.p),box=ctx.els.get(n.p);
+  hit(ctx,parent,selected?null:action,label);
+  const button=box.querySelector(':scope > .hit');
+  button.setAttribute('aria-pressed',String(selected));
+  if(selected)box.classList.remove('control-disabled');
+  box.style.background=selected?'#fab41e':'transparent';
+  ctx.els.get(n.id).style.color=selected||action?'#111':'#cbcbcb';
+ }
+}
+const authChecking='551:10748',authSuccess='551:11214';
+const authBusy=id=>id===authChecking||id===authSuccess;
 function wireAuth(ctx){
- const checking=ctx.data.nodes.find(n=>n.n==='Кнопка / Проверка номера');
- if(checking)hit(ctx,checking,null,'Проверка номера');
- const locked=['551:10748','551:11214'].includes(currentId),failed=currentId==='551:10981';
- bindText(ctx,'Регистрация',()=>show('563:10725'));bindText(ctx,'Вход',()=>show('545:26180'));bindText(ctx,'Отмена',closeScreen);
+ const locked=authBusy(currentId),failed=currentId==='551:10981',registration=currentId==='563:10725';
+ bindSwitch(ctx,'Вход',!registration,locked?null:()=>show('545:26180'));
+ bindSwitch(ctx,'Регистрация',registration,locked?null:()=>show('563:10725'));
+ bindText(ctx,'Отмена',locked?null:closeScreen);
+ for(const n of ctx.data.nodes.filter(n=>n.n==='Кнопка / Проверка номера'||n.n==='Кнопка / Закрыть')){
+  hit(ctx,n,locked?null:closeScreen,n.n==='Кнопка / Закрыть'?'Закрыть':'Проверка номера');
+ }
  let input,mask;const number=ctx.data.nodes.find(n=>n.n==='Номер телефона');
- if(number){const area=ctx.els.get(number.id);area.replaceChildren();Object.assign(area.style,{left:'32px',width:'456px',overflow:'visible',whiteSpace:'nowrap'});mask=element('span','phone-mask');input=element('input','phone-input');input.setAttribute('aria-label',formatKioskText('Номер телефона'));input.type='tel';input.inputMode='numeric';input.autocomplete='off';input.readOnly=locked;input.value=formatPhone();area.append(mask,input);
+ if(number){const area=ctx.els.get(number.id);area.replaceChildren();Object.assign(area.style,{left:'32px',width:'456px',overflow:'visible',whiteSpace:'nowrap'});mask=element('span','phone-mask');input=element('input','phone-input');input.setAttribute('aria-label',formatKioskText('Номер телефона'));input.type='tel';input.inputMode='numeric';input.autocomplete='off';input.disabled=locked;input.value=formatPhone();area.append(mask,input);
  input.onkeydown=e=>{if(e.key==='Backspace'&&!locked){e.preventDefault();phone=phone.slice(0,-1);if(failed)show('545:26180');else paint();}};
  input.oninput=()=>{phone=input.value.replace(/\D/g,'').replace(/^(?:7|8)(\d{10})$/,'$1').slice(0,10);if(failed){show('545:26180');return;}paint();};}
  function paint(){
@@ -178,22 +199,30 @@ function wireAuth(ctx){
   for(const n of ctx.data.nodes.filter(n=>n.n.startsWith('Клавиша /'))){const erase=/Очистить|Стереть/.test(n.n),disabled=locked||(erase?!phone:phone.length===10),box=ctx.els.get(n.id),b=box.querySelector(':scope > .hit');if(b)b.disabled=disabled;if(n.n==='Клавиша / Стереть'){const img=box.querySelector('img');if(img)img.src=disabled?'assets/auth-delete-disabled.svg':'assets/auth-delete.svg';}box.classList.toggle('control-disabled',disabled);box.setAttribute('aria-disabled',String(disabled));for(const child of descendants(ctx,n.id)){const e=ctx.els.get(child.id);if(child.asset)e.style.filter=disabled?'brightness(0) invert(79.607843%)':'brightness(0) invert(6.666667%)';if(child.text)e.style.color=disabled?'#cbcbcb':'#111';}}
   for(const n of ctx.data.nodes.filter(n=>n.text==='Войти')){const ready=!locked&&phone.length===10,button=ctx.els.get(n.p);button.style.background=ready?'#fab41e':'#f1f1f1';ctx.els.get(n.id).style.color=ready?'#111':'#cbcbcb';hit(ctx,ctx.map.get(n.p),ready?submit:null,'Войти');}
  }
- function submit(){if(phone.length!==10)return;const rejected=/^9{10}$/.test(phone);sessionStorage.setItem('kiosk-phone',phone);show('551:10748');authTimer=setTimeout(()=>{if(currentId!=='551:10748')return;if(!rejected)sessionStorage.setItem('kiosk-authorized','yes');show(rejected?'551:10981':'551:11214');},900);}
+ function submit(){if(locked||phone.length!==10)return;const rejected=/^9{10}$/.test(phone);sessionStorage.setItem('kiosk-phone',phone);show(authChecking);authTimer=setTimeout(()=>{if(currentId!==authChecking)return;if(!rejected)sessionStorage.setItem('kiosk-authorized','yes');show(rejected?'551:10981':authSuccess);},2000);}
  for(const n of ctx.data.nodes.filter(n=>n.n.startsWith('Клавиша /')))hit(ctx,n,locked?null:()=>{const key=n.n.split(' / ')[1];if(key==='Очистить')phone='';else if(key==='Стереть')phone=phone.slice(0,-1);else if(/^\d$/.test(key)&&phone.length<10)phone+=key;if(failed){show('545:26180');return;}paint();},n.n);
- paint();if(currentId==='551:11214'){lockAuthSuccess(ctx);const field=ctx.data.nodes.find(n=>n.n==='Поле / Номер телефона');if(field)ctx.els.get(field.id).animate([{boxShadow:'inset 0 0 0 4px #f1f1f1',offset:0,easing:'ease-out'},{boxShadow:'inset 0 0 0 4px #fab41e',offset:.5,easing:'ease-in-out'},{boxShadow:'inset 0 0 0 4px #f1f1f1',offset:1}],{duration:1000});clearTimeout(authTimer);authTimer=setTimeout(()=>{if(currentId==='551:11214')show(afterAuth());},1000);}
-}
-function lockAuthSuccess(ctx){
- if(ctx.data.id!=='551:11214')return;
- for(const n of ctx.data.nodes.filter(n=>/^(Клавиша \/|Кнопка \/|Вкладка \/)/.test(n.n))){
-  hit(ctx,n,null,n.n);
-  for(const child of descendants(ctx,n.id)){const el=ctx.els.get(child.id);if(child.text!==undefined)el.style.color='#cbcbcb';if(child.asset)el.style.filter='brightness(0) invert(79.607843%)';}
+ paint();
+ if(currentId===authSuccess){
+  const field=ctx.data.nodes.find(n=>n.n==='Поле / Номер телефона');
+  const gray='inset 0 0 0 4px #f1f1f1',yellow='inset 0 0 0 4px #fab41e';
+  const duration=1000;
+  ctx.els.get(field.id).animate([
+   {boxShadow:gray,offset:0,easing:'ease-out'},
+   {boxShadow:yellow,offset:.25},
+   {boxShadow:yellow,offset:.8,easing:'ease-in'},
+   {boxShadow:gray,offset:1}
+  ],{duration,fill:'forwards'});
+  const welcome=ctx.data.nodes.find(n=>n.text==='Добро пожаловать!');
+  ctx.els.get(welcome.id).animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});
+  clearTimeout(authTimer);
+  authTimer=setTimeout(()=>{if(currentId===authSuccess)show(afterAuth());},duration);
  }
 }
 function cartScreen(){return sessionStorage.getItem('kiosk-authorized')==='yes'?(sessionStorage.getItem('kiosk-use-points')==='yes'?'543:24808':'544:25432'):'543:25245';}
 function afterAuth(){const n=screens[authReturn]?.name||'';return n.includes('Каталог')?catalogHome():n.includes('Корзина')?cartScreen():n.includes('K-070')?(sessionStorage.getItem('kiosk-authorized')==='yes'?'580:17988':'580:19408'):authReturn;}
 function closeScreen(){clearTimeout(authTimer);if(screens[currentId]?.name.includes('K-030')){const back=comboState?.returnTo;comboState=null;editingCombo=false;editIndex=null;show(back&&screens[back]&&!screens[back].name.includes('K-030')?back:catalogHome());}else if(/Вход|Регистрация/.test(screens[currentId]?.name||''))show(afterAuth());else{const back=modalFrames.at(-1)?.originId;editIndex=null;show(back?(screens[back]?.name.includes('Корзина')?cartScreen():back):catalogHome());}}
 const draftShow=show;
-show=function(id){
+show=function(id,{keepDialog=false}={}){
  if(!screens[id])return;
  clearTimeout(receiptTimer);
  if(!preview&&id===orderSuccess&&currentId!==terminalError)id=catalogHome();
@@ -203,7 +232,7 @@ show=function(id){
   sessionStorage.removeItem('kiosk-use-points');
   id=catalogHome();
  }
- KioskDialogs.close();
+ if(!keepDialog)KioskDialogs.close();
  dismissCartConfirmation();
  const oldCatalog=document.querySelector('.catalog-scroll');if(oldCatalog)catalogOffset=oldCatalog.scrollTop;
  const oldCart=document.querySelector('.cart-working');if(oldCart)cartOffset=oldCart.scrollTop;
@@ -216,12 +245,11 @@ show=function(id){
  for(const ctx of currentContexts){
   paintAccount(ctx);wireScreensaverLogo(ctx);
   for(const n of ctx.data.nodes.filter(n=>n.n==='Подложка / Затемнение')){const blur=/K-07[01]|K-060/.test(screens[id].name)?'blur(15px)':'blur(12px)';ctx.els.get(n.id).style.backdropFilter=blur;ctx.els.get(n.id).style.webkitBackdropFilter=blur;}
-  if(id!=='551:11214')for(const n of ctx.data.nodes.filter(n=>/Закрыть/i.test(n.n)&&(/Кнопка/.test(n.n)||n.asset))){hit(ctx,n,closeScreen,'Закрыть');}
+  if(!isAuth)for(const n of ctx.data.nodes.filter(n=>/Закрыть/i.test(n.n)&&(/Кнопка/.test(n.n)||n.asset))){hit(ctx,n,closeScreen,'Закрыть');}
   bindText(ctx,'На главную',()=>{cart=[];clearCartExtras();cartOffset=0;comboState=null;editIndex=null;phone='';sessionStorage.removeItem('kiosk-authorized');sessionStorage.removeItem('kiosk-use-points');sessionStorage.removeItem('kiosk-phone');save();show('525:15907')});
   for(const n of ctx.data.nodes.filter(n=>n.text==='В корзину')){const parent=ctx.map.get(n.p);if(!parent)continue;const e=ctx.els.get(parent.id);if(e.offsetWidth>300){e.replaceChildren();e.classList.add('live-cta');e.style.background=hasCartItems()?'#fab41e':'#f1f1f1';renderKioskCta(e,'В корзину',hasCartItems()?fmt(total()):null);if(hasCartItems()){const count=element('span','cart-count',String(cartQuantity()));e.append(count);}hit(ctx,parent,hasCartItems()?()=>show(cartScreen()):null,'В корзину');}}
   for(const n of ctx.data.nodes.filter(n=>n.n==='Заголовок'&&n.text?.startsWith('Заберите')))ctx.els.get(n.id).textContent=formatKioskText(`Заберите ${formatKioskNumber(Math.floor(total()*.05))} баллов`);
   for(const n of ctx.data.nodes.filter(n=>n.text==='12'))ctx.els.get(n.id).textContent=String(cartQuantity());
-  lockAuthSuccess(ctx);
  }
  if(screens[id].name.includes('Корзина')){const surface=document.querySelector('.cart-working');if(surface)surface.scrollTop=cartOffset;}
  if(id==='570:13159'){const ctx=currentContexts[0];bindText(ctx,'Собрать комбо',()=>startCombo(findProduct('Прайм комбо'),true));bindText(ctx,'Только бургер',()=>openBurger());}

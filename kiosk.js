@@ -68,7 +68,7 @@ function fitTextControl(ctx,n){
  const box=ctx.els.get(n.id),children=(ctx.children.get(n.id)||[]).filter(child=>ctx.els.get(child.id)?.parentElement===box),labels=children.filter(child=>child.text!==undefined);
  if(labels.length!==1||labels[0].h>36||labels[0].text.includes('\n'))return;
  const label=ctx.els.get(labels[0].id);label.style.whiteSpace='nowrap';label.style.overflowWrap='normal';
- if(ctx.data.name.startsWith('K-060')&&/^(Вкладка|Кнопка) \//.test(n.n)){
+ if(ctx.data.name.startsWith('K-060')&&/^(Вкладка|Кнопка|Плашка) \//.test(n.n)){
   Object.assign(label.style,{left:'0',width:'100%',textAlign:'center'});return;
  }
  if(box.classList.contains('mini-toggle')||n.n==='Активировать промокод'||ctx.data.name==='Sidebar'||!(n.r>=24)||n.h>80||n.n==='Кнопка / Новый заказ'||box.classList.contains('live-cta')||box.classList.contains('account-live')||['На подносе','С собой','Бургер','Закуска','Напиток'].includes(labels[0].text))return;
@@ -103,7 +103,7 @@ function refreshLanguage(){
  const index=sections.findLastIndex(([,start])=>start<=top);
  const offset=top-sections[index][1];
  syncKioskLanguage();
- show(currentId);
+ show(currentId,{keepDialog:true});
  const next=document.querySelector('.catalog-scroll');
  if(next)next.scrollTop=sections[index][1]+offset;
 }
@@ -141,7 +141,7 @@ function wireDraftCatalog(ctx){
     slot.classList.add('russian-flag');
    }
   }
-  hit(ctx,parentNode(ctx,n),()=>KioskDialogs.language(screenHost,refreshLanguage),'Выберите язык');
+  hit(ctx,parentNode(ctx,n),()=>KioskDialogs.language(stage,refreshLanguage),'Выберите язык');
  }
 }
 let draftQuantity=1,colaSize=null;

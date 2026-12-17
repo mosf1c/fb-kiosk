@@ -13,7 +13,7 @@ function alignModifierRows(){
   for(const names of rows.values()){const height=Math.min(50,Math.max(25,...names.map(name=>name.offsetHeight)));for(const name of names)name.style.height=height+'px';}
  }
 }
-function switchTab(tab){clearSauceLimit();if(!availableTabs.includes(tab))tab=availableTabs[0];ProductPhysics.clear();state.tab=tab;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>{p.getAnimations().forEach(a=>a.cancel());p.hidden=p.id!==`panel-${tab}`;if(!p.hidden)p.animate([{opacity:0},{opacity:1}],{duration:160})});alignModifierRows();$('.panels').scrollTop=0;}
+function switchTab(tab){clearSauceLimit();if(!availableTabs.includes(tab))tab=availableTabs[0];ProductPhysics.clear();state.tab=tab;document.querySelectorAll('[data-tab]').forEach(b=>{b.disabled=b.dataset.tab===tab;b.setAttribute('aria-selected',String(b.disabled));});document.querySelectorAll('.panel').forEach(p=>{p.getAnimations().forEach(a=>a.cancel());p.hidden=p.id!==`panel-${tab}`;if(!p.hidden)p.animate([{opacity:0},{opacity:1}],{duration:160})});alignModifierRows();$('.panels').scrollTop=0;}
 const extras=()=>modifiers.reduce((sum,m)=>sum+(state.counts[m.id]||0)*m.price,0);
 function updateTotal(){
  $('#quantity').textContent=state.quantity;$('#product-minus').disabled=state.quantity===1||context==='combo';$('#product-plus').disabled=state.quantity>=99||context==='combo';$('#cart').disabled=state.size===null;

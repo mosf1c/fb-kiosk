@@ -44,13 +44,21 @@ const KioskDialogs=(()=>{
   for(const el of background)el.inert=true;
   host.append(overlay);
   exit.focus({preventScroll:true});
-  return content;
+  return {content,panel,exit};
  }
  function language(host,refresh){
-  const current=kioskLanguage(),content=open(host,'language-dialog','Выберите язык');
+  const current=kioskLanguage(),{content,panel,exit}=open(host,'language-dialog','Выберите язык');
   const intro=node('div','language-intro'),subtitle=node('div','language-subtitle');
-  subtitle.append(node('span','',current==='ru'?'Choose a language':'Выберите язык'),node('span','','·'),node('span','zh-text','请选择语言'));
-  intro.append(node('div','language-title',kioskText('Выберите язык')),subtitle);
+  const title=node('div','language-title'),alternate=node('span','');
+  function translate(){
+   title.textContent=kioskText('Выберите язык');
+   alternate.textContent=kioskLanguage()==='ru'?'Choose a language':'Выберите язык';
+   panel.setAttribute('aria-label',title.textContent);
+   exit.setAttribute('aria-label',kioskText('Закрыть'));
+  }
+  translate();
+  subtitle.append(alternate,node('span','','·'),node('span','zh-text','请选择语言'));
+  intro.append(title,subtitle);
   content.append(intro);
   const options=[];
   for(const [code,name] of [['ru','Русский'],['en','English'],['zh','简体中文']]){
@@ -68,17 +76,16 @@ const KioskDialogs=(()=>{
     if(code==='zh'){flashUnavailableControl(option,'borderColor');return;}
     if(active){close();return;}
     for(const row of options)row.setAttribute('aria-pressed',String(row===option));
-    languageTimer=setTimeout(()=>{
-     close();
-     sessionStorage.setItem('kiosk-lang',code);
-     refresh();
-    },1000);
+    sessionStorage.setItem('kiosk-lang',code);
+    refresh();
+    translate();
+    languageTimer=setTimeout(close,1000);
    };
    content.append(option);
   }
  }
  function facts(host,variants,selected){
-  const content=open(host,'facts-dialog','Информация о товаре');
+  const {content}=open(host,'facts-dialog','Информация о товаре');
   const en=kioskLanguage()==='en';
   let total=false;
   function paint(index){
