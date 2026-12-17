@@ -232,8 +232,26 @@ function show(id,data=screens[id]){
   if(id==='570:13159'){bindText(ctx,'Только бургер',()=>openBurger());bindText(ctx,'Собрать комбо',()=>{comboConfig=null;comboBurgerIndex=0;comboDrinkIndex=null;comboAsk=true;show('525:18670')})}
   currentContexts.forEach(context=>{context.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>{if(!context.els.get(n.id).dataset.bound)hit(context,n,null,'Информация о товаре','Нет экрана КБЖУ')});disableUnbound(context)});
  }
- history.replaceState(null,'','#screen='+encodeURIComponent(id));
+ if(preview)history.replaceState(null,'','#screen='+encodeURIComponent(id));
 }
 function gallery(){document.getElementById('viewport').hidden=true;document.body.style.overflow='auto';const list=element('main');list.id='screen-gallery';list.append(element('h1','','Экраны Screens (Drafts)'));for(const d of Object.values(screens).filter(d=>d.name.includes('K-'))){const a=element('a','',d.name);a.href='./?preview=1#screen='+encodeURIComponent(d.id);list.append(a)}document.body.append(list)}
-function route(){if(!screens)return;if(location.hash==='#screens'){gallery();return}const id=new URLSearchParams(location.hash.slice(1)).get('screen');show(screens[id]?id:'525:15907')}
+function route(){
+ if(!screens)return;
+ if(location.hash==='#screens'){gallery();return;}
+ const galleryList=document.getElementById('screen-gallery');
+ if(galleryList){
+  galleryList.remove();
+  document.getElementById('viewport').hidden=false;
+  document.body.style.overflow='';
+ }
+ const params=new URLSearchParams(location.hash.slice(1));
+ if(preview){
+  const id=params.get('screen');
+  show(Object.hasOwn(screens,id)?id:'525:15907');
+  return;
+ }
+ // Old kiosk bookmarks may still contain a screen ID. Keep the Pages base path.
+ if(params.has('screen'))history.replaceState(history.state,'',location.pathname+location.search);
+ show(catalogHome());
+}
 addEventListener('hashchange',route);
