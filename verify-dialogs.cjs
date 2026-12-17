@@ -12,7 +12,8 @@ class Element {
  querySelectorAll(selector){assert.equal(selector,'.facts-variants button');return this.children.find(n=>n.className==='facts-variants').children;}
 }
 const document={documentElement:{},createElement:()=>new Element(),querySelectorAll:()=>[],addEventListener(){},removeEventListener(){}};
-const context=vm.createContext({document,sessionStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)}});
+let timer=null;
+const context=vm.createContext({document,setTimeout(fn,ms){timer={fn,ms};return timer;},clearTimeout(){timer=null;},sessionStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)}});
 for(const file of ['english.js','dialogs.js'])vm.runInContext(fs.readFileSync(file,'utf8'),context);
 const {englishText,kioskText,syncKioskLanguage,nutritionValues}=context,dialogs=vm.runInContext('KioskDialogs',context);
 const host=new Element(),background=new Element();
@@ -22,6 +23,10 @@ assert.equal(kioskText('Назад'),'Назад');
 dialogs.language(host,syncKioskLanguage);
 assert.equal(background.inert,true);
 content()[2].onclick();
+assert.equal(kioskText('Назад'),'Назад');
+assert.equal(content()[2].attrs['aria-pressed'],'true');
+assert.equal(timer.ms,1000);
+timer.fn();
 assert.equal(kioskText('Назад'),'Back');
 assert.equal(background.inert,false);
 assert.equal(host.children.length,1);
@@ -55,6 +60,7 @@ assert.equal(content().at(-1).children[0].children[0].textContent,'455.3');
 dialogs.close();
 dialogs.language(host,syncKioskLanguage);
 content()[1].onclick();
+timer.fn();
 assert.equal(kioskText('Назад'),'Назад');
 dialogs.facts(host,[{name:'Тест'}],0);
 assert.equal(content()[1].textContent,'Состав и КБЖУ для этой позиции пока не указаны.');

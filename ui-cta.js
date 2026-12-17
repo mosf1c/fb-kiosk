@@ -5,7 +5,7 @@ const unavailableControlAnimations=new WeakMap();
 function flashUnavailableControl(control,property='backgroundColor',width=4){
  unavailableControlAnimations.get(control)?.cancel();
  const paint=color=>property==='boxShadow'?`inset 0 0 0 ${width}px ${color}`:color;
- const animation=control.animate([{[property]:paint('#f1f1f1'),offset:0,easing:'ease-out'},{[property]:paint('#e95252'),offset:.4,easing:'ease-in-out'},{[property]:paint('#f1f1f1'),offset:1}],{duration:400});
+ const animation=control.animate([{[property]:paint('#f1f1f1'),offset:0,easing:'ease-out'},{[property]:paint('#eb4242'),offset:.4,easing:'ease-in-out'},{[property]:paint('#f1f1f1'),offset:1}],{duration:400});
  unavailableControlAnimations.set(control,animation);
 }
 

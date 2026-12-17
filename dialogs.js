@@ -1,6 +1,6 @@
 'use strict';
 const KioskDialogs=(()=>{
- let dismiss=null;
+ let dismiss=null,languageTimer=null;
  function node(tag,cls,text){
   const el=document.createElement(tag);
   el.className=cls;
@@ -30,6 +30,8 @@ const KioskDialogs=(()=>{
   overlay.append(panel);
   const escape=event=>{if(event.key==='Escape')close();};
   dismiss=()=>{
+   clearTimeout(languageTimer);
+   languageTimer=null;
    dismiss=null;
    document.removeEventListener('keydown',escape);
    overlay.remove();
@@ -50,20 +52,27 @@ const KioskDialogs=(()=>{
   subtitle.append(node('span','',current==='ru'?'Choose a language':'Выберите язык'),node('span','','·'),node('span','zh-text','请选择语言'));
   intro.append(node('div','language-title',kioskText('Выберите язык')),subtitle);
   content.append(intro);
+  const options=[];
   for(const [code,name] of [['ru','Русский'],['en','English'],['zh','简体中文']]){
    const active=current===code;
    const option=node('button','language-option'),flag=node('span','language-flag'),check=node('span','language-tick');
-   flag.append(icon('flag-'+code));
+   if(code==='ru')flag.className+=' russian-flag';
+   else flag.append(icon('flag-'+code+'-ring'));
    option.setAttribute('aria-pressed',String(active));
    option.lang=code;
-   if(active)check.append(icon('language-check'));
+   check.append(icon('language-check'));
+   options.push(option);
    option.append(flag,node('span',code==='zh'?'zh-text':'',name),check);
    option.onclick=()=>{
-    if(code==='zh'){flashUnavailableControl(option,'boxShadow');return;}
-    close();
-    if(active)return;
-    sessionStorage.setItem('kiosk-lang',code);
-    refresh();
+    if(languageTimer!==null)return;
+    if(code==='zh'){flashUnavailableControl(option,'borderColor');return;}
+    if(active){close();return;}
+    for(const row of options)row.setAttribute('aria-pressed',String(row===option));
+    languageTimer=setTimeout(()=>{
+     close();
+     sessionStorage.setItem('kiosk-lang',code);
+     refresh();
+    },1000);
    };
    content.append(option);
   }

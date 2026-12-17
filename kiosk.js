@@ -68,6 +68,9 @@ function fitTextControl(ctx,n){
  const box=ctx.els.get(n.id),children=(ctx.children.get(n.id)||[]).filter(child=>ctx.els.get(child.id)?.parentElement===box),labels=children.filter(child=>child.text!==undefined);
  if(labels.length!==1||labels[0].h>36||labels[0].text.includes('\n'))return;
  const label=ctx.els.get(labels[0].id);label.style.whiteSpace='nowrap';label.style.overflowWrap='normal';
+ if(ctx.data.name.startsWith('K-060')&&/^(Вкладка|Кнопка) \//.test(n.n)){
+  Object.assign(label.style,{left:'0',width:'100%',textAlign:'center'});return;
+ }
  if(n.n==='Активировать промокод'||ctx.data.name==='Sidebar'||!(n.r>=24)||n.h>80||box.classList.contains('live-cta')||box.classList.contains('account-live')||['На подносе','С собой','Бургер','Закуска','Напиток'].includes(labels[0].text))return;
  const ordered=[...children].sort((a,b)=>a.x-b.x);if(!ordered.length||ordered.some(child=>child.h>n.h))return;
  const left=ordered[0].x,right=Math.max(0,n.w-Math.max(...ordered.map(child=>child.x+child.w))),gap=ordered.length>1?Math.max(0,ordered[1].x-ordered[0].x-ordered[0].w):0;
@@ -126,9 +129,16 @@ function wireDraftCatalog(ctx){
  for(const n of ctx.data.nodes.filter(n=>n.text==='RU')){
   const button=ctx.els.get(n.p);
   const flag=button.querySelector('img');
-  if(flag&&kioskLanguage()==='en'){
-   flag.src='assets/flag-en.svg';
-   Object.assign(flag.style,{width:'100%',height:'100%',objectFit:'cover',inset:'0'});
+  if(flag){
+   const slot=flag.parentElement;
+   slot.classList.add('catalog-flag');
+   if(kioskLanguage()==='en'){
+    flag.src='assets/flag-en-compact.svg';
+    flag.removeAttribute('style');
+   }else{
+    flag.remove();
+    slot.classList.add('russian-flag');
+   }
   }
   hit(ctx,parentNode(ctx,n),()=>KioskDialogs.language(screenHost,refreshLanguage),'Выберите язык');
  }
@@ -161,7 +171,6 @@ function openComboBurger(){editingCombo=true;shell.hidden=false;productFrame.con
 function wireCart(ctx){
  const scroll=ctx.data.nodes.find(n=>n.n==='Корзина / Вертикальная прокрутка');if(!scroll)return;
  const container=ctx.els.get(scroll.id);container.replaceChildren();container.classList.add('live-cart-list');
- if(!cart.length)container.append(element('div','cart-empty','Корзина пуста'));
  cart.forEach((item,index)=>{const row=element('article','cart-row');const img=element('img');img.src=item.image||'assets/d65d0e9510a97d3a0ebbeb5d4904f3c99561462f.png';img.alt=formatKioskText(item.name);
   row.append(img,element('h3','',item.name),element('p','description',item.description||''),element('strong','row-price',fmt(item.price*item.quantity)));
   const actions=element('div','row-actions');
@@ -217,6 +226,7 @@ function show(id,data=screens[id]){
   if(screens[id].name.includes('Вход')||screens[id].name.includes('Регистрация'))wireAuth(ctx);
   if(screens[id].name.includes('K-030'))wireCombo(ctx);
   if(screens[id].name.includes('K-070'))wirePayment(ctx);
+  if(screens[id].name.includes('K-071'))wireTerminal(ctx);
   if(id==='570:13159'){bindText(ctx,'Только бургер',()=>openBurger());bindText(ctx,'Собрать комбо',()=>{comboConfig=null;comboBurgerIndex=0;comboDrinkIndex=null;comboAsk=true;show('525:18670')})}
   currentContexts.forEach(context=>{context.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>{if(!context.els.get(n.id).dataset.bound)hit(context,n,null,'Информация о товаре','Нет экрана КБЖУ')});disableUnbound(context)});
  }
