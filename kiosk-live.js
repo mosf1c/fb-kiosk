@@ -70,12 +70,13 @@ function abandonOrder(expired){
  }else openServing();
 }
 
-function renderReceipt(ctx){
+function renderReceipt(ctx,{loop=false,plain=false}={}){
  // A ticket is an identifier, so it must not receive the thousands separator.
- ctx.els.get('785:29939').textContent=preview?'9522':String(ticketNumber);
+ ctx.els.get('785:29939').textContent=preview||loop?'9522':String(ticketNumber);
  const timer=ctx.els.get('785:29941');
  timer.classList.add('receipt-timer');
  timer.style.setProperty('--duration',receiptDuration+'ms');
+ if(plain){timer.classList.add('receipt-plain');return;}
  const marker=element('span','receipt-marker');
  timer.append(marker);
  // Each dot takes a fresh launch position only when its previous flight has ended.
@@ -98,12 +99,12 @@ function renderReceipt(ctx){
   }
   timer.append(dot);
  });
- if(preview)return;
+ if(preview||loop)return;
  bindText(ctx,'Новый заказ',()=>show(catalogHome()));
  receiptTimer=setTimeout(()=>{
   if(currentId!==orderSuccess)return;
   timer.replaceChildren();
-  screensaver.show('idle');
+  screensaver.show();
  },receiptDuration);
 }
 function modalFamily(id){const data=screens[id];if(!data?.nodes.some(n=>n.p===id&&n.n.startsWith('Окно /')))return null;return /Вход|Регистрация/.test(data.name)?'auth':/^K-07[01]/.test(data.name)?'payment':data.name;}
@@ -215,6 +216,20 @@ function bindSwitch(ctx,label,selected,action){
 }
 const authChecking='551:10748',authSuccess='551:11214';
 const authBusy=id=>id===authChecking||id===authSuccess;
+function animateAuthSuccess(ctx,loop=false){
+  const field=ctx.data.nodes.find(n=>n.n==='Поле / Номер телефона');
+  const gray='inset 0 0 0 4px #f1f1f1',yellow='inset 0 0 0 4px #fab41e';
+  const duration=1000;
+  ctx.els.get(field.id).animate([
+   {boxShadow:gray,offset:0,easing:'ease-out'},
+   {boxShadow:yellow,offset:.25},
+   {boxShadow:yellow,offset:.8,easing:'ease-in'},
+   {boxShadow:gray,offset:1}
+  ],{duration,iterations:loop?Infinity:1,fill:'forwards'});
+  const welcome=ctx.data.nodes.find(n=>n.text==='Добро пожаловать!');
+  ctx.els.get(welcome.id).animate([{opacity:0},{opacity:1,offset:loop ? 0.22 : 1}],{duration:loop?duration:220,iterations:loop?Infinity:1,easing:'ease-out'});
+  return duration;
+}
 function wireAuth(ctx){
  const locked=authBusy(currentId),failed=currentId==='551:10981',registration=currentId==='563:10725';
  bindSwitch(ctx,'Вход',!registration,locked?null:()=>show('545:26180'));
@@ -236,17 +251,7 @@ function wireAuth(ctx){
  for(const n of ctx.data.nodes.filter(n=>n.n.startsWith('Клавиша /')))hit(ctx,n,locked?null:()=>{const key=n.n.split(' / ')[1];if(key==='Очистить')phone='';else if(key==='Стереть')phone=phone.slice(0,-1);else if(/^\d$/.test(key)&&phone.length<10)phone+=key;if(failed){show('545:26180');return;}paint();},n.n);
  paint();
  if(currentId===authSuccess){
-  const field=ctx.data.nodes.find(n=>n.n==='Поле / Номер телефона');
-  const gray='inset 0 0 0 4px #f1f1f1',yellow='inset 0 0 0 4px #fab41e';
-  const duration=1000;
-  ctx.els.get(field.id).animate([
-   {boxShadow:gray,offset:0,easing:'ease-out'},
-   {boxShadow:yellow,offset:.25},
-   {boxShadow:yellow,offset:.8,easing:'ease-in'},
-   {boxShadow:gray,offset:1}
-  ],{duration,fill:'forwards'});
-  const welcome=ctx.data.nodes.find(n=>n.text==='Добро пожаловать!');
-  ctx.els.get(welcome.id).animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});
+  const duration=animateAuthSuccess(ctx);
   clearTimeout(authTimer);
   authTimer=setTimeout(()=>{if(currentId===authSuccess)show(afterAuth());},duration);
  }
@@ -276,7 +281,7 @@ show=function(id,{keepDialog=false}={}){
  draftShow(id,frame?modalScreenData(id):undefined);if(preview)return;
  if(frame){const root=currentContexts[0].els.get(id);root.style.background='transparent';root.prepend(frame.background);}
  for(const ctx of currentContexts){
-  paintAccount(ctx);wireScreensaverLogo(ctx);
+  paintAccount(ctx);if(screens[id].name.includes('K-010'))wireScenarioLogo(ctx);
   for(const n of ctx.data.nodes.filter(n=>n.n==='Подложка / Затемнение')){const blur=/K-07[01]|K-060/.test(screens[id].name)?'blur(15px)':'blur(12px)';ctx.els.get(n.id).style.backdropFilter=blur;ctx.els.get(n.id).style.webkitBackdropFilter=blur;}
   if(!isAuth)for(const n of ctx.data.nodes.filter(n=>/Закрыть/i.test(n.n)&&(/Кнопка/.test(n.n)||n.asset))){hit(ctx,n,closeScreen,'Закрыть');}
   bindText(ctx,'На главную',()=>{cart=[];clearCartExtras();cartOffset=0;comboState=null;editIndex=null;phone='';sessionStorage.removeItem('kiosk-authorized');sessionStorage.removeItem('kiosk-use-points');sessionStorage.removeItem('kiosk-phone');save();show('525:15907')});
@@ -289,8 +294,15 @@ show=function(id,{keepDialog=false}={}){
  if(screens[id].name.includes('Экран товара')){const p=products.find(p=>p.id===(id==='525:14536'?'P064':id==='525:18531'||id==='519:10617'?'P071':'P007'));openProduct(p);}
 };
 // The iframe sends a snapshot; cancelling never mutates the saved cart.
-function wireScreensaverLogo(ctx){
- for(const n of ctx.data.nodes.filter(n=>n.n==='Frame 1295'&&n.w===272&&n.h===96))hit(ctx,n,()=>screensaver.show(),'Открыть заставку');
+function wireScenarioLogo(ctx){
+ const taps=[];
+ function tap(){
+  const time=performance.now();
+  while(taps.length&&time-taps[0]>1000)taps.shift();
+  taps.push(time);
+  if(taps.length===3){taps.length=0;scenarios.open();}
+ }
+ for(const n of ctx.data.nodes.filter(n=>n.n==='Frame 1295'&&n.w===272&&n.h===96))hit(ctx,n,tap,'Сценарии');
 }
 addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==productFrame.contentWindow)return;if(e.data?.type==='product-ready'&&e.data.requestId===productRequest&&!shell.hidden){productFrame.onload=null;shell.classList.remove('product-loading');}if(e.data?.type==='product-error'&&e.data.requestId===productRequest&&!shell.hidden)shell.querySelector('.loading-error').hidden=false;if(e.data?.type==='close-product')closeProductShell();if(e.data?.type==='add-product'){shell.hidden=true;if(editingCombo){comboState.items[comboState.step]=structuredClone(e.data.item);editingCombo=false;advanceCombo();}else{const returnTo=editIndex!==null?productReturn:null;addItem(e.data.item);show(returnTo||catalogHome());}}});
 let navigationMoving=false,scrollSettle;
@@ -312,8 +324,8 @@ function wireCatalog(ctx){
 }
 
 const draftMountCatalog=mountCatalog;
-mountCatalog=function(container){
- draftMountCatalog(container);const sticky=element('div','catalog-sticky-heading');container.prepend(sticky);const update=()=>{const y=container.scrollTop;let current=0;sections.forEach((s,i)=>{if(s[1]<=y)current=i});const d=screens[sections[current][0]],title=d.nodes.find(n=>n.text&&n.fs===36)||d.nodes.find(n=>n.text);sticky.textContent=formatKioskText(title?.text||'');const next=sections[current+1]?.[1];sticky.style.transform=`translateY(${next===undefined?0:Math.min(0,next-y-107)}px)`;};container.addEventListener('scroll',update,{passive:true});update();
+mountCatalog=function(container,contexts){
+ draftMountCatalog(container,contexts);const sticky=element('div','catalog-sticky-heading');container.prepend(sticky);const update=()=>{const y=container.scrollTop;let current=0;sections.forEach((s,i)=>{if(s[1]<=y)current=i});const d=screens[sections[current][0]],title=d.nodes.find(n=>n.text&&n.fs===36)||d.nodes.find(n=>n.text);sticky.textContent=formatKioskText(title?.text||'');const next=sections[current+1]?.[1];sticky.style.transform=`translateY(${next===undefined?0:Math.min(0,next-y-107)}px)`;};container.addEventListener('scroll',update,{passive:true});update();
  let down=null,suppress=false;container.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down={id:e.pointerId,y:e.clientY,top:container.scrollTop,drag:false};});container.addEventListener('pointermove',e=>{if(!down)return;const dy=(e.clientY-down.y)/(stage.getBoundingClientRect().width/1080);if(Math.abs(dy)>6&&!down.drag){down.drag=true;container.setPointerCapture(e.pointerId);container.classList.add('dragging');}if(down.drag){container.scrollTop=down.top-dy;e.preventDefault();}});const end=()=>{if(down?.drag){suppress=true;setTimeout(()=>suppress=false,0);}down=null;container.classList.remove('dragging');};container.addEventListener('pointerup',end);container.addEventListener('pointercancel',end);container.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();}},true);
 };
 const menuReady=Promise.all([fetch('draft-data/screens.json').then(r=>r.json()),fetch('draft-data/drinks.json').then(r=>r.json()),fetch('draft-data/products.json').then(r=>r.json())]).then(([s,d,p])=>{screens=s;drinks=d;products=p;for(const item of cart)restoreCartItem(item);save();route();}).catch(e=>screenHost.textContent=formatKioskText('Не удалось загрузить меню')+': '+e.message);

@@ -1,18 +1,17 @@
 'use strict';
 // Relative MP4 path with a content hash for reliable updates.
-const kioskScreensaverVideo='assets/screensaver-franklins-gta-2051e12970.mp4';
-const kioskIdleScreensaverVideo='assets/screensaver-pikador-7de903fa30.mp4';
+const kioskIdleScreensaverVideo='assets/screensaver-pikador-c842abbde0.mp4';
 
-function createKioskScreensaver({overlay,video,fallback,surfaces,media=null,idleMedia=null,enabled=()=>true,onShow=()=>{},onDismiss=()=>{},onWarning,onAbandon,now=()=>Date.now(),schedule=setTimeout,cancel=clearTimeout}){
+function createKioskScreensaver({overlay,video,surfaces,media,enabled=()=>true,onShow=()=>{},onDismiss=()=>{},onWarning,onAbandon,now=()=>Date.now(),schedule=setTimeout,cancel=clearTimeout}){
  const idleDelay=20000,warningDuration=10000;
- let warning=null,modeShown=null;
- let active=false,currentMedia=null,lastActivity=now(),timer=null,playRequest=0;
- function play(){if(currentMedia){const request=++playRequest;video.play()?.catch(()=>{if(request===playRequest&&active){video.hidden=true;fallback.hidden=false;}});}}
- function show(mode='manual'){
-  if(!enabled()||active||warning)return;modeShown=mode;cancel(timer);timer=null;active=true;onShow();
-  const selected=mode==='idle'?idleMedia:media;
-  if(selected!==currentMedia){playRequest++;video.pause();video.hidden=true;fallback.hidden=false;currentMedia=selected;if(selected)video.src=selected;}
-  if(currentMedia&&video.readyState>0)video.currentTime=0;
+ let warning=null,active=false,lastActivity=now(),timer=null;
+ function play(){video.play()?.catch(()=>{video.hidden=true;});}
+ function show(){
+  if(!enabled()||active||warning)return;
+  cancel(timer);timer=null;active=true;onShow();
+  video.hidden=true;
+  if(!video.src||video.error)video.src=media;
+  else if(video.readyState>0)video.currentTime=0;
   overlay.hidden=false;for(const surface of surfaces)surface.inert=true;
   overlay.focus({preventScroll:true});play();
  }
@@ -28,7 +27,7 @@ function createKioskScreensaver({overlay,video,fallback,surfaces,media=null,idle
   for(const surface of surfaces)surface.inert=false;
   if(action==='expired'){
    onAbandon(true);
-   show('idle');
+   show();
    return;
   }
   if(action==='cancel')onAbandon(false);
@@ -42,7 +41,7 @@ function createKioskScreensaver({overlay,video,fallback,surfaces,media=null,idle
   const remaining=left+warningDuration;
   if(remaining<=0){
    if(warning)respond('expired');
-   else{onAbandon(true);show('idle');}
+   else{onAbandon(true);show();}
    return;
   }
   if(!warning){
@@ -57,35 +56,29 @@ function createKioskScreensaver({overlay,video,fallback,surfaces,media=null,idle
   if(timer===null)scheduleCheck(idleDelay);
  }
  function dismiss(){
-  if(!active)return;active=false;playRequest++;overlay.hidden=true;video.pause();for(const surface of surfaces)surface.inert=false;
-  onDismiss(modeShown);activity();
+  if(!active)return;active=false;overlay.hidden=true;video.pause();for(const surface of surfaces)surface.inert=false;
+  onDismiss();activity();
  }
  function visibility(){if(document.hidden)video.pause();else if(active)play();else{cancel(timer);check();}}
  const close=event=>{event.preventDefault();event.stopPropagation();dismiss();};
  overlay.addEventListener('click',close);
  overlay.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')close(event);});
- video.addEventListener('playing',()=>{if(active){video.hidden=false;fallback.hidden=true;}});
- video.addEventListener('error',()=>{video.hidden=true;fallback.hidden=false;});
+ video.addEventListener('playing',()=>{if(active)video.hidden=false;});
+ video.addEventListener('error',()=>{video.hidden=true;});
  video.muted=true;video.loop=true;video.playsInline=true;
- overlay.hidden=true;if(enabled())show('idle');
+ overlay.hidden=true;if(enabled())show();
  return{show,dismiss,activity,visibility,isActive:()=>active};
 }
 
 const screensaver=createKioskScreensaver({
- overlay:document.querySelector('#screensaver'),video:document.querySelector('#screensaver-video'),fallback:document.querySelector('#screensaver-fallback'),
- surfaces:[stage,document.querySelector('#mini-restore')],media:kioskScreensaverVideo,idleMedia:kioskIdleScreensaverVideo,
- enabled:()=>!preview&&location.hash!=='#screens',
+ overlay:document.querySelector('#screensaver'),video:document.querySelector('#screensaver-video'),
+ surfaces:[stage,document.querySelector('#mini-restore')],media:kioskIdleScreensaverVideo,
+ enabled:()=>!scenarios.active()&&!preview&&location.hash!=='#screens',
  onShow:()=>miniScreen.reset(),
  onWarning:(remaining,respond)=>KioskDialogs.idleWarning(document.getElementById('viewport'),remaining,respond),
  onAbandon:abandonOrder,
- onDismiss:mode=>menuReady.then(()=>{
-  if(!screens||screensaver.isActive())return;
-  if(mode==='idle')openServing();
-  else{
-   const scroll=document.querySelector('.catalog-scroll');
-   if(scroll)scroll.scrollTop=0;
-   catalogOffset=0;show(catalogHome());
-  }
+ onDismiss:()=>menuReady.then(()=>{
+  if(screens&&!screensaver.isActive())openServing();
  })
 });
 document.addEventListener('visibilitychange',screensaver.visibility);

@@ -14,7 +14,7 @@ function save(){try{localStorage.setItem('kiosk-draft-cart',JSON.stringify(cart)
 function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=formatKioskText(text);return e;}
 function fit(){const frame=document.getElementById('viewport'),scale=Math.min(innerWidth/1080,innerHeight/1920);frame.style.transform=`scale(${scale})`;frame.style.left=(innerWidth-1080*scale)/2+'px';frame.style.top=(innerHeight-1920*scale)/2+'px'}
 addEventListener('resize',fit);fit();
-function mount(data,parent){
+function mount(data,parent,contexts=currentContexts){
  const ctx={data,map:new Map(),els:new Map(),children:new Map()};
  data.nodes.forEach(n=>{ctx.map.set(n.id,n);if(!ctx.children.has(n.p))ctx.children.set(n.p,[]);ctx.children.get(n.p).push(n)});
  for(const n of data.nodes){
@@ -40,20 +40,20 @@ function mount(data,parent){
   if(n.catalogIcon){const icon=n.catalogIcon,disc=element('span','icon-disc');Object.assign(disc.style,{position:'absolute',inset:'0',border:'2px solid white',borderRadius:'50%',background:icon.color,backgroundClip:'padding-box'});const glyph=element('img','icon-glyph');glyph.src=icon.src;glyph.alt='';Object.assign(glyph.style,{position:'absolute',left:icon.x+'px',top:icon.y+'px',width:icon.w+'px',height:icon.h+'px',objectFit:'contain',filter:'brightness(0) invert(1)'});e.append(disc,glyph);}
   ctx.els.set(n.id,e);(n.p?ctx.els.get(n.p):parent)?.append(e);
  }
- currentContexts.push(ctx);
- if(!preview)for(const n of data.nodes.filter(n=>n.n==='Sidebar'&&n.p)){
+ contexts?.push(ctx);
+ if(contexts&&!preview)for(const n of data.nodes.filter(n=>n.n==='Sidebar'&&n.p)){
   const source=screens['520:12155'],root=source.nodes.find(n=>n.n==='Sidebar');
   const selected=new Set([root.id]);for(const item of source.nodes)if(selected.has(item.p))selected.add(item.id);
   const nodes=source.nodes.filter(n=>selected.has(n.id)).map(n=>({...n}));nodes[0].p=null;nodes[0].x=0;nodes[0].y=0;
   const el=ctx.els.get(n.id);el.replaceChildren();el.style.height='1390px';el.style.overflowY='auto';el.style.scrollbarWidth='none';mount({id:root.id,name:'Sidebar',nodes},el);
  }
- for(const n of data.nodes.filter(n=>n.ref==='catalog'))mountCatalog(ctx.els.get(n.id));
+ for(const n of data.nodes.filter(n=>n.ref==='catalog'))mountCatalog(ctx.els.get(n.id),contexts);
  return ctx;
 }
-function mountCatalog(container){
+function mountCatalog(container,contexts){
  container.classList.add('catalog-scroll');container.style.height='1390px';
  const content=element('div');Object.assign(content.style,{position:'relative',height:(sections.at(-1)[1]+screens[sections.at(-1)[0]].nodes[0].h+catalogBottomSpace)+'px',width:'760px'});container.append(content);
- for(const [id,y]of sections){if(id==='drinks'){mountDrinks(content,y);continue;}const data=screens[id];if(!data)continue;const ctx=mount(data,content),root=ctx.els.get(id);root.style.left='16px';root.style.top=y+'px';}
+ for(const [id,y]of sections){if(id==='drinks'){mountDrinks(content,y);continue;}const data=screens[id];if(!data)continue;const ctx=mount(data,content,contexts),root=ctx.els.get(id);root.style.left='16px';root.style.top=y+'px';}
 }
 function mountDrinks(parent,y){
  const sec=element('section','catalog-section');sec.style.top=y+'px';sec.append(element('h2','drink-title','Напитки'));

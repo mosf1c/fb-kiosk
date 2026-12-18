@@ -146,7 +146,7 @@ const englishLabels = {
   'Поведение или следующий экран не представлены':'Unavailable in this demo',
   'Нет состава или правила набора в таблицах':'Item unavailable in this demo',
   'Не удалось загрузить меню':'Could not load the menu',
-  'Не удалось загрузить карточку. Закройте её и попробуйте ещё раз.':'Could not load the item. Please close it and try again.', 'RU':'EN', 'Открыть заставку':'Play video', 'Острый':'Spicy', 'Холодный':'Cold',
+  'Не удалось загрузить карточку. Закройте её и попробуйте ещё раз.':'Could not load the item. Please close it and try again.', 'RU':'EN', 'Сценарии':'Scenarios', 'В киоск':'Back to kiosk', 'Оплата прошла успешно!':'Payment successful!', 'Сфотографируйте или запомните номер заказа':'Take a photo or remember your order number', 'Острый':'Spicy', 'Холодный':'Cold',
   'Рыба':'Fish', 'Курица':'Chicken', 'Сладкий':'Sweet', 'Вегетарианский':'Vegetarian', 'Вегитарианский':'Vegetarian',
   'Нет экрана КБЖУ':'Nutrition facts unavailable', 'Реальная оплата отключена':'Payments unavailable in this demo',
   'Загрузка карточки товара':'Loading item',
@@ -230,9 +230,9 @@ function syncKioskLanguage(){
 }
 // Only static controls need their original text saved when the iframe is reused.
 function initKioskLanguage(){
- for(const el of document.querySelectorAll('title,[aria-label],[title],[alt],#back span,[data-tab],#screensaver-fallback p')){
+ for(const el of document.querySelectorAll('title,[aria-label],[title],[alt],#back span,[data-tab]')){
   const labels={};
-  if(el.matches('title,#back span,[data-tab],#screensaver-fallback p'))labels.text=el.textContent;
+  if(el.matches('title,#back span,[data-tab]'))labels.text=el.textContent;
   for(const attr of ['aria-label','title','alt'])if(el.getAttribute(attr))labels[attr]=el.getAttribute(attr);
   el.dataset.i18n=JSON.stringify(labels);
  }
