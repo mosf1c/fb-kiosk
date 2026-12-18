@@ -138,6 +138,8 @@ const englishLabels = {
   'Запомните или сфотографируйте номер':'Remember your number or take a photo',
   'Электронная очередь':'Order\ntracking',
   'Наведите камеру телефона на QR-код, чтобы узнать, когда заказ будет готов.':'Scan the QR code to see when your order is ready.',
+  'Оформить заказ':'Place order', 'Ничего платить не нужно':'No payment required',
+  'Скидка 30%':'30% off', 'Скидка':'Discount', 'Можно списать до 100% стоимости заказа':'Use points for up to 100% of your order',
   'Новый заказ':'New order',
   'Подойдите на кассу для оплаты!':'Please pay at the counter!',
   'Следуйте инструкциям на терминале':'Follow the instructions\non the terminal',

@@ -161,12 +161,35 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split(
  for(const id of ['580:19408','580:17988']){
   ctx.currentId=id;ctx.cart=[{price:399,quantity:1}];
   const before=vm.runInContext('ticketNumber',ctx);
-  vm.runInContext('completeOrder(cashOrder);completeOrder(cashOrder)',ctx);
+  vm.runInContext('completeOrder(cashOrder)',ctx);
+  const number=vm.runInContext('ticketNumber',ctx);
+  assert.match(String(number),/^[1-9][0-9]{3}$/);
+  assert.notEqual(number,before);
+  vm.runInContext('completeOrder(cashOrder)',ctx);
   assert.equal(ctx.currentId,'828:34576');assert.equal(ctx.cart.length,0);
-  assert.equal(vm.runInContext('ticketNumber',ctx),before+1);
+  assert.equal(vm.runInContext('ticketNumber',ctx),number);
  }
  for(const key of ['kiosk-authorized','kiosk-use-points','kiosk-serving','kiosk-phone'])assert.equal(sessionValues.has(key),false);
  assert.equal(sessionValues.get('kiosk-lang'),'en');
+ for(const [digits,price,redeem,points,discount,remaining] of [
+  ['8888888888',5001,true,5000,0,1],['8888888888',1586,false,0,0,1586],
+  ['8888888888',5000,true,5000,0,0],['7777777777',1586,false,0,476,1110],
+  ['7777777777',399,true,0,120,279],['9123456789',1586,true,237,0,1349]
+ ]){
+  ctx.cart=[{price,quantity:1}];
+  sessionValues.set('kiosk-authorized','yes');sessionValues.set('kiosk-phone',digits);
+  sessionValues.set('kiosk-use-points',redeem?'yes':'no');
+  assert.equal(vm.runInContext('appliedPoints()',ctx),points);
+  assert.equal(vm.runInContext('discountAmount()',ctx),discount);
+  assert.equal(vm.runInContext('amountDue()',ctx),remaining);
+  assert.equal(vm.runInContext('paymentScreen()',ctx),remaining?'580:17988':'834:27845');
+ }
+ ctx.currentId='834:27845';
+ vm.runInContext('completeOrder()',ctx);
+ assert.equal(ctx.currentId,'834:27845','Positive balance must not complete for free');
+ sessionValues.set('kiosk-phone','8888888888');
+ vm.runInContext('completeOrder()',ctx);
+ assert.equal(ctx.currentId,'785:29911');assert.equal(ctx.cart.length,0);
  assert.equal(vm.runInContext('modalFamily(orderSuccess)',ctx),null);
  assert.ok(screens['785:29911'].nodes.some(n=>n.asset==='assets/queue-qr.svg'));
  console.log('PASS: card payment taps, safe return, receipt and completed order reset.');

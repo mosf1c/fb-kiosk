@@ -218,7 +218,7 @@ function disableUnbound(ctx){for(const n of ctx.data.nodes.filter(n=>/^(Кноп
 function show(id,data=screens[id]){
  if(!screens[id])return;const oldScroll=document.querySelector('.catalog-scroll');if(oldScroll)catalogOffset=oldScroll.scrollTop;currentId=id;shell.hidden=true;currentContexts=[];screenHost.replaceChildren();
  document.title=kioskLanguage()==='en'?kioskText('Франклинс Бургер — Киоск'):screens[id].name+' — Киоск';
- if(preview&&(id===terminalWait||id===terminalError)){previewTerminal(screenHost,id);return;}
+ if(preview&&(id===terminalWait||id===terminalError||id===freePayment)){previewCheckout(screenHost,id);return;}
  if(isReceipt(id)){renderReceipt(screenHost,id);return;}
  const ctx=mount(data,screenHost);
  if(!preview){const catalogContexts=[...currentContexts];alignCatalogRows(catalogContexts);document.fonts?.ready.then(()=>alignCatalogRows(catalogContexts));}

@@ -89,7 +89,7 @@ const scenarios=(()=>{
   }
   host.focus({preventScroll:true});
   if(isReceipt(item.id)&&variant===1){renderReceipt(frame,item.id,{loop:true});return;}
-  if(item.id===terminalWait||item.id===terminalError){previewTerminal(frame,item.id);return;}
+  if(item.id===terminalWait||item.id===terminalError||item.id===freePayment){previewCheckout(frame,item.id);return;}
   if(item.mode){KioskDialogs.serving(frame,{mode:item.mode});return;}
   const idle=item.id==='809:81262';
   // Passing null keeps these nodes out of the kiosk's live event contexts.

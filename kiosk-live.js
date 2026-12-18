@@ -6,12 +6,16 @@ let productRequest=0;
 let products=[],comboState=null,productReturn='525:15907',authReturn='525:15907',authTimer;
 let modalFrames=[];
 const terminalWait='785:29230',terminalError='785:29423',orderSuccess='785:29911',cashOrder='828:34576';
+const freePayment='834:27845';
 const isReceipt=id=>id===orderSuccess||id===cashOrder;
-const canFinish=(from,to)=>to===cashOrder ? from==='580:19408'||from==='580:17988' : from===terminalError;
+function canFinish(from,to){
+ if(to===cashOrder)return from==='580:19408'||from==='580:17988';
+ return from===terminalError||(from===freePayment&&amountDue()===0);
+}
 const receiptDuration=15000,receiptDelay=500;
-let receiptTimer, ticketNumber=9521;
+let receiptTimer, ticketNumber;
 
-function previewTerminal(host,id){
+function previewCheckout(host,id){
  const background=element('div','modal-preserved-screen');
  background.inert=true;
  mount(screens['543:24808'],background,null);
@@ -28,13 +32,15 @@ function wireTerminal(ctx){
   if(waiting)show(terminalError);
   else completeOrder();
  },waiting?'Показать ошибку оплаты':'Завершить демонстрацию оплаты');
- if(!waiting)bindText(ctx,'Назад',()=>show(sessionStorage.getItem('kiosk-authorized')==='yes'?'580:17988':'580:19408'));
+ if(!waiting)bindText(ctx,'Назад',()=>show(paymentScreen()));
 }
 
 function completeOrder(result=orderSuccess){
  // Only finish an active checkout once, never a preview or a stale tap.
  if(preview||!canFinish(currentId,result)||!hasCartItems())return;
- ticketNumber=ticketNumber===9999?1000:ticketNumber+1;
+ // Draw without repeating the previous ticket.
+ const next=1000+Math.floor(Math.random()*(ticketNumber===undefined?9000:8999));
+ ticketNumber=ticketNumber!==undefined&&next>=ticketNumber?next+1:next;
  resetOrder();
  show(result);
  cartOffset=catalogOffset=0;
@@ -205,7 +211,7 @@ function setMoneyNode(ctx,n,value){const e=ctx.els.get(n.id);e.textContent=value
 function wireCart(ctx){
  const scroll=ctx.data.nodes.find(n=>n.n==='Корзина / Вертикальная прокрутка');if(!scroll)return;const container=ctx.els.get(scroll.id);container.replaceChildren();container.classList.add('live-cart-list');
  cart.forEach((item,index)=>{const row=element('article','cart-row');const img=element('img');img.src=item.image;img.alt=formatKioskText(item.name);row.append(img,element('h3','',item.name),renderCartComposition(item),element('strong','row-price',fmt(item.price*item.quantity)));const actions=element('div','row-actions');const p=products.find(p=>p.id===item.productId)||findProduct(item.name);if(canCustomizeProduct(p)){const edit=element('button','cart-edit','Изменить');edit.onclick=()=>{editIndex=index;if(p.combo)startCombo(p,false,item);else openProduct(p,item)};actions.append(edit);}const counter=element('div','row-counter');for(const delta of [-1,1]){if(delta>0)counter.append(element('span','',String(item.quantity)));const b=element('button');const icon=element('img');icon.src=delta<0?'assets/icon1.svg':item.quantity>=99?'assets/icon-plus-disabled.svg':'assets/icon5.svg';b.append(icon);b.setAttribute('aria-label',formatKioskText((delta<0?'Уменьшить ':'Увеличить ')+item.name));b.disabled=delta>0&&item.quantity>=99;b.onclick=()=>{if(delta<0&&item.quantity===1){confirmCartAction(b,'Удалить товар?',()=>{const position=cart.indexOf(item);if(position>=0){cart.splice(position,1);save();show(currentId);}});return;}item.quantity+=delta;if(item.config)item.config.quantity=item.quantity;if(item.quantity===0)cart.splice(index,1);save();show(currentId)};counter.append(b);}actions.append(counter);row.append(actions);container.append(row);});
- bindText(ctx,'Назад',()=>show(catalogHome()));bindText(ctx,'Очистить корзину',hasCartItems()?e=>requestClearCart(e.currentTarget):null);bindText(ctx,'К оплате',hasCartItems()?()=>show(sessionStorage.getItem('kiosk-authorized')==='yes'?'580:17988':'580:19408'):null);for(const n of ctx.data.nodes.filter(n=>n.n==='Сумма к оплате'))setMoneyNode(ctx,n,fmt(total()));
+ bindText(ctx,'Назад',()=>show(catalogHome()));
  bindText(ctx,'На подносе',()=>{setOrderServing('tray');show(currentId)});bindText(ctx,'С собой',()=>{setOrderServing('takeaway');show(currentId)});markServing(ctx,sessionStorage.getItem('kiosk-serving')==='takeaway'?'С собой':'На подносе');bindText(ctx,'Ввести промокод',null,'Нет макета ввода промокода и правил скидки');ctx.data.nodes.filter(n=>/^Апсейлы/.test(n.n)).forEach(n=>ctx.els.get(n.id).style.pointerEvents='none');
 }
 function wirePayment(ctx){
@@ -213,15 +219,23 @@ function wirePayment(ctx){
  for(const n of ctx.data.nodes.filter(n=>n.n==='Сумма / К оплате'))setMoneyNode(ctx,n,fmt(amountDue()));
  for(const n of ctx.data.nodes.filter(n=>n.n==='Сумма')){
   const label=(ctx.children.get(n.p)||[]).find(n=>n.n==='Подпись')?.text;
-  if(label==='Списание баллов')setMoneyNode(ctx,n,'−'+fmt(appliedPoints()));
+  if(label==='Списание баллов'){
+   if(loyaltyTerms()?.discount){
+    const caption=ctx.children.get(n.p).find(node=>node.n==='Подпись');
+    ctx.els.get(caption.id).textContent=formatKioskText('Скидка');
+   }
+   setMoneyNode(ctx,n,'−'+fmt(savings()));
+  }
   else if(label==='Сумма заказа')setMoneyNode(ctx,n,fmt(total()));
  }
  for(const n of ctx.data.nodes.filter(n=>n.n==='Количество / Начисление'))ctx.els.get(n.id).textContent=formatKioskNumber(Math.floor(amountDue()*.05));
  for(const n of ctx.data.nodes.filter(n=>n.n.startsWith('Способ оплаты /'))){
-  if(n.n==='Способ оплаты / Карта')hit(ctx,n,()=>show(terminalWait),n.n);
+  if(n.n==='Способ оплаты / Бесплатно')hit(ctx,n,()=>completeOrder(),'Оформить заказ');
+  else if(n.n==='Способ оплаты / Карта')hit(ctx,n,()=>show(terminalWait),n.n);
   else if(n.n==='Способ оплаты / Касса')hit(ctx,n,()=>completeOrder(cashOrder),n.n);
  }
- compactPayment(ctx);layoutPaymentRewards(ctx);
+ compactPayment(ctx);
+ if(loyaltyTerms()?.earn!==false)layoutPaymentRewards(ctx);
  for(const n of ctx.data.nodes.filter(n=>n.text==='Войти в аккаунт'))Object.assign(ctx.els.get(n.id).style,{textDecoration:'underline',textUnderlineOffset:'4px'});
 }
 function formatPhone(){const s=phone;if(!s)return '';return '('+s.slice(0,3)+(s.length>=3?')\u202f':'')+s.slice(3,6)+(s.length>6?'-':'')+s.slice(6,8)+(s.length>8?'-':'')+s.slice(8,10);}
@@ -279,7 +293,7 @@ function wireAuth(ctx){
  }
 }
 function cartScreen(){return sessionStorage.getItem('kiosk-authorized')==='yes'?(sessionStorage.getItem('kiosk-use-points')==='yes'?'543:24808':'544:25432'):'543:25245';}
-function afterAuth(){const n=screens[authReturn]?.name||'';return n.includes('Каталог')?catalogHome():n.includes('Корзина')?cartScreen():n.includes('K-070')?(sessionStorage.getItem('kiosk-authorized')==='yes'?'580:17988':'580:19408'):authReturn;}
+function afterAuth(){const n=screens[authReturn]?.name||'';return n.includes('Каталог')?catalogHome():n.includes('Корзина')?cartScreen():n.includes('K-070')?paymentScreen():authReturn;}
 function closeScreen(){clearTimeout(authTimer);if(screens[currentId]?.name.includes('K-030')){const back=comboState?.returnTo;comboState=null;editingCombo=false;editIndex=null;show(back&&screens[back]&&!screens[back].name.includes('K-030')?back:catalogHome());}else if(/Вход|Регистрация/.test(screens[currentId]?.name||''))show(afterAuth());else{const back=modalFrames.at(-1)?.originId;editIndex=null;show(back?(screens[back]?.name.includes('Корзина')?cartScreen():back):catalogHome());}}
 const draftShow=show;
 show=function(id,{keepDialog=false}={}){
@@ -307,7 +321,7 @@ show=function(id,{keepDialog=false}={}){
   for(const n of ctx.data.nodes.filter(n=>n.n==='Подложка / Затемнение')){const blur=/K-07[01]|K-060/.test(screens[id].name)?'blur(15px)':'blur(12px)';ctx.els.get(n.id).style.backdropFilter=blur;ctx.els.get(n.id).style.webkitBackdropFilter=blur;}
   if(!isAuth)for(const n of ctx.data.nodes.filter(n=>/Закрыть/i.test(n.n)&&(/Кнопка/.test(n.n)||n.asset))){hit(ctx,n,closeScreen,'Закрыть');}
   bindText(ctx,'На главную',()=>{cart=[];clearCartExtras();cartOffset=0;comboState=null;editIndex=null;phone='';sessionStorage.removeItem('kiosk-authorized');sessionStorage.removeItem('kiosk-use-points');sessionStorage.removeItem('kiosk-phone');save();show('525:15907')});
-  for(const n of ctx.data.nodes.filter(n=>n.text==='В корзину')){const parent=ctx.map.get(n.p);if(!parent)continue;const e=ctx.els.get(parent.id);if(e.offsetWidth>300){e.replaceChildren();e.classList.add('live-cta');e.style.background=hasCartItems()?'#fab41e':'#f1f1f1';renderKioskCta(e,'В корзину',hasCartItems()?fmt(total()):null);if(hasCartItems()){const count=element('span','cart-count',String(cartQuantity()));e.append(count);}hit(ctx,parent,hasCartItems()?()=>show(cartScreen()):null,'В корзину');}}
+  for(const n of ctx.data.nodes.filter(n=>n.text==='В корзину')){const parent=ctx.map.get(n.p);if(!parent)continue;const e=ctx.els.get(parent.id);if(e.offsetWidth>300){e.replaceChildren();e.classList.add('live-cta');e.style.background=hasCartItems()?'#fab41e':'#f1f1f1';renderKioskCta(e,'В корзину',hasCartItems()?fmt(amountDue()):null);if(hasCartItems()){const count=element('span','cart-count',String(cartQuantity()));e.append(count);}hit(ctx,parent,hasCartItems()?()=>show(cartScreen()):null,'В корзину');}}
   for(const n of ctx.data.nodes.filter(n=>n.n==='Заголовок'&&n.text?.startsWith('Заберите')))ctx.els.get(n.id).textContent=formatKioskText(`Заберите ${formatKioskNumber(Math.floor(total()*.05))} баллов`);
   for(const n of ctx.data.nodes.filter(n=>n.text==='12'))ctx.els.get(n.id).textContent=String(cartQuantity());
  }
@@ -351,14 +365,52 @@ mountCatalog=function(container,contexts){
  let down=null,suppress=false;container.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down={id:e.pointerId,y:e.clientY,top:container.scrollTop,drag:false};});container.addEventListener('pointermove',e=>{if(!down)return;const dy=(e.clientY-down.y)/(stage.getBoundingClientRect().width/1080);if(Math.abs(dy)>6&&!down.drag){down.drag=true;container.setPointerCapture(e.pointerId);container.classList.add('dragging');}if(down.drag){container.scrollTop=down.top-dy;e.preventDefault();}});const end=()=>{if(down?.drag){suppress=true;setTimeout(()=>suppress=false,0);}down=null;container.classList.remove('dragging');};container.addEventListener('pointerup',end);container.addEventListener('pointercancel',end);container.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();}},true);
 };
 const menuReady=Promise.all([fetch('draft-data/screens.json').then(r=>r.json()),fetch('draft-data/drinks.json').then(r=>r.json()),fetch('draft-data/products.json').then(r=>r.json())]).then(([s,d,p])=>{screens=s;drinks=d;products=p;for(const item of cart)restoreCartItem(item);save();route();}).catch(e=>screenHost.textContent=formatKioskText('Не удалось загрузить меню')+': '+e.message);
-function appliedPoints(){return sessionStorage.getItem('kiosk-authorized')==='yes'&&sessionStorage.getItem('kiosk-use-points')==='yes'?Math.min(1392,Math.floor(total()*.15)):0;}
-function amountDue(){return total()-appliedPoints();}
-function enhanceCart(ctx){
- layoutCartContent(ctx);renderCartExtras(ctx);
- const loyalty=ctx.data.nodes.find(n=>n.n==='Лояльность при оплате');if(loyalty){if(sessionStorage.getItem('kiosk-authorized')==='yes'){const on=sessionStorage.getItem('kiosk-use-points')==='yes';for(const n of descendants(ctx,loyalty.id).filter(n=>n.n==='Заголовок'))ctx.els.get(n.id).textContent=formatKioskText(`Списать ${formatKioskNumber(Math.min(1392,Math.floor(total()*.15)))} баллов`);hit(ctx,loyalty,()=>{sessionStorage.setItem('kiosk-use-points',on?'no':'yes');show(cartScreen())},'Списать баллы');}else hit(ctx,loyalty,()=>show('545:26180'),'Войти в программу лояльности');}
- const sums=ctx.data.nodes.filter(n=>n.n==='Сумма к оплате');if(sums.length){const main=sums.find(n=>n.font?.style==='Black')||sums[0];setMoneyNode(ctx,main,fmt(amountDue()));for(const n of sums.filter(n=>n.id!==main.id))setMoneyNode(ctx,n,fmt(total()));}
+// The login form stores the ten digits following +7.
+function loyaltyTerms(){
+ if(sessionStorage.getItem('kiosk-authorized')!=='yes')return null;
+ const digits=sessionStorage.getItem('kiosk-phone');
+ if(digits==='8888888888')return {balance:5000,limit:100,earn:false};
+ if(digits==='7777777777')return {discount:30,earn:false};
+ return {balance:1392,limit:15,earn:true};
 }
-const baseCart=wireCart;wireCart=function(ctx){baseCart(ctx);enhanceCart(ctx);refreshCartTotals(ctx);};
+function pointLimit(){
+ const account=loyaltyTerms();
+ return account?.balance?Math.min(account.balance,Math.floor(total()*account.limit/100)):0;
+}
+function appliedPoints(){return sessionStorage.getItem('kiosk-use-points')==='yes'?pointLimit():0;}
+function discountAmount(){return Math.round(total()*(loyaltyTerms()?.discount||0)/100);}
+function savings(){return discountAmount()+appliedPoints();}
+function amountDue(){return total()-savings();}
+function paymentScreen(){
+ if(hasCartItems()&&amountDue()===0)return freePayment;
+ return loyaltyTerms()?'580:17988':'580:19408';
+}
+function updateCartLoyalty(ctx){
+ const loyalty=ctx.data.nodes.find(n=>n.n==='Лояльность при оплате');
+ if(!loyalty)return;
+ const box=ctx.els.get(loyalty.id),account=loyaltyTerms();
+ if(account?.discount){
+  box.classList.add('cart-discount');
+  box.replaceChildren(element('span','','Скидка 30%'),element('strong','','−'+fmt(discountAmount())));
+  return;
+ }
+ const children=descendants(ctx,loyalty.id);
+ const heading=children.find(n=>n.n==='Заголовок');
+ if(heading)ctx.els.get(heading.id).textContent=formatKioskText(account?
+  `Списать ${formatKioskNumber(pointLimit())} баллов`:`Заберите ${formatKioskNumber(Math.floor(total()*.05))} баллов`);
+ if(account){
+  const hint=children.find(n=>n.n==='Пояснение');
+  if(hint)ctx.els.get(hint.id).textContent=formatKioskText(`Можно списать до ${account.limit}% стоимости заказа`);
+  hit(ctx,loyalty,()=>{
+   sessionStorage.setItem('kiosk-use-points',sessionStorage.getItem('kiosk-use-points')==='yes'?'no':'yes');
+   show(cartScreen());
+  },'Списать баллы');
+ }else hit(ctx,loyalty,()=>show('545:26180'),'Войти в программу лояльности');
+}
+const baseCart=wireCart;
+wireCart=function(ctx){
+ baseCart(ctx);layoutCartContent(ctx);renderCartExtras(ctx);refreshCartTotals(ctx);
+};
 
 function paintCatalogCard(ctx,n){
  const p=findProduct(n.n),route=productRoute(n.n),card=ctx.els.get(n.id),desc=descendants(ctx,n.id);hit(ctx,n,route,n.n,route?null:'Нет состава или правила набора в таблицах');
@@ -404,14 +456,47 @@ function paintAccount(ctx){
   const parent=ctx.map.get(n.p);if(!parent||parent.w<250||parent.h>100)continue;const box=ctx.els.get(parent.id),owner=ctx.map.get(parent.p);
   box.replaceChildren();box.classList.remove('account-live','account-guest');box.classList.add(active?'account-live':'account-guest');
   Object.assign(box.style,{left:'auto',right:((owner?.w||1080)-parent.x-parent.w)+'px',width:'max-content',fontSize:'21px',fontWeight:'500',lineHeight:'26px',border:'0',outline:'none',boxShadow:active?'inset 0 0 0 4px #fab41e':'none',background:active?'#fff':'#fab41e'});
-  if(active){const num=element('span','account-live-number',masked()),balance=element('span','account-live-balance','1392'),im=element('img');im.src=screens[currentId].name.includes('Корзина')?'assets/figma-header-coins.svg':'assets/draft-525_17264.svg';im.alt=formatKioskText('Баллы');balance.append(im);box.append(num,balance);hit(ctx,parent,logout,'Выйти из программы лояльности');}
+  if(active){
+   const account=loyaltyTerms();
+   const num=element('span','account-live-number',masked());
+   const balance=element('span','account-live-balance',account.discount?'Скидка 30%':formatKioskNumber(account.balance));
+   if(account.discount)balance.style.paddingRight='16px';
+   else{
+    const im=element('img');im.src=screens[currentId].name.includes('Корзина')?'assets/figma-header-coins.svg':'assets/draft-525_17264.svg';im.alt=formatKioskText('Баллы');balance.append(im);
+   }
+   box.append(num,balance);hit(ctx,parent,logout,'Выйти из программы лояльности');}
   else{box.append(element('span','account-guest-label','Программа лояльности'));hit(ctx,parent,()=>show('545:26180'),'Программа лояльности');}
  }
 }
 function compactPayment(ctx){
  const calc=ctx.data.nodes.find(n=>n.n==='Расчёт стоимости');if(!calc)return;const rows=(ctx.children.get(calc.id)||[]).filter(n=>n.h===30).sort((a,b)=>a.y-b.y);let index=0;
- for(const row of rows){const hidden=row.n==='Скидка / Промокод'||row.n==='Скидка / Баллы'&&!appliedPoints();const e=ctx.els.get(row.id);e.hidden=hidden;if(!hidden)e.style.top=index++*38+'px';}
- const height=index*30+Math.max(0,index-1)*8,delta=calc.h-height;if(!delta)return;ctx.els.get(calc.id).style.height=height+'px';const summary=ctx.map.get(calc.p);if(!summary)return;for(const sibling of ctx.children.get(summary.id)||[])if(sibling.y>calc.y)ctx.els.get(sibling.id).style.top=sibling.y-delta+'px';ctx.els.get(summary.id).style.height=summary.h-delta+'px';const modal=ctx.map.get(summary.p);if(!modal)return;for(const sibling of ctx.children.get(modal.id)||[])if(sibling.y>summary.y)ctx.els.get(sibling.id).style.top=sibling.y-delta+'px';const popup=ctx.els.get(modal.id);popup.style.height=modal.h-delta+'px';popup.style.top=(1920-modal.h+delta)/2+'px';
+ for(const row of rows){const hidden=row.n==='Скидка / Промокод'||row.n==='Скидка / Баллы'&&!savings();const e=ctx.els.get(row.id);e.hidden=hidden;if(!hidden)e.style.top=index++*38+'px';}
+ const height=index*30+Math.max(0,index-1)*8,delta=calc.h-height;
+ const earn=ctx.data.nodes.find(n=>n.n==='Начисление баллов');
+ let trim=0;
+ if(earn&&loyaltyTerms()?.earn===false){
+  ctx.els.get(earn.id).hidden=true;
+  const group=ctx.map.get(earn.p);
+  trim=group.h-76;
+  ctx.els.get(group.id).style.height='76px';
+ }
+ if(!delta&&!trim)return;
+ ctx.els.get(calc.id).style.height=height+'px';
+ const summary=ctx.map.get(calc.p);
+ if(!summary)return;
+ for(const sibling of ctx.children.get(summary.id)||[]){
+  if(sibling.y>calc.y)ctx.els.get(sibling.id).style.top=sibling.y-delta+'px';
+ }
+ const removed=delta+trim;
+ ctx.els.get(summary.id).style.height=summary.h-removed+'px';
+ const modal=ctx.map.get(summary.p);
+ if(!modal)return;
+ for(const sibling of ctx.children.get(modal.id)||[]){
+  if(sibling.y>summary.y)ctx.els.get(sibling.id).style.top=sibling.y-removed+'px';
+ }
+ const popup=ctx.els.get(modal.id);
+ popup.style.height=modal.h-removed+'px';
+ popup.style.top=(1920-modal.h+removed)/2+'px';
 }
 
 function layoutPaymentRewards(ctx){

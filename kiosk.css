@@ -225,3 +225,5 @@ button{white-space:nowrap}
 .burger-message span {font-size:24px;line-height:26px;padding-bottom:4px;color:#777}
 .burger-receipt .receipt-timer {position:relative;width:824px;height:16px;background:#f1f1f1;border-radius:8px}
 .burger-new-order {width:824px;height:80px;padding-bottom:2px;background:#fab41e;border-radius:40px;display:grid;place-items:center;font-size:28px;line-height:36px}
+
+.cart-discount{display:flex;align-items:center;justify-content:space-between;padding:0 32px;font-size:32px;font-weight:700;white-space:nowrap}

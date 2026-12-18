@@ -51,9 +51,9 @@ function layoutCartContent(ctx){
 }
 function refreshCartTotals(ctx){
  updateCartExtrasVisibility(ctx);
- for(const n of ctx.data.nodes.filter(n=>n.n==='Заголовок')){if(n.text?.startsWith('Списать'))ctx.els.get(n.id).textContent=formatKioskText(`Списать ${formatKioskNumber(Math.min(1392,Math.floor(total()*.15)))} баллов`);else if(n.text?.startsWith('Заберите'))ctx.els.get(n.id).textContent=formatKioskText(`Заберите ${formatKioskNumber(Math.floor(total()*.05))} баллов`);}
+ updateCartLoyalty(ctx);
  const sums=ctx.data.nodes.filter(n=>n.n==='Сумма к оплате'),main=sums.find(n=>n.font?.style==='Black')||sums[0];
- if(main){const parent=ctx.map.get(main.p),button=ctx.els.get(parent.id);renderKioskCta(button,'К оплате',fmt(amountDue()),appliedPoints()?fmt(total()):null);button.classList.add('live-cta');button.style.background=hasCartItems()?'#fab41e':'#f1f1f1';button.style.color=hasCartItems()?'#111':'#cbcbcb';hit(ctx,parent,hasCartItems()?()=>show(sessionStorage.getItem('kiosk-authorized')==='yes'?'580:17988':'580:19408'):null,'К оплате');}
+ if(main){const parent=ctx.map.get(main.p),button=ctx.els.get(parent.id);renderKioskCta(button,'К оплате',fmt(amountDue()),savings()?fmt(total()):null);button.classList.add('live-cta');button.style.background=hasCartItems()?'#fab41e':'#f1f1f1';button.style.color=hasCartItems()?'#111':'#cbcbcb';hit(ctx,parent,hasCartItems()?()=>show(paymentScreen()):null,'К оплате');}
  bindText(ctx,'Очистить корзину',hasCartItems()?e=>requestClearCart(e.currentTarget):null);
 }
 function renderCartExtras(ctx){
