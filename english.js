@@ -139,6 +139,7 @@ const englishLabels = {
   'Электронная очередь':'Order\ntracking',
   'Наведите камеру телефона на QR-код, чтобы узнать, когда заказ будет готов.':'Scan the QR code to see when your order is ready.',
   'Оформить заказ':'Place order', 'Ничего платить не нужно':'No payment required',
+  'Ваша скидка 30%':'Your 30% discount', 'Автоматически применена к заказу':'Automatically applied to your order',
   'Скидка 30%':'30% off', 'Скидка':'Discount', 'Можно списать до 100% стоимости заказа':'Use points for up to 100% of your order',
   'Новый заказ':'New order',
   'Подойдите на кассу для оплаты!':'Please pay at the counter!',

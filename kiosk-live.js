@@ -391,7 +391,11 @@ function updateCartLoyalty(ctx){
  const box=ctx.els.get(loyalty.id),account=loyaltyTerms();
  if(account?.discount){
   box.classList.add('cart-discount');
-  box.replaceChildren(element('span','','Скидка 30%'),element('strong','','−'+fmt(discountAmount())));
+  const icon=element('img');
+  icon.src='assets/cart-discount.svg';icon.alt='';
+  const message=element('div');
+  message.append(element('strong','','Ваша скидка 30%'),element('span','','Автоматически применена к заказу'));
+  box.replaceChildren(icon,message);
   return;
  }
  const children=descendants(ctx,loyalty.id);
