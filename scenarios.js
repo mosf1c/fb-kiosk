@@ -121,14 +121,17 @@ const scenarios=(()=>{
   ticket.append(top,number,bottom);
   const text=element('div','burger-message');
   text.append(element('strong','','Оплата прошла успешно!'),element('span','','Сфотографируйте или запомните номер заказа'));
-  const timer=element('div','receipt-timer receipt-plain');
+  const timer=element('div','receipt-timer');
+  timer.append(element('span','receipt-marker'));
   timer.style.setProperty('--duration',receiptDuration+'ms');
-  page.append(img('assets/ticket-logo.svg'),ticket,text,timer,element('div','burger-new-order','Новый заказ'));
+  const content=element('div','burger-content');
+  content.append(ticket,text,timer);
+  page.append(img('assets/ticket-logo.svg'),content,element('div','burger-new-order','Новый заказ'));
   frame.append(page);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   // Keep the entrance and its resting pose on the same cycle as the progress bar.
-  function slide(part,start,end,from,overshoot){
-   const rest={transform:'translate(0,0) rotate(0deg)',opacity:1};
+  function enter(part,start,end,from,overshoot){
+   const rest={transform:'none',opacity:1};
    part.animate([
     {offset:0,transform:from,opacity:0},
     {offset:start/receiptDuration,transform:from,opacity:0,easing:'cubic-bezier(.22,.65,.3,1)'},
@@ -137,9 +140,9 @@ const scenarios=(()=>{
     {offset:1,...rest}
    ],{duration:receiptDuration,iterations:Infinity});
   }
-  slide(bottom,0,850,'translate(-84px,32px) rotate(-3deg)','translate(5px,-2px)');
-  slide(number,240,1360,'translate(72px,-22px)','translate(-4px,3px)');
-  slide(top,520,2000,'translate(-32px,-86px) rotate(-5deg)','translate(2px,6px) rotate(.6deg)');
+  enter(bottom,0,620,'translateY(72px)','translateY(-2px)');
+  enter(number,620,1300,'scale(.9)','scale(1.025)');
+  enter(top,1300,2000,'translateY(-86px)','translateY(3px)');
  }
  host.addEventListener('click',e=>{
   if(menu.hidden&&!e.target.closest('button'))toolbar.hidden=!toolbar.hidden;

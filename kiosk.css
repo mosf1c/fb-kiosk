@@ -207,18 +207,21 @@ button{white-space:nowrap}
 .scenario-frame .receipt-timer::before,.scenario-frame .receipt-marker {animation-iteration-count:infinite}
 .receipt-plain {overflow:hidden;border-radius:8px}
 .receipt-plain::before {animation-name:receipt-move;min-width:16px}
-.burger-receipt,.burger-ticket,.burger-message {
+.burger-receipt,.burger-content,.burger-ticket,.burger-message {
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
 }
-.burger-receipt {height:100%;gap:128px}
-.burger-ticket img:first-child {width:473.982px;height:142.397px}
-.burger-ticket img:last-child {width:473.982px;height:52.695px}
+.burger-receipt {height:100%;gap:192px}
+.burger-receipt>img {width:529.897px;height:256px}
+.burger-content {gap:96px}
+.burger-ticket {width:952px;height:502px;justify-content:space-between;gap:0}
+.burger-ticket img:first-child {width:481.622px;height:144.692px}
+.burger-ticket img:last-child {width:481.622px;height:53.544px}
 .burger-number {
- height:240px;font-size:256px;line-height:256px;font-weight:900;
- /* Center the visible Cera Black digits independently of the entrance transform. */
- translate:2px -19px;
+ font-size:282px;line-height:260.126px;font-weight:900;
+ text-box:trim-both cap alphabetic;
 }
-.burger-message strong {font-size:48px;line-height:60px;font-weight:700}
-.burger-message span {font-size:24px;line-height:30px;color:#777}
-.burger-receipt .receipt-timer {position:relative;width:824px;height:16px;background:#f1f1f1;margin-top:128px}
-.burger-new-order {width:824px;height:80px;background:#fab41e;border-radius:40px;display:grid;place-items:center;font-size:28px}
+/* Match the Cera baselines inside the 60px and 30px Figma text boxes. */
+.burger-message strong {font-size:48px;line-height:52px;padding-bottom:8px;font-weight:700}
+.burger-message span {font-size:24px;line-height:26px;padding-bottom:4px;color:#777}
+.burger-receipt .receipt-timer {position:relative;width:824px;height:16px;background:#f1f1f1;border-radius:8px}
+.burger-new-order {width:824px;height:80px;padding-bottom:2px;background:#fab41e;border-radius:40px;display:grid;place-items:center;font-size:28px;line-height:36px}
