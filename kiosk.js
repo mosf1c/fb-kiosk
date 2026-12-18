@@ -218,7 +218,8 @@ function disableUnbound(ctx){for(const n of ctx.data.nodes.filter(n=>/^(Кноп
 function show(id,data=screens[id]){
  if(!screens[id])return;const oldScroll=document.querySelector('.catalog-scroll');if(oldScroll)catalogOffset=oldScroll.scrollTop;currentId=id;shell.hidden=true;currentContexts=[];screenHost.replaceChildren();
  document.title=kioskLanguage()==='en'?kioskText('Франклинс Бургер — Киоск'):screens[id].name+' — Киоск';
- if(id===orderSuccess){renderReceipt(screenHost);return;}
+ if(preview&&(id===terminalWait||id===terminalError)){previewTerminal(screenHost,id);return;}
+ if(isReceipt(id)){renderReceipt(screenHost,id);return;}
  const ctx=mount(data,screenHost);
  if(!preview){const catalogContexts=[...currentContexts];alignCatalogRows(catalogContexts);document.fonts?.ready.then(()=>alignCatalogRows(catalogContexts));}
  document.querySelectorAll('.catalog-scroll').forEach(el=>el.scrollTop=catalogOffset);
@@ -251,7 +252,7 @@ function route(){
  }
  const params=new URLSearchParams(location.hash.slice(1));
  if(preview){
-  const id=params.get('screen');
+  const id=params.get('screen')==='828:34492'?orderSuccess:params.get('screen');
   const start=startPreviews.find(item=>item.id===id);
   if(start){
    show('525:15907');

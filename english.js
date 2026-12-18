@@ -139,6 +139,7 @@ const englishLabels = {
   'Электронная очередь':'Order\ntracking',
   'Наведите камеру телефона на QR-код, чтобы узнать, когда заказ будет готов.':'Scan the QR code to see when your order is ready.',
   'Новый заказ':'New order',
+  'Подойдите на кассу для оплаты!':'Please pay at the counter!',
   'Следуйте инструкциям на терминале':'Follow the instructions\non the terminal',
   'Ошибка, повторите попытку':'Payment failed.\nPlease try again.',
   'Основа':'Main', 'количество':'quantity', 'Касса':'Counter', 'Хит':'Hit',

@@ -5,9 +5,20 @@ let cartOffset=0;
 let productRequest=0;
 let products=[],comboState=null,productReturn='525:15907',authReturn='525:15907',authTimer;
 let modalFrames=[];
-const terminalWait='785:29230',terminalError='785:29423',orderSuccess='785:29911';
-const receiptDuration=15000;
+const terminalWait='785:29230',terminalError='785:29423',orderSuccess='785:29911',cashOrder='828:34576';
+const isReceipt=id=>id===orderSuccess||id===cashOrder;
+const canFinish=(from,to)=>to===cashOrder ? from==='580:19408'||from==='580:17988' : from===terminalError;
+const receiptDuration=15000,receiptDelay=500;
 let receiptTimer, ticketNumber=9521;
+
+function previewTerminal(host,id){
+ const background=element('div','modal-preserved-screen');
+ background.inert=true;
+ mount(screens['543:24808'],background,null);
+ host.append(background);
+ const ctx=mount(screens[id],host,null);
+ ctx.els.get(id+'-bg').style.backdropFilter='blur(15px)';
+}
 
 function wireTerminal(ctx){
  const waiting=ctx.data.id===terminalWait;
@@ -20,12 +31,12 @@ function wireTerminal(ctx){
  if(!waiting)bindText(ctx,'Назад',()=>show(sessionStorage.getItem('kiosk-authorized')==='yes'?'580:17988':'580:19408'));
 }
 
-function completeOrder(){
- // Only the simulated terminal can finish a sale. Opening a preview never clears the cart.
- if(preview||currentId!==terminalError)return;
+function completeOrder(result=orderSuccess){
+ // Only finish an active checkout once, never a preview or a stale tap.
+ if(preview||!canFinish(currentId,result)||!hasCartItems())return;
  ticketNumber=ticketNumber===9999?1000:ticketNumber+1;
  resetOrder();
- show(orderSuccess);
+ show(result);
  cartOffset=catalogOffset=0;
 }
 
@@ -70,7 +81,7 @@ function abandonOrder(expired){
  }else openServing();
 }
 
-function renderReceipt(host,{loop=false}={}){
+function renderReceipt(host,id,{loop=false}={}){
  const interactive=!preview&&!loop;
  const page=element('div','burger-receipt');
  const img=src=>{const image=element('img');image.src=src;image.alt='';return image;};
@@ -80,7 +91,7 @@ function renderReceipt(host,{loop=false}={}){
  const top=img('assets/ticket-top.svg'),bottom=img('assets/ticket-bottom.svg');
  ticket.append(top,number,bottom);
  const text=element('div','burger-message');
- text.append(element('strong','','Оплата прошла успешно!'),element('span','','Сфотографируйте или запомните номер заказа'));
+ text.append(element('strong','',id===cashOrder?'Подойдите на кассу для оплаты!':'Оплата прошла успешно!'),element('span','','Сфотографируйте или запомните номер заказа'));
  const timer=element('div','receipt-timer');
  timer.append(element('span','receipt-marker'));
  timer.style.setProperty('--duration',receiptDuration+'ms');
@@ -91,19 +102,20 @@ function renderReceipt(host,{loop=false}={}){
  host.append(page);
  if(preview){
   timer.classList.add('receipt-preview');
-  timer.style.setProperty('--sample',-receiptDuration*220/824+'ms');
+  timer.style.setProperty('--sample',-(receiptDelay+(receiptDuration-receiptDelay)*220/824)+'ms');
   newOrder.inert=true;
   return;
  }
  if(interactive){
   newOrder.onclick=()=>show(catalogHome());
   receiptTimer=setTimeout(()=>{
-   if(currentId===orderSuccess)screensaver.show();
+   if(currentId===id)screensaver.show();
   },receiptDuration);
  }
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  // Keep the entrance and its resting pose on the same cycle as the progress bar.
- function enter(part,start,duration,from,overshoot){
+ function enter(part,offset,duration,from,overshoot){
+  const start=receiptDelay+offset;
   const rest={transform:'none',opacity:1};
   part.animate([
    {offset:0,transform:from,opacity:0},
@@ -207,7 +219,7 @@ function wirePayment(ctx){
  for(const n of ctx.data.nodes.filter(n=>n.n==='Количество / Начисление'))ctx.els.get(n.id).textContent=formatKioskNumber(Math.floor(amountDue()*.05));
  for(const n of ctx.data.nodes.filter(n=>n.n.startsWith('Способ оплаты /'))){
   if(n.n==='Способ оплаты / Карта')hit(ctx,n,()=>show(terminalWait),n.n);
-  else hit(ctx,n,null,n.n,'Реальная оплата отключена');
+  else if(n.n==='Способ оплаты / Касса')hit(ctx,n,()=>completeOrder(cashOrder),n.n);
  }
  compactPayment(ctx);layoutPaymentRewards(ctx);
  for(const n of ctx.data.nodes.filter(n=>n.text==='Войти в аккаунт'))Object.assign(ctx.els.get(n.id).style,{textDecoration:'underline',textUnderlineOffset:'4px'});
@@ -273,7 +285,7 @@ const draftShow=show;
 show=function(id,{keepDialog=false}={}){
  if(!screens[id])return;
  clearTimeout(receiptTimer);
- if(!preview&&id===orderSuccess&&currentId!==terminalError)id=catalogHome();
+ if(!preview&&isReceipt(id)&&!canFinish(currentId,id))id=catalogHome();
  if(!preview&&!hasCartItems()&&/K-040|K-070|K-071/.test(screens[id].name)){
   cartOffset=0;
   editIndex=null;

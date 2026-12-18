@@ -48,8 +48,8 @@ const scenarios=(()=>{
  }
  function open(id,variant=1){
   const receipt=screens[orderSuccess];
-  const items=[receipt,...startPreviews,...Object.values(screens)
-   .filter(s=>s.id!==orderSuccess&&s.name.includes('K-'))
+  const items=[receipt,screens[cashOrder],...startPreviews,...Object.values(screens)
+   .filter(s=>!isReceipt(s.id)&&s.name.includes('K-'))
    .sort((a,b)=>a.name.replace(/^`/,'').localeCompare(b.name.replace(/^`/,'')))];
   stage.inert=true;
   document.getElementById('mini-restore').inert=true;
@@ -69,7 +69,7 @@ const scenarios=(()=>{
    list.append(button);
   }
   menu.replaceChildren(header,list);
-  const item=id==='K-072'?receipt:items.find(s=>s.id===id);
+  const item=id==='K-072'||id==='828:34492'?receipt:items.find(s=>s.id===id);
   if(item)select(item,variant);
   else showMenu();
  }
@@ -88,7 +88,8 @@ const scenarios=(()=>{
    variants.append(button);
   }
   host.focus({preventScroll:true});
-  if(item.id===orderSuccess&&variant===1){renderReceipt(frame,{loop:true});return;}
+  if(isReceipt(item.id)&&variant===1){renderReceipt(frame,item.id,{loop:true});return;}
+  if(item.id===terminalWait||item.id===terminalError){previewTerminal(frame,item.id);return;}
   if(item.mode){KioskDialogs.serving(frame,{mode:item.mode});return;}
   const idle=item.id==='809:81262';
   // Passing null keeps these nodes out of the kiosk's live event contexts.
@@ -125,7 +126,7 @@ const scenarios=(()=>{
   timer.style.setProperty('--flight',flight+'ms');
   drifts.forEach((drift,index)=>{
    const dot=element('i','receipt-drop');
-   const delay=index*flight/drifts.length;
+   const delay=receiptDelay+index*flight/drifts.length;
    dot.style.setProperty('--drift',drift+'px');
    dot.style.animationDelay=delay+'ms';
    const launch=()=>{dot.style.left=marker.offsetLeft+'px';};

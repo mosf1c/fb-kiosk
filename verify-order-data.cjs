@@ -85,7 +85,7 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split(
   ctx.terminalId=id;
   assert.equal(vm.runInContext('modalFamily(terminalId)',ctx),'payment');
   const panel=screens[id].nodes.find(n=>n.n==='Окно / Оплата картой');
-  assert.deepEqual([panel.x,panel.y,panel.w,panel.h],[64,604,952,712]);
+  assert.deepEqual([panel.x,panel.y,panel.w,panel.h],[64,526,952,868]);
   assert.equal(screens[id].nodes.some(n=>n.text==='Назад'),id==='785:29423');
  }
  const paymentSavedCart=ctx.cart,paymentSavedSession=new Map(sessionValues);
@@ -157,10 +157,18 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split(
  assert.equal(ctx.phone,'');assert.equal(ctx.cart.length,0);
  assert.equal(vm.runInContext('hasCartItems()',ctx),false);
  assert.equal(vm.runInContext('receiptDuration',ctx),15000);
+ assert.equal(vm.runInContext('receiptDelay',ctx),500);
+ for(const id of ['580:19408','580:17988']){
+  ctx.currentId=id;ctx.cart=[{price:399,quantity:1}];
+  const before=vm.runInContext('ticketNumber',ctx);
+  vm.runInContext('completeOrder(cashOrder);completeOrder(cashOrder)',ctx);
+  assert.equal(ctx.currentId,'828:34576');assert.equal(ctx.cart.length,0);
+  assert.equal(vm.runInContext('ticketNumber',ctx),before+1);
+ }
  for(const key of ['kiosk-authorized','kiosk-use-points','kiosk-serving','kiosk-phone'])assert.equal(sessionValues.has(key),false);
  assert.equal(sessionValues.get('kiosk-lang'),'en');
  assert.equal(vm.runInContext('modalFamily(orderSuccess)',ctx),null);
- assert.ok(screens[ctx.currentId].nodes.some(n=>n.asset==='assets/queue-qr.svg'));
+ assert.ok(screens['785:29911'].nodes.some(n=>n.asset==='assets/queue-qr.svg'));
  console.log('PASS: card payment taps, safe return, receipt and completed order reset.');
  console.log('PASS: catalog rows share the tallest title and card height, shrink for one-line titles, and update category offsets.');
  console.log('PASS: independent quantity limit 99; modal background preservation and nested login; sidebar initial state without flash and subsequent animated expansion.');

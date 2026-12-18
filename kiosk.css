@@ -162,11 +162,12 @@ button{white-space:nowrap}
  animation-delay: var(--sample);
  animation-play-state: paused;
 }
+/* Hold for 500 ms at the start of each 15-second receipt. */
 @keyframes receipt-time {
- from { clip-path: inset(0); }
+ 0%,3.333333% { clip-path: inset(0); }
  to { clip-path: inset(0 0 0 100%); }
 }
-@keyframes receipt-move { to { left: 100%; } }
+@keyframes receipt-move { 0%,3.333333% {left:0} to { left: 100%; } }
 @keyframes receipt-fall {
  /* Keep the vertical motion linear while the dots spread and fade. */
  0% { transform: translateY(10px); opacity: 1; }
@@ -212,11 +213,11 @@ button{white-space:nowrap}
 .burger-receipt {position:absolute;inset:0;gap:192px;background:white}
 .burger-receipt>img {width:529.897px;height:256px}
 .burger-content {gap:96px}
-.burger-ticket {width:952px;height:502px;justify-content:space-between;gap:0}
-.burger-ticket img:first-child {width:481.622px;height:144.692px}
-.burger-ticket img:last-child {width:481.622px;height:53.544px}
+.burger-ticket {width:952px;height:534px;justify-content:space-between;gap:0}
+.burger-ticket img:first-child {width:530px;height:159.226px}
+.burger-ticket img:last-child {width:530px;height:58.9226px}
 .burger-number {
- font-size:282px;line-height:260.126px;font-weight:900;
+ font-size:288px;line-height:260.126px;font-weight:900;
  text-box:trim-both cap alphabetic;
 }
 /* Match the Cera baselines inside the 60px and 30px Figma text boxes. */
