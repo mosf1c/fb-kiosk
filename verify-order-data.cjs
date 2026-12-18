@@ -156,7 +156,7 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split(
  ctx.preview=false;ctx.tapPanel();assert.equal(ctx.currentId,'785:29911');
  assert.equal(ctx.phone,'');assert.equal(ctx.cart.length,0);
  assert.equal(vm.runInContext('hasCartItems()',ctx),false);
- assert.equal(vm.runInContext('receiptDuration',ctx),10000);
+ assert.equal(vm.runInContext('receiptDuration',ctx),15000);
  for(const key of ['kiosk-authorized','kiosk-use-points','kiosk-serving','kiosk-phone'])assert.equal(sessionValues.has(key),false);
  assert.equal(sessionValues.get('kiosk-lang'),'en');
  assert.equal(vm.runInContext('modalFamily(orderSuccess)',ctx),null);

@@ -6,7 +6,7 @@ let productRequest=0;
 let products=[],comboState=null,productReturn='525:15907',authReturn='525:15907',authTimer;
 let modalFrames=[];
 const terminalWait='785:29230',terminalError='785:29423',orderSuccess='785:29911';
-const receiptDuration=10000;
+const receiptDuration=15000;
 let receiptTimer, ticketNumber=9521;
 
 function wireTerminal(ctx){
@@ -80,7 +80,7 @@ function renderReceipt(ctx,{loop=false,plain=false}={}){
  const marker=element('span','receipt-marker');
  timer.append(marker);
  // Each dot takes a fresh launch position only when its previous flight has ended.
- const previewTime=2670,flight=720,drifts=[-24,13,-8,24,-17,5];
+ const previewTime=receiptDuration*.267,flight=720,drifts=[-24,13,-8,24,-17,5];
  timer.style.setProperty('--flight',flight+'ms');
  if(preview){
   timer.classList.add('receipt-preview');

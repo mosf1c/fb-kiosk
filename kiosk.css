@@ -211,7 +211,13 @@ button{white-space:nowrap}
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
 }
 .burger-receipt {height:100%;gap:128px}
-.burger-number {height:240px;font-size:256px;line-height:256px;font-weight:900}
+.burger-ticket img:first-child {width:473.982px;height:142.397px}
+.burger-ticket img:last-child {width:473.982px;height:52.695px}
+.burger-number {
+ height:240px;font-size:256px;line-height:256px;font-weight:900;
+ /* Center the visible Cera Black digits independently of the entrance transform. */
+ translate:2px -19px;
+}
 .burger-message strong {font-size:48px;line-height:60px;font-weight:700}
 .burger-message span {font-size:24px;line-height:30px;color:#777}
 .burger-receipt .receipt-timer {position:relative;width:824px;height:16px;background:#f1f1f1;margin-top:128px}
