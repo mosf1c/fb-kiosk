@@ -140,9 +140,9 @@ const scenarios=(()=>{
     {offset:1,...rest}
    ],{duration:receiptDuration,iterations:Infinity});
   }
-  enter(bottom,0,620,'translateY(72px)','translateY(-2px)');
-  enter(number,620,1300,'scale(.9)','scale(1.025)');
-  enter(top,1300,2000,'translateY(-86px)','translateY(3px)');
+  enter(bottom,0,480,'translateY(72px)','translateY(-2px)');
+  enter(number,180,680,'scale(.9)','scale(1.025)');
+  enter(top,360,900,'translateY(-86px)','translateY(3px)');
  }
  host.addEventListener('click',e=>{
   if(menu.hidden&&!e.target.closest('button'))toolbar.hidden=!toolbar.hidden;
