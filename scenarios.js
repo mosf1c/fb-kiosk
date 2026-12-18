@@ -130,19 +130,19 @@ const scenarios=(()=>{
   frame.append(page);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   // Keep the entrance and its resting pose on the same cycle as the progress bar.
-  function enter(part,start,end,from,overshoot){
+  function enter(part,start,duration,from,overshoot){
    const rest={transform:'none',opacity:1};
    part.animate([
     {offset:0,transform:from,opacity:0},
     {offset:start/receiptDuration,transform:from,opacity:0,easing:'cubic-bezier(.22,.65,.3,1)'},
-    {offset:(start+(end-start)*.7)/receiptDuration,transform:overshoot,opacity:1,easing:'ease-in-out'},
-    {offset:end/receiptDuration,...rest},
+    {offset:(start+duration*.7)/receiptDuration,transform:overshoot,opacity:1,easing:'ease-in-out'},
+    {offset:(start+duration)/receiptDuration,...rest},
     {offset:1,...rest}
    ],{duration:receiptDuration,iterations:Infinity});
   }
-  enter(bottom,0,480,'translateY(72px)','translateY(-2px)');
+  enter(bottom,0,620,'translateY(72px)','translateY(-2px)');
   enter(number,180,680,'scale(.9)','scale(1.025)');
-  enter(top,360,900,'translateY(-86px)','translateY(3px)');
+  enter(top,360,700,'translateY(-86px)','translateY(3px)');
  }
  host.addEventListener('click',e=>{
   if(menu.hidden&&!e.target.closest('button'))toolbar.hidden=!toolbar.hidden;
