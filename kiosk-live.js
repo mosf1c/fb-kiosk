@@ -70,42 +70,52 @@ function abandonOrder(expired){
  }else openServing();
 }
 
-function renderReceipt(ctx,{loop=false,plain=false}={}){
- // A ticket is an identifier, so it must not receive the thousands separator.
- ctx.els.get('785:29939').textContent=preview||loop?'9522':String(ticketNumber);
- const timer=ctx.els.get('785:29941');
- timer.classList.add('receipt-timer');
+function renderReceipt(host,{loop=false}={}){
+ const interactive=!preview&&!loop;
+ const page=element('div','burger-receipt');
+ const img=src=>{const image=element('img');image.src=src;image.alt='';return image;};
+ const ticket=element('div','burger-ticket');
+ const number=element('div','burger-number');
+ number.textContent=interactive?String(ticketNumber):'9522';
+ const top=img('assets/ticket-top.svg'),bottom=img('assets/ticket-bottom.svg');
+ ticket.append(top,number,bottom);
+ const text=element('div','burger-message');
+ text.append(element('strong','','Оплата прошла успешно!'),element('span','','Сфотографируйте или запомните номер заказа'));
+ const timer=element('div','receipt-timer');
+ timer.append(element('span','receipt-marker'));
  timer.style.setProperty('--duration',receiptDuration+'ms');
- if(plain){timer.classList.add('receipt-plain');return;}
- const marker=element('span','receipt-marker');
- timer.append(marker);
- // Each dot takes a fresh launch position only when its previous flight has ended.
- const previewTime=receiptDuration*.267,flight=720,drifts=[-24,13,-8,24,-17,5];
- timer.style.setProperty('--flight',flight+'ms');
+ const content=element('div','burger-content');
+ content.append(ticket,text);
+ const newOrder=element('button','burger-new-order','Новый заказ');
+ page.append(img('assets/ticket-logo.svg'),content,timer,newOrder);
+ host.append(page);
  if(preview){
   timer.classList.add('receipt-preview');
-  timer.style.setProperty('--sample',-previewTime+'ms');
+  timer.style.setProperty('--sample',-receiptDuration*220/824+'ms');
+  newOrder.inert=true;
+  return;
  }
- drifts.forEach((drift,index)=>{
-  const dot=element('i','receipt-drop');
-  const delay=index*flight/drifts.length;
-  dot.style.setProperty('--drift',drift+'px');
-  dot.style.animationDelay=(preview?-delay:delay)+'ms';
-  if(preview)dot.style.left=(previewTime-delay)/receiptDuration*100+'%';
-  else{
-   const launch=()=>{dot.style.left=marker.offsetLeft+'px';};
-   dot.addEventListener('animationstart',launch);
-   dot.addEventListener('animationiteration',launch);
-  }
-  timer.append(dot);
- });
- if(preview||loop)return;
- bindText(ctx,'Новый заказ',()=>show(catalogHome()));
- receiptTimer=setTimeout(()=>{
-  if(currentId!==orderSuccess)return;
-  timer.replaceChildren();
-  screensaver.show();
- },receiptDuration);
+ if(interactive){
+  newOrder.onclick=()=>show(catalogHome());
+  receiptTimer=setTimeout(()=>{
+   if(currentId===orderSuccess)screensaver.show();
+  },receiptDuration);
+ }
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ // Keep the entrance and its resting pose on the same cycle as the progress bar.
+ function enter(part,start,duration,from,overshoot){
+  const rest={transform:'none',opacity:1};
+  part.animate([
+   {offset:0,transform:from,opacity:0},
+   {offset:start/receiptDuration,transform:from,opacity:0,easing:'cubic-bezier(.22,.65,.3,1)'},
+   {offset:(start+duration*.7)/receiptDuration,transform:overshoot,opacity:1,easing:'ease-in-out'},
+   {offset:(start+duration)/receiptDuration,...rest},
+   {offset:1,...rest}
+  ],{duration:receiptDuration,iterations:loop?Infinity:1});
+ }
+ enter(bottom,0,620,'translateY(72px)','translateY(-2px)');
+ enter(number,180,680,'scale(.9)','scale(1.025)');
+ enter(top,360,700,'translateY(-86px)','translateY(3px)');
 }
 function modalFamily(id){const data=screens[id];if(!data?.nodes.some(n=>n.p===id&&n.n.startsWith('Окно /')))return null;return /Вход|Регистрация/.test(data.name)?'auth':/^K-07[01]/.test(data.name)?'payment':data.name;}
 function modalScreenData(id){

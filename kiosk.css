@@ -162,7 +162,6 @@ button{white-space:nowrap}
  animation-delay: var(--sample);
  animation-play-state: paused;
 }
-.receipt-preview .receipt-drop { animation-play-state: paused; }
 @keyframes receipt-time {
  from { clip-path: inset(0); }
  to { clip-path: inset(0 0 0 100%); }
@@ -210,7 +209,7 @@ button{white-space:nowrap}
 .burger-receipt,.burger-content,.burger-ticket,.burger-message {
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
 }
-.burger-receipt {height:100%;gap:192px}
+.burger-receipt {position:absolute;inset:0;gap:192px;background:white}
 .burger-receipt>img {width:529.897px;height:256px}
 .burger-content {gap:96px}
 .burger-ticket {width:952px;height:502px;justify-content:space-between;gap:0}

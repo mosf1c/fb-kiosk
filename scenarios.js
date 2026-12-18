@@ -88,7 +88,7 @@ const scenarios=(()=>{
    variants.append(button);
   }
   host.focus({preventScroll:true});
-  if(item.id===orderSuccess&&variant===2){burgerReceipt();return;}
+  if(item.id===orderSuccess&&variant===1){renderReceipt(frame,{loop:true});return;}
   if(item.mode){KioskDialogs.serving(frame,{mode:item.mode});return;}
   const idle=item.id==='809:81262';
   // Passing null keeps these nodes out of the kiosk's live event contexts.
@@ -108,41 +108,31 @@ const scenarios=(()=>{
     Object.assign(qr.style,{left:'25px',top:'25px',width:'250px',height:'250px'});
     Object.assign(qr.querySelector('img'),{width:250,height:250,src:'assets/ticket-qr.png'});
    }
-   renderReceipt(ctx,{loop:true,plain:variant===3});
+   queueReceipt(ctx,variant===3);
   }
  }
- function burgerReceipt(){
-  const page=element('div','burger-receipt');
-  const img=src=>{const image=element('img');image.src=src;image.alt='';return image;};
-  const ticket=element('div','burger-ticket');
-  const number=element('div','burger-number');
-  number.textContent='9522';
-  const top=img('assets/ticket-top.svg'),bottom=img('assets/ticket-bottom.svg');
-  ticket.append(top,number,bottom);
-  const text=element('div','burger-message');
-  text.append(element('strong','','Оплата прошла успешно!'),element('span','','Сфотографируйте или запомните номер заказа'));
-  const timer=element('div','receipt-timer');
-  timer.append(element('span','receipt-marker'));
+ function queueReceipt(ctx,plain){
+  // A ticket is an identifier, so it must not receive the thousands separator.
+  ctx.els.get('785:29939').textContent='9522';
+  const timer=ctx.els.get('785:29941');
+  timer.classList.add('receipt-timer');
   timer.style.setProperty('--duration',receiptDuration+'ms');
-  const content=element('div','burger-content');
-  content.append(ticket,text,timer);
-  page.append(img('assets/ticket-logo.svg'),content,element('div','burger-new-order','Новый заказ'));
-  frame.append(page);
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  // Keep the entrance and its resting pose on the same cycle as the progress bar.
-  function enter(part,start,duration,from,overshoot){
-   const rest={transform:'none',opacity:1};
-   part.animate([
-    {offset:0,transform:from,opacity:0},
-    {offset:start/receiptDuration,transform:from,opacity:0,easing:'cubic-bezier(.22,.65,.3,1)'},
-    {offset:(start+duration*.7)/receiptDuration,transform:overshoot,opacity:1,easing:'ease-in-out'},
-    {offset:(start+duration)/receiptDuration,...rest},
-    {offset:1,...rest}
-   ],{duration:receiptDuration,iterations:Infinity});
-  }
-  enter(bottom,0,620,'translateY(72px)','translateY(-2px)');
-  enter(number,180,680,'scale(.9)','scale(1.025)');
-  enter(top,360,700,'translateY(-86px)','translateY(3px)');
+  if(plain){timer.classList.add('receipt-plain');return;}
+  const marker=element('span','receipt-marker');
+  timer.append(marker);
+  // Each dot takes a fresh launch position only when its previous flight has ended.
+  const flight=720,drifts=[-24,13,-8,24,-17,5];
+  timer.style.setProperty('--flight',flight+'ms');
+  drifts.forEach((drift,index)=>{
+   const dot=element('i','receipt-drop');
+   const delay=index*flight/drifts.length;
+   dot.style.setProperty('--drift',drift+'px');
+   dot.style.animationDelay=delay+'ms';
+   const launch=()=>{dot.style.left=marker.offsetLeft+'px';};
+   dot.addEventListener('animationstart',launch);
+   dot.addEventListener('animationiteration',launch);
+   timer.append(dot);
+  });
  }
  host.addEventListener('click',e=>{
   if(menu.hidden&&!e.target.closest('button'))toolbar.hidden=!toolbar.hidden;

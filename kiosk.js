@@ -217,8 +217,9 @@ function wirePayment(ctx){bindText(ctx,'В корзину',()=>show('543:25245')
 function disableUnbound(ctx){for(const n of ctx.data.nodes.filter(n=>/^(Кнопка \/|Вкладка \/|Клавиша \/)/.test(n.n))){const el=ctx.els.get(n.id);if(!el.dataset.bound)hit(ctx,n,null,n.n,'Поведение или следующий экран не представлены')}}
 function show(id,data=screens[id]){
  if(!screens[id])return;const oldScroll=document.querySelector('.catalog-scroll');if(oldScroll)catalogOffset=oldScroll.scrollTop;currentId=id;shell.hidden=true;currentContexts=[];screenHost.replaceChildren();
- const ctx=mount(data,screenHost);document.title=kioskLanguage()==='en'?kioskText('Франклинс Бургер — Киоск'):screens[id].name+' — Киоск';
- if(id===orderSuccess)renderReceipt(ctx);
+ document.title=kioskLanguage()==='en'?kioskText('Франклинс Бургер — Киоск'):screens[id].name+' — Киоск';
+ if(id===orderSuccess){renderReceipt(screenHost);return;}
+ const ctx=mount(data,screenHost);
  if(!preview){const catalogContexts=[...currentContexts];alignCatalogRows(catalogContexts);document.fonts?.ready.then(()=>alignCatalogRows(catalogContexts));}
  document.querySelectorAll('.catalog-scroll').forEach(el=>el.scrollTop=catalogOffset);
  if(!preview){
