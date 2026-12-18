@@ -28,7 +28,7 @@ const KioskDialogs=(()=>{
   exit.append(icon('modal-cross'));
   panel.append(content,exit);
   overlay.append(panel);
-  const escape=event=>{if(event.key==='Escape')close();};
+  const escape=event=>{if(event.key==='Escape'&&!overlay.closest('[inert]'))close();};
   dismiss=()=>{
    clearTimeout(languageTimer);
    languageTimer=null;
@@ -139,7 +139,80 @@ const KioskDialogs=(()=>{
   }
   paint(selected??0);
  }
- return {close,language,facts};
+ // These layers sit above the current screen without replacing its contents.
+ function serving(host,{mode='tray',choose,changeLanguage}={}){
+  const overlay=node('div','dialog-overlay serving-overlay'),panel=node('section','dialog-window serving-window');
+  panel.setAttribute('role','dialog');
+  panel.setAttribute('aria-modal','true');
+  panel.setAttribute('aria-label',kioskText('Как собрать заказ?'));
+  const options=node('div','serving-options');
+  panel.append(node('div','serving-title',kioskText('Как собрать заказ?')),options);
+  const languageButton=node('button','serving-language');
+  const flag=node('span','serving-flag');
+  if(kioskLanguage()==='en')flag.append(icon('flag-en-compact'));
+  else flag.className+=' russian-flag';
+  languageButton.append(flag,node('span','',kioskLanguage()==='en'?'English':'Русский'));
+  languageButton.setAttribute('aria-label',kioskText('Выберите язык'));
+  languageButton.onclick=changeLanguage;
+  const background=[...host.children].filter(el=>!el.inert);
+  for(const el of background)el.inert=true;
+  const cards=[];
+  for(const [key,asset,title,subtitle] of [['tray','tray','На подносе','В зале'],['takeaway','bag','В пакете','С собой']]){
+   const card=node('button','serving-choice'),art=node('span','serving-art '+asset);
+   card.setAttribute('aria-pressed',String(mode===key));
+   card.setAttribute('aria-label',kioskText(title));
+   art.append(icon('serve-'+asset),icon('serve-'+asset+'-active'));
+   card.append(art,node('span','serving-name',kioskText(title)),node('span','serving-caption',kioskText(subtitle)));
+   if(choose)card.onclick=()=>{
+    if(panel.inert)return;
+    panel.inert=true;
+    for(const other of cards)other.setAttribute('aria-pressed',String(card===other));
+    const finish=()=>{
+     if(!overlay.isConnected)return;
+     overlay.remove();
+     for(const el of background)el.inert=false;
+     choose(key);
+    };
+    if(key===mode)finish();
+    else setTimeout(finish,1000);
+   };
+   options.append(card);
+   cards.push(card);
+  }
+  panel.append(languageButton);
+  overlay.append(panel);
+  if(!choose)panel.inert=true;
+  host.append(overlay);
+  if(choose){panel.tabIndex=-1;panel.focus({preventScroll:true});}
+ }
+
+ function idleWarning(host,remaining=10000,respond){
+  const overlay=node('div','dialog-overlay idle-warning');
+  const panel=node('section','idle-panel'),question=kioskText('Продолжить заказ?');
+  panel.setAttribute('role','alertdialog');
+  panel.setAttribute('aria-modal','true');
+  panel.setAttribute('aria-label',question);
+  const clock=node('div','idle-clock'),ring=icon('idle-ring'),count=node('span','idle-seconds');
+  const actions=node('div','idle-actions');
+  const cancel=node('button','idle-cancel',kioskText('Отменить заказ'));
+  const resume=node('button','idle-resume',kioskText('Продолжить'));
+  clock.setAttribute('role','timer');
+  clock.append(ring,count);
+  actions.append(cancel,resume);
+  panel.append(node('div','idle-question',question),clock,node('div','idle-note',kioskText('Когда время закончится, корзина очистится')),actions);
+  overlay.append(panel);
+  host.append(overlay);
+  if(respond){
+   cancel.onclick=()=>respond('cancel');
+   resume.onclick=()=>respond('continue');
+   panel.tabIndex=-1;panel.focus({preventScroll:true});
+  }else panel.inert=true;
+  if(respond)ring.style.animation='idle-drain '+remaining+'ms linear forwards';
+  function update(ms){count.textContent=String(Math.ceil(ms/1000));}
+  update(remaining);
+  return {update,close:()=>overlay.remove()};
+ }
+ return {close,language,facts,serving,idleWarning};
 })();
 
 // Slash-separated weights in the source list the components of one serving.

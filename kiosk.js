@@ -232,9 +232,13 @@ function show(id,data=screens[id]){
   if(id==='570:13159'){bindText(ctx,'Только бургер',()=>openBurger());bindText(ctx,'Собрать комбо',()=>{comboConfig=null;comboBurgerIndex=0;comboDrinkIndex=null;comboAsk=true;show('525:18670')})}
   currentContexts.forEach(context=>{context.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>{if(!context.els.get(n.id).dataset.bound)hit(context,n,null,'Информация о товаре','Нет экрана КБЖУ')});disableUnbound(context)});
  }
- if(preview)history.replaceState(null,'','#screen='+encodeURIComponent(id));
 }
-function gallery(){document.getElementById('viewport').hidden=true;document.body.style.overflow='auto';const list=element('main');list.id='screen-gallery';list.append(element('h1','','Экраны Screens (Drafts)'));for(const d of Object.values(screens).filter(d=>d.name.includes('K-'))){const a=element('a','',d.name);a.href='./?preview=1#screen='+encodeURIComponent(d.id);list.append(a)}document.body.append(list)}
+const startPreviews=[
+ {id:'809:82611',name:'K-000 / Способ получения / На подносе',mode:'tray'},
+ {id:'809:82721',name:'K-000 / Способ получения / В пакете',mode:'takeaway'},
+ {id:'809:81262',name:'K-000 / Таймер'}
+];
+function gallery(){document.getElementById('viewport').hidden=true;document.body.style.overflow='auto';const list=element('main');list.id='screen-gallery';list.append(element('h1','','Экраны Screens (Drafts)'));for(const d of [...startPreviews,...Object.values(screens).filter(d=>d.name.includes('K-'))]){const a=element('a','',d.name);a.href='./?preview=1#screen='+encodeURIComponent(d.id);list.append(a)}document.body.append(list)}
 function route(){
  if(!screens)return;
  if(location.hash==='#screens'){gallery();return;}
@@ -247,7 +251,13 @@ function route(){
  const params=new URLSearchParams(location.hash.slice(1));
  if(preview){
   const id=params.get('screen');
-  show(Object.hasOwn(screens,id)?id:'525:15907');
+  const start=startPreviews.find(item=>item.id===id);
+  if(start){
+   show('525:15907');
+   document.title=start.name;
+   if(start.mode)KioskDialogs.serving(screenHost,{mode:start.mode});
+   else KioskDialogs.idleWarning(screenHost);
+  }else show(Object.hasOwn(screens,id)?id:'525:15907');
   return;
  }
  // Old kiosk bookmarks may still contain a screen ID. Keep the Pages base path.

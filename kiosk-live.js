@@ -24,8 +24,14 @@ function completeOrder(){
  // Only the simulated terminal can finish a sale. Opening a preview never clears the cart.
  if(preview||currentId!==terminalError)return;
  ticketNumber=ticketNumber===9999?1000:ticketNumber+1;
+ resetOrder();
+ show(orderSuccess);
+ cartOffset=catalogOffset=0;
+}
+
+function resetOrder(){
  cart=[];clearCartExtras();save();
- clearTimeout(authTimer);
+ clearTimeout(authTimer);clearTimeout(receiptTimer);
  for(const key of ['kiosk-phone','kiosk-authorized','kiosk-use-points','kiosk-serving'])sessionStorage.removeItem(key);
  phone='';editIndex=null;editingCombo=false;comboState=comboConfig=null;
  comboAsk=true;comboBurgerIndex=comboDrinkIndex=null;
@@ -33,8 +39,35 @@ function completeOrder(){
  productRequest++;productFrame.onload=null;
  productFrame.contentWindow.postMessage({type:'cancel-product'},location.origin);
  miniScreen.reset();
- show(orderSuccess);
+}
+
+function openServing(){
+ const scroll=document.querySelector('.catalog-scroll');
+ if(scroll)scroll.scrollTop=0;
  cartOffset=catalogOffset=0;
+ show(catalogHome());
+ const present=()=>KioskDialogs.serving(screenHost,{
+  choose:mode=>{
+   setOrderServing(mode);
+   show('545:26180');
+  },
+  changeLanguage:()=>KioskDialogs.language(stage,()=>{
+   refreshLanguage();
+   present();
+  })
+ });
+ present();
+}
+
+function abandonOrder(expired){
+ KioskDialogs.close();
+ resetOrder();
+ if(expired){
+  sessionStorage.removeItem('kiosk-lang');
+  syncKioskLanguage();
+  show(catalogHome());
+  cartOffset=catalogOffset=0;
+ }else openServing();
 }
 
 function renderReceipt(ctx){
@@ -283,7 +316,7 @@ mountCatalog=function(container){
  draftMountCatalog(container);const sticky=element('div','catalog-sticky-heading');container.prepend(sticky);const update=()=>{const y=container.scrollTop;let current=0;sections.forEach((s,i)=>{if(s[1]<=y)current=i});const d=screens[sections[current][0]],title=d.nodes.find(n=>n.text&&n.fs===36)||d.nodes.find(n=>n.text);sticky.textContent=formatKioskText(title?.text||'');const next=sections[current+1]?.[1];sticky.style.transform=`translateY(${next===undefined?0:Math.min(0,next-y-107)}px)`;};container.addEventListener('scroll',update,{passive:true});update();
  let down=null,suppress=false;container.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down={id:e.pointerId,y:e.clientY,top:container.scrollTop,drag:false};});container.addEventListener('pointermove',e=>{if(!down)return;const dy=(e.clientY-down.y)/(stage.getBoundingClientRect().width/1080);if(Math.abs(dy)>6&&!down.drag){down.drag=true;container.setPointerCapture(e.pointerId);container.classList.add('dragging');}if(down.drag){container.scrollTop=down.top-dy;e.preventDefault();}});const end=()=>{if(down?.drag){suppress=true;setTimeout(()=>suppress=false,0);}down=null;container.classList.remove('dragging');};container.addEventListener('pointerup',end);container.addEventListener('pointercancel',end);container.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();}},true);
 };
-Promise.all([fetch('draft-data/screens.json').then(r=>r.json()),fetch('draft-data/drinks.json').then(r=>r.json()),fetch('draft-data/products.json').then(r=>r.json())]).then(([s,d,p])=>{screens=s;drinks=d;products=p;for(const item of cart)restoreCartItem(item);save();route();}).catch(e=>screenHost.textContent=formatKioskText('Не удалось загрузить меню')+': '+e.message);
+const menuReady=Promise.all([fetch('draft-data/screens.json').then(r=>r.json()),fetch('draft-data/drinks.json').then(r=>r.json()),fetch('draft-data/products.json').then(r=>r.json())]).then(([s,d,p])=>{screens=s;drinks=d;products=p;for(const item of cart)restoreCartItem(item);save();route();}).catch(e=>screenHost.textContent=formatKioskText('Не удалось загрузить меню')+': '+e.message);
 function appliedPoints(){return sessionStorage.getItem('kiosk-authorized')==='yes'&&sessionStorage.getItem('kiosk-use-points')==='yes'?Math.min(1392,Math.floor(total()*.15)):0;}
 function amountDue(){return total()-appliedPoints();}
 function enhanceCart(ctx){
