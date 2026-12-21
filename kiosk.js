@@ -91,7 +91,6 @@ function bindText(ctx,text,fn,reason){for(const n of ctx.data.nodes.filter(n=>n.
 function setText(ctx,name,value){ctx.data.nodes.filter(n=>n.n===name).forEach(n=>{ctx.els.get(n.id).textContent=formatKioskText(value)})}
 function productRoute(name){
  const clean=name.replace(/[\u2028\n]/g,' ').replace(/\s+/g,' ').toLowerCase();
- if(clean==='праймбургер')return ()=>show('570:13159');
  if(clean.includes('эвервесс кола'))return ()=>show('525:18531');
  if(clean.includes('клубничный')&&clean.includes('чай'))return ()=>show('525:14536');
  if(clean==='прайм комбо')return ()=>{comboConfig=null;comboBurgerIndex=null;comboDrinkIndex=null;comboAsk=true;show('539:24569')};
@@ -125,7 +124,6 @@ function wireDraftCatalog(ctx){
  }
  bindText(ctx,'Программа лояльности',()=>show('545:26180'));
  bindText(ctx,'В корзину',cart.length?()=>show('543:25245'):null,cart.length?null:'Корзина пуста');
- bindText(ctx,'На главную',null,'Стартовый экран не представлен');
  for(const n of ctx.data.nodes.filter(n=>n.text==='Мини-экран'))miniScreen.bind(ctx,n);
  for(const n of ctx.data.nodes.filter(n=>n.text==='RU')){
   const button=ctx.els.get(n.p);
@@ -181,7 +179,6 @@ function wireCart(ctx){
  bindText(ctx,'Назад',()=>show('525:15907'));bindText(ctx,'Очистить корзину',cart.length?()=>{cart=[];save();show(currentId)}:null);
  bindText(ctx,'К оплате',cart.length?()=>show('580:19408'):null,'');setText(ctx,'Сумма к оплате',fmt(total()));
  bindText(ctx,'На подносе',()=>{sessionStorage.setItem('kiosk-serving','tray');markServing(ctx,'На подносе')});bindText(ctx,'С собой',()=>{sessionStorage.setItem('kiosk-serving','takeaway');markServing(ctx,'С собой')});
- bindText(ctx,'Ввести промокод',null,'Нет экрана ввода промокода и правил скидки');
  setText(ctx,'Заголовок','Программа лояльности');
  // Upsell cards aren't active until their product screens are supplied.
  ctx.data.nodes.filter(n=>/^Апсейлы/.test(n.n)).forEach(n=>ctx.els.get(n.id).style.pointerEvents='none');
@@ -231,7 +228,6 @@ function show(id,data=screens[id]){
   if(screens[id].name.includes('K-030'))wireCombo(ctx);
   if(screens[id].name.includes('K-070'))wirePayment(ctx);
   if(screens[id].name.includes('K-071'))wireTerminal(ctx);
-  if(id==='570:13159'){bindText(ctx,'Только бургер',()=>openBurger());bindText(ctx,'Собрать комбо',()=>{comboConfig=null;comboBurgerIndex=0;comboDrinkIndex=null;comboAsk=true;show('525:18670')})}
   currentContexts.forEach(context=>{context.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>{if(!context.els.get(n.id).dataset.bound)hit(context,n,null,'Информация о товаре','Нет экрана КБЖУ')});disableUnbound(context)});
  }
 }
@@ -240,7 +236,7 @@ const startPreviews=[
  {id:'809:82721',name:'K-000 / Способ получения / В пакете',mode:'takeaway'},
  {id:'809:81262',name:'K-000 / Таймер'}
 ];
-function gallery(){document.getElementById('viewport').hidden=true;document.body.style.overflow='auto';const list=element('main');list.id='screen-gallery';list.append(element('h1','','Экраны Screens (Drafts)'));for(const d of [...startPreviews,...Object.values(screens).filter(d=>d.name.includes('K-'))]){const a=element('a','',d.name);a.href='./?preview=1#screen='+encodeURIComponent(d.id);list.append(a)}document.body.append(list)}
+function gallery(){document.getElementById('viewport').hidden=true;document.body.style.overflow='auto';const list=element('main');list.id='screen-gallery';list.append(element('h1','','Экраны Screens (Drafts)'));for(const d of [...startPreviews,...OrderUI.previews,...Object.values(screens).filter(d=>d.name.includes('K-'))]){const a=element('a','',d.name);a.href='./?preview=1#screen='+encodeURIComponent(d.id);list.append(a)}document.body.append(list)}
 function route(){
  if(!screens)return;
  if(location.hash==='#screens'){gallery();return;}
@@ -253,13 +249,18 @@ function route(){
  const params=new URLSearchParams(location.hash.slice(1));
  if(preview){
   const id=params.get('screen')==='828:34492'?orderSuccess:params.get('screen');
+  const orderView=OrderUI.previews.find(item=>item.id===id);
+  if(orderView){screenHost.replaceChildren();OrderUI.preview(screenHost,orderView);document.title=orderView.name;return;}
   const start=startPreviews.find(item=>item.id===id);
   if(start){
    show('525:15907');
    document.title=start.name;
    if(start.mode)KioskDialogs.serving(screenHost,{mode:start.mode});
    else KioskDialogs.idleWarning(screenHost);
-  }else show(Object.hasOwn(screens,id)?id:'525:15907');
+  }else{
+   show(Object.hasOwn(screens,id)?id:'525:15907');
+   if(id==='543:25245')OrderUI.guestPreview(currentContexts[0]);
+  }
   return;
  }
  // Old kiosk bookmarks may still contain a screen ID. Keep the Pages base path.

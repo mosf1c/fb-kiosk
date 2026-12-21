@@ -102,3 +102,73 @@
 }
 .idle-clock img {mask-image:conic-gradient(black var(--idle-arc), transparent 0)}
 @keyframes idle-drain {from {--idle-arc:360deg} to {--idle-arc:0deg}}
+
+/* K-011, K-040–043 and K-061 share the same 952 px sheet. */
+.order-dialog .dialog-content {gap:48px}
+.confirm-clear .dialog-content,.confirm-remove .dialog-content {gap:64px}
+.order-heading {font-size:44px;line-height:55px;font-weight:700;text-align:center}
+.order-detail {margin-top:16px;color:#777;font-size:28px;line-height:35px;font-weight:500}
+.order-actions {display:flex;gap:32px}
+.order-actions button {
+ flex:1;height:80px;border-radius:60px;background:#f1f1f1;
+ font-size:28px;line-height:35px;font-weight:500;white-space:nowrap;
+}
+.order-actions .order-primary {background:#fab41e}
+.order-actions button:disabled:not(.checking) {background:#f1f1f1;color:#cbcbcb;cursor:default}
+.order-prepare .dialog-content>img {align-self:center;animation:order-spin .85s linear infinite}
+@keyframes order-spin {to{transform:rotate(360deg)}}
+.order-account .order-detail {margin-top:12px}
+.account-total {
+ display:flex;align-items:center;gap:16px;padding-bottom:16px;box-shadow:inset 0 -4px #fab41e;
+ font-size:36px;font-weight:700;line-height:45px;
+}
+.account-total img {width:48px;height:48px}
+.account-total strong {margin-left:auto;font-size:48px;font-weight:900;line-height:60px}
+.account-details {
+ margin-top:32px;display:grid;grid-template-columns:1fr auto;row-gap:16px;
+ font-size:24px;line-height:30px;font-weight:500;
+}
+.account-details strong {font-weight:700}
+.account-details span {text-align:right;color:#777}
+.order-guest {display:flex;align-items:center;gap:24px;padding:0 32px;box-shadow:inset 0 0 0 4px #fab41e}
+.order-guest>img:first-child {margin:0 4px}
+.order-guest>div {display:grid;gap:4px;flex:1}
+.order-guest strong {font-size:32px;line-height:38px;font-weight:700}
+.order-guest span {color:#777;font-size:21px;line-height:25px;font-weight:500}
+.order-promo {
+ display:flex;align-items:center;padding:0 32px;gap:16px;
+ color:#777;font-weight:500;font-size:24px;line-height:29px;
+}
+.order-promo.applied {background:white!important;box-shadow:inset 0 0 0 4px #fab41e;color:#111}
+.order-promo small {margin-left:auto;font-size:21px;color:#777}
+.promo-symbol {width:32px;height:32px;display:grid;place-items:center}
+.promo-symbol img {grid-area:1/1}
+.promo-intro img {display:block;margin:0 auto 16px;width:600px;height:450px;object-fit:contain}
+.promo-field {text-align:center;height:128px}
+.promo-value {
+ width:100%;height:96px;text-align:center;font:inherit;font-weight:700;font-size:36px;
+ line-height:45px;color:#111;background:white;border:4px solid #f1f1f1;border-radius:24px;
+ outline:none;opacity:1;user-select:text;caret-color:#fab41e;
+}
+.promo-value:focus-visible {outline:none}
+.promo-value::placeholder {font-weight:500;color:#cbcbcb;opacity:1}
+.promo-value[aria-invalid=true] {border-color:#eb4242;color:#eb4242}
+.promo-message {margin-top:6px;color:#eb4242;font-size:21px;line-height:26px;font-weight:500}
+.promo-keys,.promo-keys>div {display:flex;gap:8px;justify-content:center}
+.promo-keys {flex-direction:column}
+.promo-keys button {
+ display:grid;place-items:center;height:80px;width:70px;font-size:30px;line-height:38px;
+ font-weight:500;border-radius:20px;border:4px solid #f1f1f1;background:white;
+}
+.promo-keys button:disabled {color:#cbcbcb;cursor:default}
+.promo-keys button:enabled:active {background:#f1f1f1}
+.promo-keys button:has(img) {width:148px;background:#f1f1f1}
+.order-actions .checking {display:flex;align-items:center;justify-content:center;gap:16px}
+.checking i {width:16px;height:16px;border-radius:50%;background:white;animation:order-dot .9s infinite alternate}
+.checking i:nth-child(2) {animation-delay:-.3s}
+.checking i:nth-child(3) {animation-delay:-.6s}
+@keyframes order-dot {from{opacity:.2}to{opacity:1}}
+.payment-promo {
+ position:absolute;left:0;right:0;display:flex;justify-content:space-between;
+ font-size:24px;line-height:30px;color:#111;font-weight:500;
+}

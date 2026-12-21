@@ -48,7 +48,7 @@ const scenarios=(()=>{
  }
  function open(id,variant=1){
   const receipt=screens[orderSuccess];
-  const items=[receipt,screens[cashOrder],...startPreviews,...Object.values(screens)
+  const items=[receipt,screens[cashOrder],...startPreviews,...OrderUI.previews,...Object.values(screens)
    .filter(s=>!isReceipt(s.id)&&s.name.includes('K-'))
    .sort((a,b)=>a.name.replace(/^`/,'').localeCompare(b.name.replace(/^`/,'')))];
   stage.inert=true;
@@ -90,10 +90,12 @@ const scenarios=(()=>{
   host.focus({preventScroll:true});
   if(isReceipt(item.id)&&variant===1){renderReceipt(frame,item.id,{loop:true});return;}
   if(item.id===terminalWait||item.id===terminalError||item.id===freePayment){previewCheckout(frame,item.id);return;}
+  if(OrderUI.previews.includes(item)){OrderUI.preview(frame,item);return;}
   if(item.mode){KioskDialogs.serving(frame,{mode:item.mode});return;}
   const idle=item.id==='809:81262';
   // Passing null keeps these nodes out of the kiosk's live event contexts.
   const ctx=mount(idle?screens['525:15907']:item,frame,null);
+  if(item.id==='543:25245')OrderUI.guestPreview(ctx);
   if(idle){
    const warning=KioskDialogs.idleWarning(frame);
    const ring=frame.querySelector('.idle-clock img');

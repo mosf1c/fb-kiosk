@@ -6,7 +6,7 @@ const output = path.join(root, 'dist');
 const files = [
   'index.html', 'product.html', 'kiosk.css', 'style.css',
   'kiosk.js', 'kiosk-live.js', 'app.js', 'physics.js',
-  'cart-extras.js', 'cart-composition.js', 'ui-cta.js', 'english.js', 'dialogs.js', 'dialogs.css', 'screensaver.js', 'scenarios.js', 'mini-screen.js',
+  'cart-extras.js', 'cart-composition.js', 'ui-cta.js', 'english.js', 'dialogs.js', 'order-ui.js', 'dialogs.css', 'screensaver.js', 'scenarios.js', 'mini-screen.js',
   'draft-data/screens.json', 'draft-data/products.json', 'draft-data/drinks.json'
 ];
 // Recreate only the fixed build directory, never a caller-supplied path.

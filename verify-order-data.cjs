@@ -41,7 +41,7 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split(
  const composition=JSON.parse(vm.runInContext("JSON.stringify(KioskComposition.itemLines({productId:'P007',name:'Праймбургер',config:{size:0,counts:{'add:сыр':5,'add:бекон':1,'sauce:кетчуп':1,'sauce:чипотле':1},excluded:{'remove:маринованныйогурец':true}}},products))",ctx));assert.deepEqual(composition,[{text:'Добавить: Сыр × 5, Бекон',removed:false},{text:'Соусы: Кетчуп, Чипотле',removed:false},{text:'Убрать: Маринованный огурец',removed:true}]);
  const comboLines=JSON.parse(vm.runInContext("JSON.stringify(KioskComposition.itemLines({kind:'combo',productId:'P052',combo:{choices:[0,0,0],items:[null,null,null]}},products))",ctx));assert.deepEqual(comboLines.map(line=>line.text),['Праймбургер','Картошка мини','Кола 0,4']);assert.ok(comboLines.every(line=>!line.text.includes(':')));
  ctx.input={name:'Quantity limit',price:10,quantity:199,config:{counts:{'add:сыр':5}}};vm.runInContext('addItem(input)',ctx);assert.equal(ctx.cart.at(-1).quantity,99);assert.equal(ctx.cart.at(-1).config.counts['add:сыр'],5);
- for(const id of ['545:26180','551:10748','551:10981','551:11214','563:10725','580:17988','580:19408','570:13159']){const modal=vm.runInContext(`modalScreenData('${id}')`,ctx);assert.ok(modal.nodes.some(n=>n.n==='Подложка / Затемнение'));assert.ok(modal.nodes.some(n=>n.n.startsWith('Окно /')));assert.ok(!modal.nodes.some(n=>n.n==='Фон / Каталог'||n.ref==='catalog'),'A modal must never bring its own catalog background');}
+ for(const id of ['545:26180','551:10748','551:10981','551:11214','563:10725','580:17988','580:19408']){const modal=vm.runInContext(`modalScreenData('${id}')`,ctx);assert.ok(modal.nodes.some(n=>n.n==='Подложка / Затемнение'));assert.ok(modal.nodes.some(n=>n.n.startsWith('Окно /')));assert.ok(!modal.nodes.some(n=>n.n==='Фон / Каталог'||n.ref==='catalog'),'A modal must never bring its own catalog background');}
  const cartView={name:'live cart',scrollTop:400},paymentView={name:'payment over cart'};ctx.screenHost={childNodes:[cartView]};ctx.currentId='543:25245';ctx.element=()=>({children:[],append(...nodes){this.children.push(...nodes);}});
  const paymentFrame=vm.runInContext("prepareModalFrame('580:19408')",ctx);assert.equal(paymentFrame.originId,'543:25245');assert.equal(paymentFrame.background.children[0],cartView);assert.ok(paymentFrame.background.inert);
  ctx.currentId='580:19408';ctx.screenHost.childNodes=[paymentView];const authFrame=vm.runInContext("prepareModalFrame('545:26180')",ctx);assert.equal(authFrame.background.children[0],paymentView);
@@ -103,10 +103,27 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split(
   assert.equal(box('Окно / Оплата заказа').style.top||find('Окно / Оплата заказа').y+'px',(1920-height)/2+'px');
   assert.deepEqual(data.nodes.filter(n=>n.n.startsWith('Способ оплаты /')).map(n=>n.n),['Способ оплаты / Карта','Способ оплаты / Касса']);
   assert.ok(!data.nodes.some(n=>/Электронный чек|СБП/.test(n.n)||/электронный чек|через СБП/.test(n.text||'')));
-  if(authorized){assert.equal(box('Скидка / Промокод').hidden,true);assert.equal(box('Скидка / Баллы').hidden,!usePoints);const amount=data.nodes.find(n=>n.p===find('Скидка / Баллы').id&&n.n==='Сумма');assert.equal(view.els.get(amount.id).textContent,'−'+ctx.fmt(points));assert.equal(box('Количество / Начисление').textContent,ctx.formatKioskNumber(Math.floor(due*.05)));}
+  if(authorized){assert.equal(box('Скидка / Промокод').hidden,true);assert.equal(box('Скидка / Баллы').hidden,!usePoints);const amount=data.nodes.find(n=>n.p===find('Скидка / Баллы').id&&n.n==='Сумма');assert.equal(view.els.get(amount.id).textContent,'−'+ctx.fmt(points));assert.equal(box('Количество / Начисление').textContent,ctx.formatKioskNumber(Math.floor(due*.10)));}
   else{assert.ok(!find('Скидка / Баллы'));assert.equal(box('Войти в аккаунт').style.textDecoration,'underline');}
   const row=box('Начисление баллов');assert.equal(row.style.gap,'8px');assert.equal(box('Подпись / Начисление').style.flex,'1 1 0');assert.ok(row.children.some(n=>n.classList.contains('payment-earned-value')));
  }
+ assert.ok(!Object.values(screens).some(s=>s.name.includes('K-050')));
+ for(const [code,phone,price,due,points] of [
+  ['FB300','',1586,1286,0],['FB500','1234567890',1586,924,162],
+  ['FB1000','',399,0,0],['FB500','7777777777',1586,610,0],
+  ['FB300','8888888888',5500,200,5000],['FB2026','',1586,1586,0],
+  ['FB5000','',1586,1586,0],['FB300-','',1586,1586,0]
+ ]){
+  ctx.cart=[{price,quantity:1}];
+  sessionValues.set('kiosk-authorized',phone?'yes':'no');
+  sessionValues.set('kiosk-phone',phone);
+  sessionValues.set('kiosk-use-points','yes');
+  sessionValues.set('kiosk-promo',code);
+  assert.equal(ctx.amountDue(),due);
+  assert.equal(ctx.appliedPoints(),points);
+  assert.equal(ctx.paymentScreen()==='834:27845',due===0);
+ }
+ console.log('PASS: promo allowlist, subtotal cap, account discounts, points limits and zero due.');
  ctx.cart=paymentSavedCart;sessionValues.clear();for(const [key,value]of paymentSavedSession)sessionValues.set(key,value);
  console.log('PASS: K-070 guest and loyalty totals, discount row visibility, centered compact height, login link, and two updated payment methods without receipt/SBP.');
  for(const [id,phone]of [['545:26180',''],['551:10515','1234567890'],['551:10748','1234567890'],['551:11214','1234567890'],['551:10981','9999999999']]){

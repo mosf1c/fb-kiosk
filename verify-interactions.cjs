@@ -106,7 +106,8 @@ assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear
  const make=()=>{const n=new Surface('div');n.append=(...children)=>{for(const child of children)Surface.prototype.append.call(n,child);};n.isConnected=true;n.focus=()=>{};n.contains=target=>target===n||n.children.some(child=>child.contains(target));return n;};
  const stage=make();stage.getBoundingClientRect=()=>({left:0,top:0,width:1080,height:1920});
  const anchor=make();anchor.getBoundingClientRect=()=>({left:856,top:611,width:56,height:56,bottom:667});
- const cartContext={AbortController,document:{addEventListener(){}},addEventListener(){},stage,
+ let clearOrder;
+ const cartContext={OrderUI:{confirm(type,accept){assert.equal(type,"clear");clearOrder=accept;}},AbortController,document:{addEventListener(){}},addEventListener(){},stage,
   element(tag,cls,text){const n=make();n.className=cls||'';n.textContent=text;return n;},
   localStorage:{getItem:()=>null,setItem(){}},sessionStorage:{getItem:()=>null},products:require('./draft-data/products.json'),cart:[{quantity:1,price:499}],editIndex:null,currentId:'cart',save(){},show(){}};
  vm.createContext(cartContext);vm.runInContext(fs.readFileSync('ui-cta.js','utf8').split('window.renderKioskCta=')[0],cartContext);vm.runInContext(fs.readFileSync('cart-extras.js','utf8'),cartContext);cartContext.anchor=anchor;
@@ -118,7 +119,7 @@ assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear
  stage.children.at(-1).children[1].children[1].onclick();assert.equal(cartContext.cart.length,0);
  cartContext.cart=[{quantity:1,price:499}];vm.runInContext("setCartExtra('napkin',2);requestClearCart(anchor);",cartContext);
  assert.equal(cartContext.cart.length,1);assert.equal(vm.runInContext('cartExtras.napkin',cartContext),2);
- stage.children.at(-1).children[1].children[1].onclick();assert.equal(cartContext.cart.length,0);assert.equal(vm.runInContext('cartExtras.napkin',cartContext),0);
+ clearOrder();assert.equal(cartContext.cart.length,0);assert.equal(vm.runInContext('cartExtras.napkin',cartContext),0);
  vm.runInContext("confirmCartAction(anchor,'Удалить товар?',()=>{});",cartContext);const first=stage.children.at(-1);
  vm.runInContext("confirmCartAction(anchor,'Очистить корзину?',()=>{});",cartContext);assert.ok(first.removed);vm.runInContext('dismissCartConfirmation()',cartContext);
  assert.equal(vm.runInContext("canCustomizeProduct(products.find(p=>p.id==='P050'))",cartContext),false);

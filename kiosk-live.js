@@ -49,7 +49,7 @@ function completeOrder(result=orderSuccess){
 function resetOrder(){
  cart=[];clearCartExtras();save();
  clearTimeout(authTimer);clearTimeout(receiptTimer);
- for(const key of ['kiosk-phone','kiosk-authorized','kiosk-use-points','kiosk-serving'])sessionStorage.removeItem(key);
+ for(const key of ['kiosk-promo','kiosk-phone','kiosk-authorized','kiosk-use-points','kiosk-serving'])sessionStorage.removeItem(key);
  phone='';editIndex=null;editingCombo=false;comboState=comboConfig=null;
  comboAsk=true;comboBurgerIndex=comboDrinkIndex=null;
  draftQuantity=1;colaSize=null;authReturn=productReturn='525:15907';
@@ -154,7 +154,7 @@ function prepareModalFrame(id){
 const normalized=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/киндер/g,'kinder').replace(/пикадор/g,'pikador').replace(/эвервесс|evervess/g,'евер весс').replace(/[^a-zа-я0-9]/g,'');
 const catalogHome=()=>sessionStorage.getItem('kiosk-authorized')==='yes'?'525:17215':hasCartItems()?'525:14596':'525:15907';
 function findProduct(name){const key=normalized(name);return products.find(p=>normalized(p.name)===key)||products.find(p=>normalized(p.name.replace(/\s+(?:0,\d+\s*л|8\s*шт\.)$/i,''))===key)||products.find(p=>p.id==='P064'&&key===normalized('Клубничный чай 0,5л'));}
-function productRoute(name){const p=findProduct(name);if(!p)return null;if(p.status==='Неактивен'||p.category==='Комбо'&&!p.combo&&p.id!=='P050')return null;return ()=>{if(p.combo)startCombo(p);else if(p.id==='P007')show('570:13159');else openProduct(p)};}
+function productRoute(name){const p=findProduct(name);if(!p)return null;if(p.status==='Неактивен'||p.category==='Комбо'&&!p.combo&&p.id!=='P050')return null;return ()=>{if(p.combo)startCombo(p);else openProduct(p)};}
 function closeProductShell(){
  productRequest++;shell.hidden=true;shell.classList.remove('product-loading');productFrame.onload=null;
  if(editingCombo){editingCombo=false;show(productReturn)}else{editIndex=null;show(screens[productReturn]?.name.includes('Экран товара')?catalogHome():productReturn)}
@@ -212,7 +212,7 @@ function wireCart(ctx){
  const scroll=ctx.data.nodes.find(n=>n.n==='Корзина / Вертикальная прокрутка');if(!scroll)return;const container=ctx.els.get(scroll.id);container.replaceChildren();container.classList.add('live-cart-list');
  cart.forEach((item,index)=>{const row=element('article','cart-row');const img=element('img');img.src=item.image;img.alt=formatKioskText(item.name);row.append(img,element('h3','',item.name),renderCartComposition(item),element('strong','row-price',fmt(item.price*item.quantity)));const actions=element('div','row-actions');const p=products.find(p=>p.id===item.productId)||findProduct(item.name);if(canCustomizeProduct(p)){const edit=element('button','cart-edit','Изменить');edit.onclick=()=>{editIndex=index;if(p.combo)startCombo(p,false,item);else openProduct(p,item)};actions.append(edit);}const counter=element('div','row-counter');for(const delta of [-1,1]){if(delta>0)counter.append(element('span','',String(item.quantity)));const b=element('button');const icon=element('img');icon.src=delta<0?'assets/icon1.svg':item.quantity>=99?'assets/icon-plus-disabled.svg':'assets/icon5.svg';b.append(icon);b.setAttribute('aria-label',formatKioskText((delta<0?'Уменьшить ':'Увеличить ')+item.name));b.disabled=delta>0&&item.quantity>=99;b.onclick=()=>{if(delta<0&&item.quantity===1){confirmCartAction(b,'Удалить товар?',()=>{const position=cart.indexOf(item);if(position>=0){cart.splice(position,1);save();show(currentId);}});return;}item.quantity+=delta;if(item.config)item.config.quantity=item.quantity;if(item.quantity===0)cart.splice(index,1);save();show(currentId)};counter.append(b);}actions.append(counter);row.append(actions);container.append(row);});
  bindText(ctx,'Назад',()=>show(catalogHome()));
- bindText(ctx,'На подносе',()=>{setOrderServing('tray');show(currentId)});bindText(ctx,'С собой',()=>{setOrderServing('takeaway');show(currentId)});markServing(ctx,sessionStorage.getItem('kiosk-serving')==='takeaway'?'С собой':'На подносе');bindText(ctx,'Ввести промокод',null,'Нет макета ввода промокода и правил скидки');ctx.data.nodes.filter(n=>/^Апсейлы/.test(n.n)).forEach(n=>ctx.els.get(n.id).style.pointerEvents='none');
+ bindText(ctx,'На подносе',()=>{setOrderServing('tray');show(currentId)});bindText(ctx,'С собой',()=>{setOrderServing('takeaway');show(currentId)});markServing(ctx,sessionStorage.getItem('kiosk-serving')==='takeaway'?'С собой':'На подносе');ctx.data.nodes.filter(n=>/^Апсейлы/.test(n.n)).forEach(n=>ctx.els.get(n.id).style.pointerEvents='none');
 }
 function wirePayment(ctx){
  bindText(ctx,'В корзину',()=>show(cartScreen()));bindText(ctx,'Войти в аккаунт',()=>show('545:26180'));
@@ -224,11 +224,12 @@ function wirePayment(ctx){
     const caption=ctx.children.get(n.p).find(node=>node.n==='Подпись');
     ctx.els.get(caption.id).textContent=formatKioskText('Скидка');
    }
-   setMoneyNode(ctx,n,'−'+fmt(savings()));
+   setMoneyNode(ctx,n,'−'+fmt(discountAmount()+appliedPoints()));
   }
+  else if(label==='Использование промокода')setMoneyNode(ctx,n,'−'+fmt(promoAmount()));
   else if(label==='Сумма заказа')setMoneyNode(ctx,n,fmt(total()));
  }
- for(const n of ctx.data.nodes.filter(n=>n.n==='Количество / Начисление'))ctx.els.get(n.id).textContent=formatKioskNumber(Math.floor(amountDue()*.05));
+ for(const n of ctx.data.nodes.filter(n=>n.n==='Количество / Начисление'))ctx.els.get(n.id).textContent=formatKioskNumber(Math.floor(amountDue()*.10));
  for(const n of ctx.data.nodes.filter(n=>n.n.startsWith('Способ оплаты /'))){
   if(n.n==='Способ оплаты / Бесплатно')hit(ctx,n,()=>completeOrder(),'Оформить заказ');
   else if(n.n==='Способ оплаты / Карта')hit(ctx,n,()=>show(terminalWait),n.n);
@@ -304,6 +305,7 @@ show=function(id,{keepDialog=false}={}){
   cartOffset=0;
   editIndex=null;
   sessionStorage.removeItem('kiosk-use-points');
+  sessionStorage.removeItem('kiosk-promo');
   id=catalogHome();
  }
  if(!keepDialog)KioskDialogs.close();
@@ -320,13 +322,11 @@ show=function(id,{keepDialog=false}={}){
   paintAccount(ctx);if(screens[id].name.includes('K-010'))wireScenarioLogo(ctx);
   for(const n of ctx.data.nodes.filter(n=>n.n==='Подложка / Затемнение')){const blur=/K-07[01]|K-060/.test(screens[id].name)?'blur(15px)':'blur(12px)';ctx.els.get(n.id).style.backdropFilter=blur;ctx.els.get(n.id).style.webkitBackdropFilter=blur;}
   if(!isAuth)for(const n of ctx.data.nodes.filter(n=>/Закрыть/i.test(n.n)&&(/Кнопка/.test(n.n)||n.asset))){hit(ctx,n,closeScreen,'Закрыть');}
-  bindText(ctx,'На главную',()=>{cart=[];clearCartExtras();cartOffset=0;comboState=null;editIndex=null;phone='';sessionStorage.removeItem('kiosk-authorized');sessionStorage.removeItem('kiosk-use-points');sessionStorage.removeItem('kiosk-phone');save();show('525:15907')});
+  bindText(ctx,'На главную',()=>OrderUI.confirm('home',()=>{abandonOrder(true);screensaver.show();}));
   for(const n of ctx.data.nodes.filter(n=>n.text==='В корзину')){const parent=ctx.map.get(n.p);if(!parent)continue;const e=ctx.els.get(parent.id);if(e.offsetWidth>300){e.replaceChildren();e.classList.add('live-cta');e.style.background=hasCartItems()?'#fab41e':'#f1f1f1';renderKioskCta(e,'В корзину',hasCartItems()?fmt(amountDue()):null);if(hasCartItems()){const count=element('span','cart-count',String(cartQuantity()));e.append(count);}hit(ctx,parent,hasCartItems()?()=>show(cartScreen()):null,'В корзину');}}
-  for(const n of ctx.data.nodes.filter(n=>n.n==='Заголовок'&&n.text?.startsWith('Заберите')))ctx.els.get(n.id).textContent=formatKioskText(`Заберите ${formatKioskNumber(Math.floor(total()*.05))} баллов`);
   for(const n of ctx.data.nodes.filter(n=>n.text==='12'))ctx.els.get(n.id).textContent=String(cartQuantity());
  }
  if(screens[id].name.includes('Корзина')){const surface=document.querySelector('.cart-working');if(surface)surface.scrollTop=cartOffset;}
- if(id==='570:13159'){const ctx=currentContexts[0];bindText(ctx,'Собрать комбо',()=>startCombo(findProduct('Прайм комбо'),true));bindText(ctx,'Только бургер',()=>openBurger());}
  if(screens[id].name.includes('Экран товара')){const p=products.find(p=>p.id===(id==='525:14536'?'P064':id==='525:18531'||id==='519:10617'?'P071':'P007'));openProduct(p);}
 };
 // The iframe sends a snapshot; cancelling never mutates the saved cart.
@@ -373,13 +373,18 @@ function loyaltyTerms(){
  if(digits==='7777777777')return {discount:30,earn:false};
  return {balance:1392,limit:15,earn:true};
 }
+const promoCodes=new Map([['FB300',300],['FB500',500],['FB1000',1000]]);
+function promoAmount(){
+ const value=promoCodes.get(sessionStorage.getItem('kiosk-promo'))||0;
+ return Math.min(value,total()-discountAmount());
+}
 function pointLimit(){
  const account=loyaltyTerms();
- return account?.balance?Math.min(account.balance,Math.floor(total()*account.limit/100)):0;
+ return account?.balance?Math.min(account.balance,Math.floor((total()-promoAmount())*account.limit/100)):0;
 }
 function appliedPoints(){return sessionStorage.getItem('kiosk-use-points')==='yes'?pointLimit():0;}
 function discountAmount(){return Math.round(total()*(loyaltyTerms()?.discount||0)/100);}
-function savings(){return discountAmount()+appliedPoints();}
+function savings(){return discountAmount()+promoAmount()+appliedPoints();}
 function amountDue(){return total()-savings();}
 function paymentScreen(){
  if(hasCartItems()&&amountDue()===0)return freePayment;
@@ -398,18 +403,16 @@ function updateCartLoyalty(ctx){
   box.replaceChildren(icon,message);
   return;
  }
+ if(!account){OrderUI.guest(ctx,Math.floor(amountDue()*.05));return;}
  const children=descendants(ctx,loyalty.id);
  const heading=children.find(n=>n.n==='Заголовок');
- if(heading)ctx.els.get(heading.id).textContent=formatKioskText(account?
-  `Списать ${formatKioskNumber(pointLimit())} баллов`:`Заберите ${formatKioskNumber(Math.floor(total()*.05))} баллов`);
- if(account){
-  const hint=children.find(n=>n.n==='Пояснение');
-  if(hint)ctx.els.get(hint.id).textContent=formatKioskText(`Можно списать до ${account.limit}% стоимости заказа`);
-  hit(ctx,loyalty,()=>{
-   sessionStorage.setItem('kiosk-use-points',sessionStorage.getItem('kiosk-use-points')==='yes'?'no':'yes');
-   show(cartScreen());
-  },'Списать баллы');
- }else hit(ctx,loyalty,()=>show('545:26180'),'Войти в программу лояльности');
+ if(heading)ctx.els.get(heading.id).textContent=OrderUI.pointsLabel('Списать',pointLimit());
+ const hint=children.find(n=>n.n==='Пояснение');
+ if(hint)ctx.els.get(hint.id).textContent=formatKioskText(`Можно списать до ${account.limit}% стоимости заказа`);
+ hit(ctx,loyalty,()=>{
+  sessionStorage.setItem('kiosk-use-points',sessionStorage.getItem('kiosk-use-points')==='yes'?'no':'yes');
+  show(cartScreen());
+ },'Списать баллы');
 }
 const baseCart=wireCart;
 wireCart=function(ctx){
@@ -468,13 +471,29 @@ function paintAccount(ctx){
    else{
     const im=element('img');im.src=screens[currentId].name.includes('Корзина')?'assets/figma-header-coins.svg':'assets/draft-525_17264.svg';im.alt=formatKioskText('Баллы');balance.append(im);
    }
-   box.append(num,balance);hit(ctx,parent,logout,'Выйти из программы лояльности');}
+   box.append(num,balance);hit(ctx,parent,()=>OrderUI.account(stage,account,masked()),'Личный кабинет');}
   else{box.append(element('span','account-guest-label','Программа лояльности'));hit(ctx,parent,()=>show('545:26180'),'Программа лояльности');}
  }
 }
 function compactPayment(ctx){
- const calc=ctx.data.nodes.find(n=>n.n==='Расчёт стоимости');if(!calc)return;const rows=(ctx.children.get(calc.id)||[]).filter(n=>n.h===30).sort((a,b)=>a.y-b.y);let index=0;
- for(const row of rows){const hidden=row.n==='Скидка / Промокод'||row.n==='Скидка / Баллы'&&!savings();const e=ctx.els.get(row.id);e.hidden=hidden;if(!hidden)e.style.top=index++*38+'px';}
+ const calc=ctx.data.nodes.find(n=>n.n==='Расчёт стоимости');if(!calc)return;
+ const rows=(ctx.children.get(calc.id)||[]).filter(n=>n.h===30).sort((a,b)=>a.y-b.y);
+ const promo=promoAmount();
+ let index=0;
+ // Guest and zero-payment templates don't have a promo row.
+ for(const row of rows){
+  const hidden=row.n==='Скидка / Промокод'&&!promo||row.n==='Скидка / Баллы'&&!discountAmount()&&!appliedPoints();
+  const e=ctx.els.get(row.id);
+  e.hidden=hidden;
+  if(hidden)continue;
+  e.style.top=index++*38+'px';
+  if(row.n==='Стоимость заказа'&&promo&&!rows.some(n=>n.n==='Скидка / Промокод')){
+   const extra=element('div','payment-promo');
+   extra.style.top=index++*38+'px';
+   extra.append(element('span','','Использование промокода'),element('span','','−'+fmt(promo)));
+   ctx.els.get(calc.id).append(extra);
+  }
+ }
  const height=index*30+Math.max(0,index-1)*8,delta=calc.h-height;
  const earn=ctx.data.nodes.find(n=>n.n==='Начисление баллов');
  let trim=0;

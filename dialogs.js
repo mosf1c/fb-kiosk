@@ -15,8 +15,8 @@ const KioskDialogs=(()=>{
   return image;
  }
  function close(){dismiss?.();}
- function open(host,type,label){
-  close();
+ function open(host,type,label,{locked=false,previewOnly=false,onClose}={}){
+  if(!previewOnly)close();
   const previous=document.activeElement;
   const background=[...host.children].filter(el=>!el.inert);
   const overlay=node('div','dialog-overlay'),panel=node('section','dialog-window '+type);
@@ -28,19 +28,21 @@ const KioskDialogs=(()=>{
   exit.append(icon('modal-cross'));
   panel.append(content,exit);
   overlay.append(panel);
-  const escape=event=>{if(event.key==='Escape'&&!overlay.closest('[inert]'))close();};
+  if(previewOnly){overlay.inert=true;host.append(overlay);return {content,panel,exit};}
+  const escape=event=>{if(!locked&&event.key==='Escape'&&!overlay.closest('[inert]'))close();};
   dismiss=()=>{
    clearTimeout(languageTimer);
    languageTimer=null;
    dismiss=null;
+   onClose?.();
    document.removeEventListener('keydown',escape);
    overlay.remove();
    for(const el of background)el.inert=false;
    previous?.focus?.({preventScroll:true});
   };
   document.addEventListener('keydown',escape);
-  exit.onclick=close;
-  overlay.onclick=event=>{if(event.target===overlay)close();};
+  exit.onclick=locked?null:close;
+  overlay.onclick=event=>{if(!locked&&event.target===overlay)close();};
   for(const el of background)el.inert=true;
   host.append(overlay);
   exit.focus({preventScroll:true});
@@ -212,7 +214,7 @@ const KioskDialogs=(()=>{
   update(remaining);
   return {update,close:()=>overlay.remove()};
  }
- return {close,language,facts,serving,idleWarning};
+ return {open,close,language,facts,serving,idleWarning};
 })();
 
 // Slash-separated weights in the source list the components of one serving.
