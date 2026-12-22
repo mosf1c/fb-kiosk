@@ -90,6 +90,11 @@ button{white-space:nowrap}
 [data-name="Кнопка / Закрыть"].control-disabled img{filter:brightness(0) invert(79.607843%)}
 @keyframes auth-dot {0%,100%{opacity:.2}33.333%{opacity:.6}66.667%{opacity:1}}
 [data-name="Кнопка / Проверка номера"].control-disabled {background:#fab41e!important}
+/* Logo and spacer stay absolute. The two right-hand controls share one row. */
+.catalog-header {display:flex;align-items:center;justify-content:flex-end;gap:32px;padding-right:32px}
+.catalog-header > :is(.catalog-language,.account-guest,.account-live) {
+ position:relative;inset:auto!important;flex:none;
+}
 .catalog-flag {border-radius:50%; overflow:hidden}
 .catalog-flag img {transform-origin:top left; transform:scale(.5)}
 

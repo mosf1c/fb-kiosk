@@ -127,6 +127,8 @@ function wireDraftCatalog(ctx){
  for(const n of ctx.data.nodes.filter(n=>n.text==='Мини-экран'))miniScreen.bind(ctx,n);
  for(const n of ctx.data.nodes.filter(n=>n.text==='RU')){
   const button=ctx.els.get(n.p);
+  button.parentElement.classList.add('catalog-header');
+  button.classList.add('catalog-language');
   const flag=button.querySelector('img');
   if(flag){
    const slot=flag.parentElement;
