@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="323.291" height="321.683" viewBox="0 0 323.291 321.683" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="wheel-surface-finish">
+<path id="Vector" d="M159.937 320.678C246.937 320.678 317.463 250.151 317.463 163.152C317.463 76.1531 246.937 5.62636 159.937 5.62636C72.9383 5.62636 2.41153 76.1531 2.41153 163.152C2.41153 250.151 72.9383 320.678 159.937 320.678Z" fill="url(#paint0_radial_0_194)"/>
+<path id="Vector_2" opacity="0.35" d="M36.1671 79.5671C47.3211 63.0313 61.6716 48.8949 78.3731 37.9906C95.0746 27.0863 113.789 19.6346 133.415 16.0745" stroke-width="1.60741" stroke-linecap="round" stroke="white"/>
+<path id="Vector_3" opacity="0.8" d="M1.60783 96.4449C10.6198 74.7858 23.9673 55.1992 40.8296 38.8899C57.6918 22.5805 77.7123 9.89303 99.6597 1.60784" stroke-width="3.21481" stroke-linecap="round" stroke="white"/>
+<path id="Vector_4" opacity="0.65" d="M228.252 320.678C250.077 311.219 269.702 297.335 285.887 279.904C302.072 262.474 314.466 241.876 322.286 219.412" stroke-width="2.00926" stroke-linecap="round" stroke="white"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_194" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(109.529 49.7336) scale(277.246)">
+<stop stop-color="white" stop-opacity="0.24"/>
+<stop offset="0.45" stop-color="white" stop-opacity="0"/>
+<stop offset="0.76" stop-opacity="0"/>
+<stop offset="1" stop-opacity="0.19"/>
+</radialGradient>
+</defs>
+</svg>

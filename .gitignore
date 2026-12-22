@@ -10,6 +10,9 @@
 !/app.js
 !/physics.js
 !/order-ui.js
+!/lucky.js
+!/lucky.css
+!/verify-lucky.cjs
 !/kiosk.js
 !/kiosk-live.js
 !/cart-extras.js

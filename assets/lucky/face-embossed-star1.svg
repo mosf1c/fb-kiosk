@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="73.8252" height="74.6481" viewBox="0 0 73.8252 74.6481" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="embossed-star">
+<path id="Vector" opacity="0.6" d="M36.9126 6.46557L47.6102 29.389L72.6496 32.4454L54.1933 49.9613L59.0131 74.648L36.9126 62.3046L14.8121 74.648L19.6319 49.9613L1.1756 32.4454L26.215 29.389L36.9126 6.46557Z" fill="#090909"/>
+<path id="Vector_2" d="M36.9126 2.9389L47.6102 25.8623L72.6496 28.9188L54.1933 46.4346L59.0131 71.1213L36.9126 58.7779L14.8121 71.1213L19.6319 46.4346L1.1756 28.9188L26.215 25.8623L36.9126 2.9389Z" fill="#A96B0A" stroke-width="2.35112" stroke-linejoin="round" stroke="#A96B0A"/>
+<path id="Vector_3" d="M36.9126 0.587779L47.6102 23.5112L72.6496 26.5676L54.1933 44.0835L59.0131 68.7702L36.9126 56.4268L14.8121 68.7702L19.6319 44.0835L1.1756 26.5676L26.215 23.5112L36.9126 0.587779Z" fill="url(#paint0_linear_0_229)" stroke-width="1.17556" stroke-linejoin="round" stroke="#FFE88C"/>
+<path id="Vector_4" opacity="0.55" d="M36.9126 0.587779V37.0301L26.215 23.5112L36.9126 0.587779Z" fill="#FFF5BC"/>
+<path id="Vector_5" opacity="0.35" d="M36.9126 37.0301L54.1933 44.0835L59.0131 68.7702L36.9126 37.0301Z" fill="#B9780B"/>
+<path id="Vector_6" opacity="0.75" d="M6.34805 27.6256L27.5081 25.2745L35.737 7.64113" stroke-width="1.76334" stroke-linecap="round" stroke="white"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_229" x1="8.32299" y1="0.587779" x2="55.2411" y2="70.8494" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFF6B8"/>
+<stop offset="0.35" stop-color="#FFDB65"/>
+<stop offset="0.6" stop-color="#FFB618"/>
+<stop offset="1" stop-color="#C57A07"/>
+</linearGradient>
+</defs>
+</svg>

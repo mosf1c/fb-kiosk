@@ -47,6 +47,7 @@ function completeOrder(result=orderSuccess){
 }
 
 function resetOrder(){
+ resetGames();
  cart=[];clearCartExtras();save();
  clearTimeout(authTimer);clearTimeout(receiptTimer);
  for(const key of ['kiosk-promo','kiosk-phone','kiosk-authorized','kiosk-use-points','kiosk-serving'])sessionStorage.removeItem(key);
@@ -284,7 +285,7 @@ function wireAuth(ctx){
   for(const n of ctx.data.nodes.filter(n=>n.n.startsWith('Клавиша /'))){const erase=/Очистить|Стереть/.test(n.n),disabled=locked||(erase?!phone:phone.length===10),box=ctx.els.get(n.id),b=box.querySelector(':scope > .hit');if(b)b.disabled=disabled;if(n.n==='Клавиша / Стереть'){const img=box.querySelector('img');if(img)img.src=disabled?'assets/auth-delete-disabled.svg':'assets/auth-delete.svg';}box.classList.toggle('control-disabled',disabled);box.setAttribute('aria-disabled',String(disabled));for(const child of descendants(ctx,n.id)){const e=ctx.els.get(child.id);if(child.asset)e.style.filter=disabled?'brightness(0) invert(79.607843%)':'brightness(0) invert(6.666667%)';if(child.text)e.style.color=disabled?'#cbcbcb':'#111';}}
   for(const n of ctx.data.nodes.filter(n=>n.text==='Войти')){const ready=!locked&&phone.length===10,button=ctx.els.get(n.p);button.style.background=ready?'#fab41e':'#f1f1f1';ctx.els.get(n.id).style.color=ready?'#111':'#cbcbcb';hit(ctx,ctx.map.get(n.p),ready?submit:null,'Войти');}
  }
- function submit(){if(locked||phone.length!==10)return;const rejected=/^9{10}$/.test(phone);sessionStorage.setItem('kiosk-phone',phone);show(authChecking);authTimer=setTimeout(()=>{if(currentId!==authChecking)return;if(!rejected)sessionStorage.setItem('kiosk-authorized','yes');show(rejected?'551:10981':authSuccess);},2000);}
+ function submit(){if(locked||phone.length!==10)return;const rejected=/^9{10}$/.test(phone);sessionStorage.setItem('kiosk-phone',phone);show(authChecking);authTimer=setTimeout(()=>{if(currentId!==authChecking)return;if(!rejected){resetGames();sessionStorage.setItem('kiosk-authorized','yes');}show(rejected?'551:10981':authSuccess);},2000);}
  for(const n of ctx.data.nodes.filter(n=>n.n.startsWith('Клавиша /')))hit(ctx,n,locked?null:()=>{const key=n.n.split(' / ')[1];if(key==='Очистить')phone='';else if(key==='Стереть')phone=phone.slice(0,-1);else if(/^\d$/.test(key)&&phone.length<10)phone+=key;if(failed){show('545:26180');return;}paint();},n.n);
  paint();
  if(currentId===authSuccess){
@@ -366,12 +367,30 @@ mountCatalog=function(container,contexts){
 };
 const menuReady=Promise.all([fetch('draft-data/screens.json').then(r=>r.json()),fetch('draft-data/drinks.json').then(r=>r.json()),fetch('draft-data/products.json').then(r=>r.json())]).then(([s,d,p])=>{screens=s;drinks=d;products=p;for(const item of cart)restoreCartItem(item);save();route();}).catch(e=>screenHost.textContent=formatKioskText('Не удалось загрузить меню')+': '+e.message);
 // The login form stores the ten digits following +7.
+// In-memory only. A page reload or a new sign-in starts a fresh game session.
+let gameBalance=null,gamesUnlocked=false;
+function resetGames(){gameBalance=null;gamesUnlocked=false;}
+function settleGame(balance){
+ gameBalance=balance;
+ if(balance===0){
+  sessionStorage.removeItem('kiosk-use-points');
+  if(currentId==='543:24808')return show(cartScreen(),{keepDialog:true});
+ }
+ for(const ctx of currentContexts){
+  paintAccount(ctx);
+  if(ctx.data.name.includes('K-040'))refreshCartTotals(ctx);
+  if(ctx.data.name.includes('K-010')){
+   const price=ctx.els.get(ctx.data.id)?.querySelector('.live-cta .cta-price');
+   if(price)price.textContent=fmt(amountDue());
+  }
+ }
+}
 function loyaltyTerms(){
  if(sessionStorage.getItem('kiosk-authorized')!=='yes')return null;
  const digits=sessionStorage.getItem('kiosk-phone');
- if(digits==='8888888888')return {balance:5000,limit:100,earn:false};
+ if(digits==='8888888888')return {balance:gameBalance??5000,limit:100,earn:false};
  if(digits==='7777777777')return {discount:30,earn:false};
- return {balance:1392,limit:15,earn:true};
+ return {balance:gameBalance??1392,limit:15,earn:true};
 }
 const promoCodes=new Map([['FB300',300],['FB500',500],['FB1000',1000]]);
 function promoAmount(){
@@ -409,7 +428,7 @@ function updateCartLoyalty(ctx){
  if(heading)ctx.els.get(heading.id).textContent=OrderUI.pointsLabel('Списать',pointLimit());
  const hint=children.find(n=>n.n==='Пояснение');
  if(hint)ctx.els.get(hint.id).textContent=formatKioskText(`Можно списать до ${account.limit}% стоимости заказа`);
- hit(ctx,loyalty,()=>{
+ hit(ctx,loyalty,account.balance===0?null:()=>{
   sessionStorage.setItem('kiosk-use-points',sessionStorage.getItem('kiosk-use-points')==='yes'?'no':'yes');
   show(cartScreen());
  },'Списать баллы');
@@ -456,7 +475,7 @@ function alignCatalogRows(contexts){
  for(const key of Object.keys(categoryY))if(changed.has(categoryY[key]))categoryY[key]=changed.get(categoryY[key]);
  if(content){content.style.height=(top+catalogBottomSpace)+'px';const scroll=content.parentElement;if(scroll?.dispatchEvent)scroll.dispatchEvent(new Event('scroll'));}
 }
-function logout(){clearTimeout(authTimer);sessionStorage.removeItem('kiosk-authorized');sessionStorage.removeItem('kiosk-use-points');sessionStorage.removeItem('kiosk-phone');phone='';const name=screens[currentId].name;show(name.includes('Корзина')?'543:25245':name.includes('K-070')?'580:19408':catalogHome());}
+function logout(){resetGames();clearTimeout(authTimer);sessionStorage.removeItem('kiosk-authorized');sessionStorage.removeItem('kiosk-use-points');sessionStorage.removeItem('kiosk-phone');phone='';const name=screens[currentId].name;show(name.includes('Корзина')?'543:25245':name.includes('K-070')?'580:19408':catalogHome());}
 function paintAccount(ctx){
  const active=sessionStorage.getItem('kiosk-authorized')==='yes',masked=()=>'+7 (***) ***-'+(phone.slice(-4,-2)||'**')+'-'+(phone.slice(-2)||'**');
  for(const n of ctx.data.nodes.filter(n=>n.text==='Программа лояльности'||n.text?.startsWith('+7 (***)'))){

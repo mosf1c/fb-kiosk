@@ -1,6 +1,7 @@
 'use strict';
 const OrderUI=(()=>{
  const previews=[
+  ...LuckyGames.previews,
   {"id":"839:28302","name":"K-011 / Каталог / На главную","view":"home"},
   {"id":"839:32349","name":"K-042 / Корзина / Очистить корзину","view":"clear"},
   {"id":"858:80800","name":"K-042 / Корзина / Удалить промокод","view":"remove"},
@@ -65,7 +66,7 @@ const OrderUI=(()=>{
    ],{duration:240,easing:'ease-out'});
   },2000);
  }
- function account(host,terms,masked,previewOnly=false){
+ function account(host,terms,masked,previewOnly=false,showGames=false){
   const title='Личный кабинет',discount=!!terms.discount,corporate=terms.limit===100;
   const {content}=dialog(host,'order-account',title,{previewOnly});
   const summary=element('div','account-summary');
@@ -82,6 +83,7 @@ const OrderUI=(()=>{
   ])details.append(element('strong','',label),element('span','',value));
   summary.append(balance,details);
   content.append(heading(title,masked),summary);
+  if(!discount)LuckyGames.attach({host,content,summary,balance,masked,previewOnly,showGames});
   actions(content,'Выйти из аккаунта','Продолжить покупки',()=>logout(),KioskDialogs.close);
  }
  function pointsLabel(action,value){
@@ -203,7 +205,13 @@ const OrderUI=(()=>{
    input.focus({preventScroll:true});
   }
  }
- function preview(host,{view}){
+ function preview(host,{view,game}){
+  if(game){
+   mount(screens['525:17215'],host,null);
+   if(game==='entry')account(host,{limit:15,balance:1392},'+7 (***) ***-70-80',true,true);
+   else LuckyGames.preview(host,game);
+   return;
+  }
   const terms={
    regular:{limit:15,balance:1392},corporate:{limit:100,balance:5000},discount:{discount:30}
   }[view];
@@ -223,5 +231,5 @@ const OrderUI=(()=>{
   }else promo(host,view);
  }
  function guestPreview(ctx){guest(ctx,79,true);promoBar(ctx,false,true);}
- return {confirm,prepare,account,guest,promoBar,pointsLabel,previews,preview,guestPreview};
+ return {actions,heading,confirm,prepare,account,guest,promoBar,pointsLabel,previews,preview,guestPreview};
 })();

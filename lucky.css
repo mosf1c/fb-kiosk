@@ -1,0 +1,132 @@
+.order-account .lucky-unlock {
+ display:flex;align-items:center;margin-left:auto;gap:16px;background:none;
+}
+.order-account .lucky-entry {
+ height:136px;display:flex;align-items:center;gap:18px;border-radius:24px;
+ background:linear-gradient(90deg,#ffe3a0,#fff0cc,#fff6e0);padding:0 28px;
+ font-size:24px;line-height:30px;text-align:left;font-weight:500;
+}
+.order-account .lucky-unlock:disabled,.lucky-card:disabled {color:#111!important}
+.lucky-entry span {flex:1}
+.lucky-entry span div:first-child,.lucky-bets>div:first-child,.lucky-balance div,.lucky-breakdown {
+ font-size:32px;line-height:40px;font-weight:700;color:#111;
+}
+.lucky-entry span div:first-child {margin-bottom:4px}
+.lucky-entry>div:last-child {
+ width:246px;line-height:80px;text-align:center;border-radius:40px;background:#fab41e;font-size:28px;
+}
+.lucky-dialog .dialog-content {gap:32px}
+.lucky-tabs,.lucky-choices,.lucky-balance,.lucky-bets>div:first-child {display:flex;align-items:center}
+.lucky-tabs {
+ height:80px;padding:7px;background:#f1f1f1;border-radius:40px;
+}
+.lucky-tabs button,.lucky-choices button {
+ flex:1;border-radius:40px;height:66px;background:transparent;color:#777;font-size:28px;font-weight:700;
+}
+.lucky-tabs button[aria-pressed=true] {
+ background:white;box-shadow:0 2px 6px #0000001a;color:#111!important;
+}
+.lucky-balance {height:48px;justify-content:flex-end;gap:10px;font-size:26px;font-weight:500;color:#777}
+.lucky-balance img,.lucky-choices img,.lucky-reward img {translate:0 2px}
+.lucky-bets>div:first-child {height:48px;margin-bottom:20px}
+.lucky-choices {gap:16px}
+.lucky-choices button {
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ height:72px;background:#f1f1f1;color:#111;transition:background .16s,color .16s;
+}
+.lucky-choices button:disabled {color:#cbcbcb}
+.lucky-choices button[aria-pressed=true] {background:#111;color:#fff!important}
+.lucky-choices button[aria-pressed=false]:disabled img {opacity:.35}
+.lucky-scene,.lucky-wheel,.lucky-pot {display:grid;place-items:center;position:relative}
+.lucky-scene {height:410px;isolation:isolate}
+.lucky-scene.wheel {height:548px}
+.lucky-scene.wheel.finished {height:440px}
+.lucky-scene.jackpot {height:368px;grid-template-rows:368px}
+.lucky-pot {width:620px;height:390.37px;align-self:center}
+.lucky-layer {position:absolute;translate:-50% -50%;pointer-events:none;max-width:none}
+.lucky-wheel {width:var(--diameter);height:var(--diameter)}
+.lucky-rotor {position:absolute;inset:0}
+.lucky-sector {
+ position:absolute;translate:-50% -50%;font-weight:900;color:#111;
+ font-size:calc(var(--diameter)*.07778);line-height:1.19;
+ text-shadow:0 .048em .024em #fff3ba80;
+}
+.lucky-sector:nth-child(odd) {color:white;text-shadow:0 .048em .024em #0008}
+.lucky-cards {
+ display:flex;gap:40px;perspective:1500px;position:relative;height:406px;
+}
+.lucky-cards:not(.revealed)::after {
+ content:'';position:absolute;bottom:25px;left:calc(60px + 272px*var(--selected));
+ width:112px;height:8px;border-radius:4px;background:#fab41e;
+}
+.lucky-cards .lucky-card {
+ position:relative;width:232px;height:406px;background:none;transform-style:preserve-3d;
+}
+.lucky-machine,.lucky-face {
+ background:linear-gradient(90deg,#a45b05,#ffe492,#ffc635,#fff1ae,#f29b03,#bc6200);
+}
+.lucky-face {
+ position:absolute;display:grid;place-items:center;left:10px;top:73.636px;
+ width:212px;height:298.727px;border-radius:23.127px;
+ box-shadow:inset 0 0 0 2px #ffd556,0 12.5px 15.4px #53280036,0 5.78px #ac6002;
+ backface-visibility:hidden;transition:opacity .28s;
+}
+.lucky-face.large {
+ left:0;top:15.545px;width:232px;height:326.91px;border-radius:25.31px;
+ box-shadow:inset 0 0 0 2.1px #ffd556,0 13.7px 16.9px #53280036,0 6.33px #ac6002;
+}
+.lucky-face::before {
+ content:'';position:absolute;inset:1.94% 2.73%;border-radius:9.1% / 6.7%;
+ background:linear-gradient(#464445,#191919,#0d0d0d,#302d28);
+}
+.lucky-inlay {
+ position:absolute;inset:5.48% 7.72%;border-radius:7% / 4.7%;box-shadow:inset 0 0 0 1.5px #bd8a30;
+ display:flex;align-items:center;justify-content:center;gap:4.22px;flex-direction:column;
+ font-size:78px;line-height:82.25px;font-weight:900;
+}
+.lucky-face.open::before {background:linear-gradient(#fff8dc,#ffde69,#ffae0e)}
+.lucky-face.open .lucky-inlay {box-shadow:inset 0 0 0 1.58px #e59900}
+.lucky-inlay div {translate:0 -6px}
+.lucky-face+.open {transform:rotateY(180deg)}
+.lucky-face:not(.open)>img:last-child {filter:drop-shadow(0 6px 4.5px #0009)}
+.revealed .lucky-face:not(.large) {opacity:.45}
+.lucky-machine {
+ position:relative;display:grid;place-items:center;width:728px;height:348px;border-radius:46px;
+ box-shadow:inset 0 0 0 3px #ffcf3e,0 13px 16px #53280036,0 6px #ac6002;
+}
+.lucky-machine::before {
+ content:'';position:absolute;inset:10px;border-radius:38px;border:2px solid #fff0a6;
+ background:linear-gradient(#fff0ae,#fbb21b,#dc8200,#ffd573);
+}
+.lucky-machine-body {
+ position:relative;display:flex;align-items:center;justify-content:center;gap:12px;
+ width:658px;height:300px;border-radius:26px;background:linear-gradient(#3f3834,#171414,#363331);
+}
+.lucky-reel {
+ position:relative;width:202px;height:280px;border-radius:18px;overflow:hidden;
+ background:linear-gradient(#b6aa99,#f8efdc,white,white,white,#f8efdc,#b6aa99);
+}
+.lucky-reel>.lucky-layer {opacity:.68}
+.lucky-symbol {display:grid;place-items:center;position:relative;height:168px}
+.lucky-reel>.lucky-symbol,.lucky-strip {margin-top:56px}
+.lucky-seven {
+ translate:0 -8px;font-size:172px;line-height:158px;font-weight:900;
+ background:linear-gradient(#fff7b0,#ffcd36,#ef8800,#ffce48);
+ background-clip:text;color:transparent;-webkit-text-stroke:2px #a55000;
+ filter:drop-shadow(0 6px #a55000) drop-shadow(0 4px 3px #7f400052);
+}
+.lucky-strip {background:linear-gradient(transparent,white 6% 94%,transparent)}
+.lucky-reward {
+ display:flex;align-items:center;gap:12px;padding:0 40px;height:144px;border-radius:24px;
+ background:linear-gradient(90deg,#fff1c9,#fff7e4);white-space:nowrap;
+}
+.lucky-breakdown div {margin-top:4px;font-size:26px;font-weight:500;color:#777;line-height:33px}
+.lucky-prize {margin-left:auto;font-size:48px;font-weight:900;line-height:60px}
+.lucky-reward:is(.simple,.big) {
+ flex-direction:column;justify-content:center;gap:8px;height:156px;
+ font-size:28px;line-height:35px;font-weight:500;color:#777;background:none;
+}
+.lucky-reward.simple div:first-child {font-size:60px;line-height:75px;font-weight:900;color:#111}
+.lucky-reward.big {height:133px}
+.lucky-reward.big div:first-child {font-size:72px;line-height:90px;font-weight:900;color:#111}
+.lucky-dialog .account-total {padding:0;box-shadow:none}
