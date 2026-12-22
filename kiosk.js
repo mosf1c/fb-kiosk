@@ -150,7 +150,7 @@ function wireProduct(ctx){
  if(id==='525:18531'||id==='519:10617'){
   const cards=ctx.data.nodes.filter(n=>n.n.startsWith('Размер /'));
   cards.forEach((n,i)=>hit(ctx,n,()=>{colaSize=i;cards.forEach(c=>{const el=ctx.els.get(c.id);el.style.outline=c.id===n.id?'4px solid #fab41e':'';el.style.outlineOffset='0px'});const photo=descendants(ctx,n.id).find(c=>c.im),hero=ctx.data.nodes.find(c=>c.n==='Фото товара');if(photo&&hero){ctx.els.get(hero.id).querySelector('img').src=photo.im.src;const el=ctx.els.get(photo.id);el.getAnimations().forEach(a=>a.cancel());if(effectMode===1)el.animate([{transform:'scale(1)',offset:0,easing:'ease-out'},{transform:'scale(1.1)',offset:150/350,easing:'ease-in-out'},{transform:'scale(1)',offset:1}],{duration:350})}setText(ctx,'Название товара',i?'Эвервесс Кола 0,5л':'Эвервесс Кола 0,4л');updateProduct()},'Выбрать '+(i?'0,5 л':'0,4 л')));
-  const updateProduct=()=>{const cost=[149,179][colaSize??0]*draftQuantity;setText(ctx,'Количество',String(draftQuantity));for(const n of ctx.data.nodes.filter(n=>n.n==='Кнопка / Продолжить')){const el=ctx.els.get(n.id);el.style.background=colaSize===null?'#f1f1f1':'#fab41e';el.replaceChildren();const text=element('span','',colaSize===null?'В корзину за':`В корзину за ${fmt(cost)}`);Object.assign(text.style,{display:'grid',placeItems:'center',height:'100%',fontSize:'28px'});el.append(text);hit(ctx,n,colaSize===null?null:()=>{addItem({name:colaSize?'Эвервесс Кола 0,5л':'Эвервесс Кола 0,4л',price:[149,179][colaSize],quantity:draftQuantity,image:ctx.data.nodes.find(n=>n.n==='Фото товара')?.im?.src,kind:'cola',size:colaSize});show('525:15907')},'В корзину')} };
+  const updateProduct=()=>{const cost=[149,179][colaSize??0]*draftQuantity;setText(ctx,'Количество',String(draftQuantity));for(const n of ctx.data.nodes.filter(n=>n.n==='Кнопка / Продолжить')){const el=ctx.els.get(n.id);el.style.background=colaSize===null?'#f1f1f1':'#fab41e';el.replaceChildren();const text=element('span','',colaSize===null?'Добавить':`Добавить за ${fmt(cost)}`);Object.assign(text.style,{display:'grid',placeItems:'center',height:'100%',fontSize:'28px'});el.append(text);hit(ctx,n,colaSize===null?null:()=>{addItem({name:colaSize?'Эвервесс Кола 0,5л':'Эвервесс Кола 0,4л',price:[149,179][colaSize],quantity:draftQuantity,image:ctx.data.nodes.find(n=>n.n==='Фото товара')?.im?.src,kind:'cola',size:colaSize});show('525:15907')},'В корзину')} };
   ctx.data.nodes.filter(n=>n.n==='Кнопка / Увеличить количество'||n.n==='Кнопка / Уменьшить количество').forEach(n=>hit(ctx,n,()=>{draftQuantity=Math.max(1,Math.min(99,draftQuantity+(n.n.includes('Увеличить')?1:-1)));updateProduct()},n.n));
   updateProduct();
  }else if(id==='525:14536'){
@@ -234,7 +234,7 @@ function show(id,data=screens[id]){
 const startPreviews=[
  {id:'809:82611',name:'K-000 / Способ получения / На подносе',mode:'tray'},
  {id:'809:82721',name:'K-000 / Способ получения / В пакете',mode:'takeaway'},
- {id:'809:81262',name:'K-000 / Таймер'}
+ {id:'918:53602',name:'K-000 / Таймер'}
 ];
 function gallery(){document.getElementById('viewport').hidden=true;document.body.style.overflow='auto';const list=element('main');list.id='screen-gallery';list.append(element('h1','','Экраны Screens (Drafts)'));for(const d of [...startPreviews,...OrderUI.previews,...Object.values(screens).filter(d=>d.name.includes('K-'))]){const a=element('a','',d.name);a.href='./?preview=1#screen='+encodeURIComponent(d.id);list.append(a)}document.body.append(list)}
 function route(){
@@ -251,7 +251,7 @@ function route(){
   const id=params.get('screen')==='828:34492'?orderSuccess:params.get('screen');
   const orderView=OrderUI.previews.find(item=>item.id===id);
   if(orderView){screenHost.replaceChildren();OrderUI.preview(screenHost,orderView);document.title=orderView.name;return;}
-  const start=startPreviews.find(item=>item.id===id);
+  const start=startPreviews.find(item=>item.id===(id==='809:81262'?'918:53602':id));
   if(start){
    show('525:15907');
    document.title=start.name;

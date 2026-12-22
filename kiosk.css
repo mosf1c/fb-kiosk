@@ -25,7 +25,7 @@ button:disabled,button:disabled .cta-content,button:disabled .cta-content *{colo
 .control-disabled>.node-text,.control-disabled .node-text,.control-disabled>.cta-content,.control-disabled>.cta-content *{color:#cbcbcb!important}
 /* Figma: Подсказка 539:24639. The overlay never participates in the card grid layout. */
 .combo-card{position:relative}
-.combo-question{position:absolute;top:calc(100% + 16px);left:50%;transform:translateX(-50%);z-index:50;display:block;width:280px;height:157px;padding:0;border-radius:24px;background:#fff url('assets/draft-559_43481.svg') no-repeat center;cursor:default}
+.combo-question{position:absolute;top:calc(100% + 30px);left:50%;transform:translateX(-50%);z-index:50;display:block;width:280px;height:157px;padding:0;border-radius:24px;background:#fff url('assets/draft-559_43481.svg') no-repeat center;cursor:default}
 .combo-question>strong{position:absolute;top:39px;left:20px;width:240px;font-size:21px;font-weight:500;line-height:26px;text-align:center}
 .combo-question-answers{position:absolute;left:20px;bottom:20px;width:240px;height:56px;display:flex;gap:16px}
 .combo-question button{width:112px;min-width:0;height:56px;padding:0;border:0;border-radius:60px;background:#f1f1f1;color:#111;font-size:21px;font-weight:700;line-height:26px}
@@ -61,7 +61,7 @@ button:disabled,button:disabled .cta-content,button:disabled .cta-content *{colo
 button{white-space:nowrap}
 .row-actions>.cart-edit{width:max-content;min-width:169px;padding:0 32px}
 .combo-grid{gap:32px;align-items:flex-start}
-.combo-card{width:200px;padding:16px 0;background:#fff}
+.combo-card{width:200px;padding:0 0 16px;background:#fff}
 .combo-card>img{width:200px;height:150px}
 .combo-card>strong{width:186px;min-height:25px;max-height:50px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;flex:none}
 .combo-extra{height:25px;flex:none}

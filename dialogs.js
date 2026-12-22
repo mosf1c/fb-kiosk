@@ -201,7 +201,9 @@ const KioskDialogs=(()=>{
   clock.setAttribute('role','timer');
   clock.append(ring,count);
   actions.append(cancel,resume);
-  panel.append(node('div','idle-question',question),clock,node('div','idle-note',kioskText('Когда время закончится, корзина очистится')),actions);
+  const copy=node('div','idle-copy');
+  copy.append(node('div','idle-question',question),node('div','idle-note',kioskText('По истечении времени корзина очистится')));
+  panel.append(clock,copy,actions);
   overlay.append(panel);
   host.append(overlay);
   if(respond){

@@ -85,11 +85,12 @@
 .serving-title,.serving-name,.serving-caption,.serving-language span:last-child,.idle-question,.idle-note,.idle-seconds {transform:translateY(-.064em)}
 .idle-warning {z-index:950; color:white; text-align:center}
 .idle-panel {display:flex; flex-direction:column; align-items:center; gap:64px}
-.idle-question {font-size:64px; line-height:76px; font-weight:700}
-.idle-clock {display:grid; width:360px; height:360px; place-items:center}
+.idle-copy {display:grid; gap:16px}
+.idle-question {font-size:72px; line-height:91px; font-weight:700}
+.idle-clock {display:grid; width:400px; height:400px; place-items:center}
 .idle-clock>* {grid-area:1 / 1}
-.idle-seconds {font-size:196px; font-weight:700; line-height:152px}
-.idle-note {font-size:28px; font-weight:500; line-height:40px}
+.idle-seconds {font-size:196px; font-weight:700; line-height:246px}
+.idle-note {font-size:24px; font-weight:500; line-height:30px}
 .idle-actions button {
  width:396px; height:80px; border-radius:40px; background:#f1f1f1; color:#111;
  font-size:28px; line-height:34px; font-weight:500;
@@ -101,7 +102,7 @@
  inherits:false;
 }
 .idle-clock img {mask-image:conic-gradient(black var(--idle-arc), transparent 0)}
-@keyframes idle-drain {from {--idle-arc:360deg} to {--idle-arc:0deg}}
+@keyframes idle-drain {from {--idle-arc:324deg} to {--idle-arc:0deg}}
 
 /* K-011, K-040–043 and K-061 share the same 952 px sheet. */
 .order-dialog .dialog-content {gap:48px}

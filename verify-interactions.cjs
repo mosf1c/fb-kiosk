@@ -92,7 +92,7 @@ assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear
  assert.equal(typeof nodes.get('.info').onclick,'function');assert.ok(!/class="info"[^>]* disabled/.test(fs.readFileSync('product.html','utf8')));
  const name=height=>({offsetHeight:height,style:{height:'50px'}}),rowNames=[name(50),name(25),name(25),name(25),name(25),name(25)];
  const rowCards=rowNames.map((title,i)=>({offsetTop:i<4?0:400,querySelector:()=>title}));
- app.document.querySelectorAll=selector=>selector==='.panel.modifiers:not([hidden])'?[{querySelectorAll:()=>rowCards}]:[];
+ app.document.querySelectorAll=selector=>selector==='.panel:not([hidden])'?[{querySelectorAll:()=>rowCards}]:[];
  vm.runInContext('alignModifierRows()',app);
  assert.deepEqual(rowNames.map(n=>n.style.height),['50px','50px','50px','50px','25px','25px']);
  rowNames.forEach(n=>n.offsetHeight=25);vm.runInContext('alignModifierRows()',app);assert.ok(rowNames.every(n=>n.style.height==='25px'),'A row of short names must shrink back to one line');

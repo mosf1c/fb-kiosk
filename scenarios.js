@@ -70,6 +70,7 @@ const scenarios=(()=>{
    list.append(button);
   }
   menu.replaceChildren(header,list);
+  if(id==='809:81262')id='918:53602';
   const item=id==='K-030'?items.find(s=>s.assemblyVariant===1):id==='K-072'||id==='828:34492'?receipt:items.find(s=>s.id===id);
   if(item)select(item,id!=='K-030'&&item.assemblyVariant||variant);
   else showMenu();
@@ -99,7 +100,7 @@ const scenarios=(()=>{
   if(item.id===terminalWait||item.id===terminalError||item.id===freePayment){previewCheckout(frame,item.id);return;}
   if(OrderUI.previews.includes(item)){OrderUI.preview(frame,item);return;}
   if(item.mode){KioskDialogs.serving(frame,{mode:item.mode});return;}
-  const idle=item.id==='809:81262';
+  const idle=item.id==='918:53602';
   // Passing null keeps these nodes out of the kiosk's live event contexts.
   const ctx=mount(idle?screens['525:15907']:item,frame,null);
   if(item.id==='543:25245')OrderUI.guestPreview(ctx);
