@@ -243,6 +243,10 @@ const LuckyGames=(()=>{
    previewOnly,onClose:()=>clearTimeout(timer)
   });
   const tabs={wheel:tr('Колесо','Wheel'),cards:tr('Карты','Cards'),slots:tr('Барабаны','Slots')};
+  function gameActions(label,action){
+   return OrderUI.actions(content,tr('В кабинет','My account'),label,
+    ()=>OrderUI.account(host,loyaltyTerms(),masked),action);
+  }
   function render(){
    const balance=previewOnly?1392:loyaltyTerms().balance;
    if(stake>balance)stake=stakes.filter(n=>n<=balance).at(-1)||10;
@@ -274,7 +278,7 @@ const LuckyGames=(()=>{
    }
    bets.append(caption,choices);
    content.replaceChildren(OrderUI.heading(title),tabsRow,amount,scene,bets);
-   const {primary}=OrderUI.actions(content,tr('В кабинет','My account'),'',()=>OrderUI.account(host,loyaltyTerms(),masked),play);
+   const {primary}=gameActions('',play);
    function update(){
     for(const choice of choices.children){
      const n=Number(choice.value);
@@ -322,7 +326,7 @@ const LuckyGames=(()=>{
    total.append(element('strong','',formatKioskNumber(next)),icon('account-coins'));
    content.inert=false;
    content.replaceChildren(OrderUI.heading(headline),pot?jackpot():artwork(game,card,null,result),reward,total);
-   OrderUI.actions(content,tr('Сыграть ещё','Play again'),'Продолжить покупки',()=>{busy=false;render();},KioskDialogs.close);
+   gameActions(tr('Продолжить','Continue'),()=>{busy=false;render();});
    if(!previewOnly)reward.animate([{opacity:0,transform:'scale(.93)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});
   }
   const sample={
