@@ -191,6 +191,8 @@ button{white-space:nowrap}
 .scenario-toolbar button[aria-pressed=true] {box-shadow:inset 0 0 0 4px #fab41e}
 .scenario-home {position:absolute;left:0;top:0}
 .scenario-variants {display:flex;justify-content:center;gap:32px}
+.scenario-variants.assembly-variants {position:absolute;inset:1510px 0 auto}
+.assembly-variants button:not([aria-pressed=true]) {background:white}
 .scenario-menu {display:flex;flex-direction:column}
 .scenario-menu header {display:flex;align-items:center;justify-content:space-between;padding:48px 64px}
 .scenario-menu h1 {margin:0;font-size:52px}

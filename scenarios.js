@@ -65,12 +65,13 @@ const scenarios=(()=>{
    const [code,...parts]=item.name.replace(/^`/,'').split(' / ');
    button.append(element('span','scenario-code',code),element('span','',parts.join(' / ')));
    if(item===receipt)button.append(element('span','scenario-count','1 · 2 · 3'));
-   button.onclick=()=>select(item,1);
+   if(item.assemblyVariant)button.append(element('span','scenario-count','1 · 2'));
+   button.onclick=()=>select(item,item.assemblyVariant||1);
    list.append(button);
   }
   menu.replaceChildren(header,list);
-  const item=id==='K-072'||id==='828:34492'?receipt:items.find(s=>s.id===id);
-  if(item)select(item,variant);
+  const item=id==='K-030'?items.find(s=>s.assemblyVariant===1):id==='K-072'||id==='828:34492'?receipt:items.find(s=>s.id===id);
+  if(item)select(item,id!=='K-030'&&item.assemblyVariant||variant);
   else showMenu();
  }
  function select(item,variant){
@@ -78,9 +79,11 @@ const scenarios=(()=>{
   menu.hidden=true;
   toolbar.hidden=false;
   variants.replaceChildren();
-  const count=item.id===orderSuccess?3:1;
+  const assembly=!!item.assemblyVariant;
+  variants.classList.toggle('assembly-variants',assembly);
+  const count=assembly?2:item.id===orderSuccess?3:1;
   if(!Number.isInteger(variant)||variant<1||variant>count)variant=1;
-  updateLink(item.id===orderSuccess?'K-072':item.id,variant);
+  updateLink(assembly?'K-030':item.id===orderSuccess?'K-072':item.id,variant);
   for(let n=1;n<=count;n++){
    const button=element('button','',String(n));
    button.setAttribute('aria-pressed',String(n===variant));
@@ -88,6 +91,10 @@ const scenarios=(()=>{
    variants.append(button);
   }
   host.focus({preventScroll:true});
+  if(assembly){
+   mount(Object.values(screens).find(s=>s.assemblyVariant===variant),frame,null);
+   return;
+  }
   if(isReceipt(item.id)&&variant===1){renderReceipt(frame,item.id,{loop:true});return;}
   if(item.id===terminalWait||item.id===terminalError||item.id===freePayment){previewCheckout(frame,item.id);return;}
   if(OrderUI.previews.includes(item)){OrderUI.preview(frame,item);return;}
