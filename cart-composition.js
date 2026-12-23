@@ -17,7 +17,7 @@ const KioskComposition=(()=>{
   return [...grouped].map(([label,values])=>({text:label+': '+values.join(', '),removed:label==='Убрать'}));
  }
  function itemLines(item,models){
-  if(item.kind==='combo'&&item.combo){const combo=models.find(p=>p.id===item.productId);if(combo?.combo){const lines=[];item.combo.choices.forEach((choice,i)=>{const option=combo.combo[i]?.options[choice];if(!option)return;lines.push({text:option.name,removed:false});const component=item.combo.items?.[i];if(component)lines.push(...groupsForItem(component,models).filter(group=>group.key!=='size').map(groupLine));});return lines;}}
+  if(item.kind==='combo'&&item.combo){const combo=models.find(p=>p.id===item.productId);if(combo?.combo){const lines=[];item.combo.choices.forEach((choice,i)=>{if(combo.combo[i]?.omitted)return;const option=combo.combo[i]?.options[choice];if(!option)return;lines.push({text:option.name,removed:false});const component=item.combo.items?.[i];if(component)lines.push(...groupsForItem(component,models).filter(group=>group.key!=='size').map(groupLine));});return lines;}}
   const groups=groupsForItem(item,models);return groups.length?groups.map(groupLine):legacyLines(item,models);
  }
  return {productGroups,groupsForItem,itemLines,plainText};

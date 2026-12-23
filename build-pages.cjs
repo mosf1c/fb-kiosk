@@ -5,7 +5,7 @@ const root = __dirname;
 const output = path.join(root, 'dist');
 const files = [
   'index.html', 'product.html', 'kiosk.css', 'style.css',
-  'kiosk.js', 'kiosk-live.js', 'app.js', 'physics.js',
+  'kiosk.js', 'combo.js', 'combo.css', 'kiosk-live.js', 'app.js', 'physics.js',
   'cart-extras.js', 'cart-composition.js', 'ui-cta.js', 'english.js', 'dialogs.js', 'order-ui.js', 'lucky.js', 'lucky.css', 'dialogs.css', 'screensaver.js', 'scenarios.js', 'mini-screen.js',
   'draft-data/screens.json', 'draft-data/products.json', 'draft-data/drinks.json'
 ];

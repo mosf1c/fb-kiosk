@@ -4,7 +4,7 @@ const shell=document.querySelector('#product-shell'),productFrame=document.query
 const preview=new URLSearchParams(location.search).has('preview');
 let screens,drinks,currentId='525:15907',currentContexts=[],phone='',editIndex=null,effectMode=1;
 let cart=[];try{const saved=JSON.parse(localStorage.getItem('kiosk-draft-cart')||'[]');if(Array.isArray(saved))cart=saved.filter(x=>x&&Number.isFinite(x.price)&&Number.isFinite(x.quantity));}catch{}
-let catalogOffset=0,editingCombo=false,comboConfig=null,comboAsk=true,comboBurgerIndex=null,comboDrinkIndex=null;
+let catalogOffset=0,editingCombo=false;
 let burgersExpanded=false,requestedCategory=null;
 const sections=[["534:5853",0],["534:5863",717],["534:5886",2686],["534:5897",3353],["534:5909",4045],["534:5920",4762],["534:5967",5166],["534:5986",6434],["534:5938",6813],["534:5949",7505],["534:5928",8222],["534:5993",8914],["catalog:drinks-hot",10570],["534:5960",11237],["catalog:beer",11616],["534:6024",12333],["534:6038",13338]];
 const categoryY={"НОВИНКИ":0,"БУРГЕРЫ":717,"Фирменные":717,"С курицей и рыбой":2686,"Стандартные":3353,"Джуниор":4045,"Special":4762,"КОМБО":5166,"АКЦИИ":6434,"РОЛЛЫ":6813,"КАРТОШКА":7505,"ЗАКУСКИ":8222,"НАПИТКИ":8914,"Горячие":10570,"Холодные":8914,"САЛАТЫ":11237,"ПИВО":11616,"СОУСЫ":12333,"РАЗНОЕ":13338};
@@ -93,7 +93,6 @@ function productRoute(name){
  const clean=name.replace(/[\u2028\n]/g,' ').replace(/\s+/g,' ').toLowerCase();
  if(clean.includes('эвервесс кола'))return ()=>show('525:18531');
  if(clean.includes('клубничный')&&clean.includes('чай'))return ()=>show('525:14536');
- if(clean==='прайм комбо')return ()=>{comboConfig=null;comboBurgerIndex=null;comboDrinkIndex=null;comboAsk=true;show('539:24569')};
  return null;
 }
 function refreshLanguage(){
@@ -167,7 +166,6 @@ function wireProduct(ctx){
 }
 function addItem(item){if(editIndex!==null){cart[editIndex]=item;editIndex=null}else cart.push(item);save();}
 function openBurger(reset=true,tab){shell.hidden=false;if(reset)productFrame.contentWindow.postMessage({type:'prepare-product',item:editIndex!==null?cart[editIndex]:null,tab},location.origin);}
-function openComboBurger(){editingCombo=true;shell.hidden=false;productFrame.contentWindow.postMessage({type:'prepare-product',item:comboConfig?{config:comboConfig}:null,tab:'add'},location.origin)}
 
 function wireCart(ctx){
  const scroll=ctx.data.nodes.find(n=>n.n==='Корзина / Вертикальная прокрутка');if(!scroll)return;
@@ -195,20 +193,6 @@ function wireAuth(ctx){
  // Success and error screens can be inspected through the screen gallery, without real account checks.
  bindText(ctx,'Успешно',()=>show('525:17215'));
 }
-function wireCombo(ctx){
- ctx.data.nodes.filter(n=>n.n==='Кнопка / Назад'||n.n==='Кнопка / Закрыть').forEach(n=>hit(ctx,n,()=>show('525:15907'),'Назад'));
- const cards=ctx.data.nodes.filter(n=>n.n.startsWith('Размер /'));
- const isDrink=ctx.data.id==='539:24649';
- if(isDrink){cards.forEach((n,i)=>{ctx.els.get(n.id).style.outline=comboDrinkIndex===i?'4px solid #fab41e':'none';hit(ctx,n,()=>{comboDrinkIndex=i;show('539:24649')},'Выбрать напиток '+(descendants(ctx,n.id).find(c=>c.n==='Название')?.text||i))});}
- else{cards.forEach((n,i)=>{ctx.els.get(n.id).style.outline=comboBurgerIndex===i?'4px solid #fab41e':'none';if(i===0&&comboBurgerIndex===0&&ctx.data.id==='525:18670')return;hit(ctx,n,()=>{comboBurgerIndex=i;comboAsk=i===0;show('525:18670')},'Выбрать '+(i?'Мегапраймбургер':'Праймбургер'))});
-  if(comboBurgerIndex===0)bindText(ctx,'Изменить',openComboBurger);else bindText(ctx,'Изменить',()=>{comboBurgerIndex=0;comboAsk=true;show('525:18670')});
- }
- bindText(ctx,'Нет',()=>{comboAsk=false;show('525:18670')});bindText(ctx,'Да',openComboBurger);
- if(!comboAsk)for(const n of ctx.data.nodes.filter(n=>n.text==='Изменить состав?')){const box=ctx.map.get(ctx.map.get(n.p)?.p);if(box&&box.w<500)ctx.els.get(box.id).hidden=true;else ctx.els.get(n.p).hidden=true;}
- bindText(ctx,'Бургер',()=>show(comboBurgerIndex===null?'539:24569':'525:18670'));bindText(ctx,'Закуска',null,'Нет экрана выбора закуски комбо и правил доплаты');bindText(ctx,'Напиток',()=>show('539:24649'));bindText(ctx,'Продолжить',null,'Нет шага выбора закуски комбо');bindText(ctx,'В корзину за',null,'Не выбран полный состав комбо: нет шага закуски');
- const drinkExtras=[0,20,0,30,0,0,30];const comboPrice=619+(comboBurgerIndex===1?80:0)+(comboDrinkIndex===null?0:drinkExtras[comboDrinkIndex]);
- for(const n of ctx.data.nodes.filter(n=>n.text==='619 ₽'))ctx.els.get(n.id).textContent=fmt(comboPrice);
-}
 function wirePayment(ctx){bindText(ctx,'В корзину',()=>show('543:25245'));bindText(ctx,'Войти в аккаунт',()=>show('545:26180'));
  if(!preview)for(const n of ctx.data.nodes.filter(n=>n.text&&/^\d[\d\s ]* ₽$/.test(n.text)))ctx.els.get(n.id).textContent=fmt(total());
  ctx.data.nodes.filter(n=>n.n.startsWith('Способ оплаты /')).forEach(n=>hit(ctx,n,null,n.n,'Нет следующего экрана оплаты. Реальная оплата отключена'));
@@ -219,6 +203,7 @@ function show(id,data=screens[id]){
  document.title=kioskLanguage()==='en'?kioskText('Франклинс Бургер — Киоск'):screens[id].name+' — Киоск';
  if(preview&&(id===terminalWait||id===terminalError||id===freePayment)){previewCheckout(screenHost,id);return;}
  if(isReceipt(id)){renderReceipt(screenHost,id);return;}
+ if(data.comboView){ComboUI.render(screenHost,id,preview);return;}
  const ctx=mount(data,screenHost);
  if(!preview){const catalogContexts=[...currentContexts];alignCatalogRows(catalogContexts);document.fonts?.ready.then(()=>alignCatalogRows(catalogContexts));}
  document.querySelectorAll('.catalog-scroll').forEach(el=>el.scrollTop=catalogOffset);
@@ -227,7 +212,6 @@ function show(id,data=screens[id]){
   if(screens[id].name.includes('Экран товара')){draftQuantity=1;colaSize=id==='519:10617'?0:null;wireProduct(ctx)}
   if(screens[id].name.includes('Корзина'))wireCart(ctx);
   if(screens[id].name.includes('Вход')||screens[id].name.includes('Регистрация'))wireAuth(ctx);
-  if(screens[id].name.includes('K-030'))wireCombo(ctx);
   if(screens[id].name.includes('K-070'))wirePayment(ctx);
   if(screens[id].name.includes('K-071'))wireTerminal(ctx);
   currentContexts.forEach(context=>{context.data.nodes.filter(n=>n.n==='Кнопка / Информация о товаре').forEach(n=>{if(!context.els.get(n.id).dataset.bound)hit(context,n,null,'Информация о товаре','Нет экрана КБЖУ')});disableUnbound(context)});
@@ -250,7 +234,8 @@ function route(){
  }
  const params=new URLSearchParams(location.hash.slice(1));
  if(preview){
-  const id=params.get('screen')==='828:34492'?orderSuccess:params.get('screen');
+  const requested=params.get('screen');
+  const id=requested==='828:34492'?orderSuccess:ComboUI.resolve(requested);
   const orderView=OrderUI.previews.find(item=>item.id===id);
   if(orderView){screenHost.replaceChildren();OrderUI.preview(screenHost,orderView);document.title=orderView.name;return;}
   const start=startPreviews.find(item=>item.id===(id==='809:81262'?'918:53602':id));

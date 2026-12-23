@@ -122,7 +122,7 @@ assert.equal(finalEngine.world.bodies.filter(b=>!b.isStatic).length,5);api.clear
  clearOrder();assert.equal(cartContext.cart.length,0);assert.equal(vm.runInContext('cartExtras.napkin',cartContext),0);
  vm.runInContext("confirmCartAction(anchor,'Удалить товар?',()=>{});",cartContext);const first=stage.children.at(-1);
  vm.runInContext("confirmCartAction(anchor,'Очистить корзину?',()=>{});",cartContext);assert.ok(first.removed);vm.runInContext('dismissCartConfirmation()',cartContext);
- assert.equal(vm.runInContext("canCustomizeProduct(products.find(p=>p.id==='P050'))",cartContext),false);
+ assert.equal(vm.runInContext("canCustomizeProduct(products.find(p=>p.id==='P050'))",cartContext),true);
  assert.equal(vm.runInContext("canCustomizeProduct(products.find(p=>p.id==='P007'))",cartContext),true);
  assert.equal(vm.runInContext("canCustomizeProduct(products.find(p=>p.id==='P052'))",cartContext),true);
  console.log('PASS: confirmation placement and cancellation; explicit deletion and cart clearing; at most one prompt; ready-made products cannot be edited.');

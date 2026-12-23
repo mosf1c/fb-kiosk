@@ -65,14 +65,14 @@ const scenarios=(()=>{
    const [code,...parts]=item.name.replace(/^`/,'').split(' / ');
    button.append(element('span','scenario-code',code),element('span','',parts.join(' / ')));
    if(item===receipt)button.append(element('span','scenario-count','1 · 2 · 3'));
-   if(item.assemblyVariant)button.append(element('span','scenario-count','1 · 2'));
-   button.onclick=()=>select(item,item.assemblyVariant||1);
+   button.onclick=()=>select(item,1);
    list.append(button);
   }
   menu.replaceChildren(header,list);
   if(id==='809:81262')id='918:53602';
-  const item=id==='K-030'?items.find(s=>s.assemblyVariant===1):id==='K-072'||id==='828:34492'?receipt:items.find(s=>s.id===id);
-  if(item)select(item,id!=='K-030'&&item.assemblyVariant||variant);
+  id=ComboUI.resolve(id);
+  const item=id==='K-072'||id==='828:34492'?receipt:items.find(s=>s.id===id);
+  if(item)select(item,variant);
   else showMenu();
  }
  function select(item,variant){
@@ -80,11 +80,11 @@ const scenarios=(()=>{
   menu.hidden=true;
   toolbar.hidden=false;
   variants.replaceChildren();
-  const assembly=!!item.assemblyVariant;
+  const assembly=!!item.comboView;
   variants.classList.toggle('assembly-variants',assembly);
-  const count=assembly?2:item.id===orderSuccess?3:1;
+  const count=assembly?0:item.id===orderSuccess?3:1;
   if(!Number.isInteger(variant)||variant<1||variant>count)variant=1;
-  updateLink(assembly?'K-030':item.id===orderSuccess?'K-072':item.id,variant);
+  updateLink(item.id===orderSuccess?'K-072':item.id,variant);
   for(let n=1;n<=count;n++){
    const button=element('button','',String(n));
    button.setAttribute('aria-pressed',String(n===variant));
@@ -93,7 +93,7 @@ const scenarios=(()=>{
   }
   host.focus({preventScroll:true});
   if(assembly){
-   mount(Object.values(screens).find(s=>s.assemblyVariant===variant),frame,null);
+   ComboUI.render(frame,item.id,true);
    return;
   }
   if(isReceipt(item.id)&&variant===1){renderReceipt(frame,item.id,{loop:true});return;}
