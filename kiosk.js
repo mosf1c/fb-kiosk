@@ -218,6 +218,7 @@ function show(id,data=screens[id]){
  }
 }
 const startPreviews=[
+ ...Upsell.previews,
  {id:'809:82611',name:'K-000 / Способ получения / На подносе',mode:'tray'},
  {id:'809:82721',name:'K-000 / Способ получения / В пакете',mode:'takeaway'},
  {id:'918:53602',name:'K-000 / Таймер'}
@@ -242,7 +243,8 @@ function route(){
   if(start){
    show('525:15907');
    document.title=start.name;
-   if(start.mode)KioskDialogs.serving(screenHost,{mode:start.mode});
+   if(start.upsell)Upsell.preview(screenHost,start);
+   else if(start.mode)KioskDialogs.serving(screenHost,{mode:start.mode});
    else KioskDialogs.idleWarning(screenHost);
   }else{
    show(Object.hasOwn(screens,id)?id:'525:15907');

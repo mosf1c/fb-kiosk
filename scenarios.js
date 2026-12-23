@@ -29,6 +29,7 @@ const scenarios=(()=>{
 
  function clearFrame(){
   cleanup?.();cleanup=null;
+  frame.inert=true;
   frame.replaceChildren();
  }
  function close(){
@@ -81,7 +82,6 @@ const scenarios=(()=>{
   toolbar.hidden=false;
   variants.replaceChildren();
   const assembly=!!item.comboView;
-  variants.classList.toggle('assembly-variants',assembly);
   const count=assembly?0:item.id===orderSuccess?3:1;
   if(!Number.isInteger(variant)||variant<1||variant>count)variant=1;
   updateLink(item.id===orderSuccess?'K-072':item.id,variant);
@@ -92,7 +92,14 @@ const scenarios=(()=>{
    variants.append(button);
   }
   host.focus({preventScroll:true});
+  if(item.upsell){
+   frame.inert=false;
+   mount(screens['525:15907'],frame,null);
+   Upsell.preview(frame,item);
+   return;
+  }
   if(assembly){
+   frame.inert=false;
    ComboUI.render(frame,item.id,true);
    return;
   }

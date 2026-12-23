@@ -216,7 +216,32 @@ const KioskDialogs=(()=>{
   update(remaining);
   return {update,close:()=>overlay.remove()};
  }
- return {open,close,language,facts,serving,idleWarning};
+ // Native touch scrolling also works on the kiosk. Support dragging with a mouse in the prototype.
+ function scrollList(area,rail){
+  let start;
+  area.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='mouse'&&e.button===0)start={id:e.pointerId,y:e.clientY,top:area.scrollTop};
+  });
+  area.addEventListener('pointermove',e=>{
+   if(!start||start.id!==e.pointerId||!e.buttons)return;
+   const delta=(e.clientY-start.y)*area.offsetHeight/area.getBoundingClientRect().height;
+   if(Math.abs(delta)>6||area.hasPointerCapture(e.pointerId)){
+    area.setPointerCapture(e.pointerId);area.scrollTop=start.top-delta;
+   }
+  });
+  area.addEventListener('pointerup',()=>start=null);
+  area.addEventListener('pointercancel',()=>start=null);
+  if(!rail)return;
+  const range=area.scrollHeight-area.clientHeight;
+  rail.hidden=range<=0;
+  if(range<=0)return;
+  const thumb=rail.firstElementChild,track=rail.clientHeight;
+  const h=Math.max(52,Math.round(track*area.clientHeight/area.scrollHeight));
+  thumb.style.height=h+'px';
+  area.onscroll=()=>thumb.style.top=(track-h)*area.scrollTop/range+'px';
+  area.onscroll();
+ }
+ return {scrollList,open,close,language,facts,serving,idleWarning};
 })();
 
 // Slash-separated weights in the source list the components of one serving.

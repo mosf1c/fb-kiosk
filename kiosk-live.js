@@ -311,7 +311,29 @@ function wireScenarioLogo(ctx){
  }
  for(const n of ctx.data.nodes.filter(n=>n.n==='Frame 1295'&&n.w===272&&n.h===96))hit(ctx,n,tap,'Сценарии');
 }
-addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==productFrame.contentWindow)return;if(e.data?.type==='product-ready'&&e.data.requestId===productRequest&&!shell.hidden){productFrame.onload=null;shell.classList.remove('product-loading');}if(e.data?.type==='product-error'&&e.data.requestId===productRequest&&!shell.hidden)shell.querySelector('.loading-error').hidden=false;if(e.data?.type==='close-product')closeProductShell();if(e.data?.type==='add-product'){shell.hidden=true;if(editingCombo){comboState.items[comboState.step]=structuredClone(e.data.item);editingCombo=false;show(ComboUI.main);}else{const returnTo=editIndex!==null?productReturn:null;addItem(e.data.item);show(returnTo||catalogHome());}}});
+addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==productFrame.contentWindow||shell.hidden)return;
+ const type=e.data?.type;
+ if(type==='product-ready'&&e.data.requestId===productRequest){
+  productFrame.onload=null;
+  shell.classList.remove('product-loading');
+ }
+ if(type==='product-error'&&e.data.requestId===productRequest)shell.querySelector('.loading-error').hidden=false;
+ if(type==='close-product')return closeProductShell();
+ if(type!=='add-product')return;
+ shell.hidden=true;
+ const {item}=e.data;
+ if(editingCombo){
+  comboState.items[comboState.step]=structuredClone(item);
+  editingCombo=false;
+  show(ComboUI.main);
+  return;
+ }
+ const editing=editIndex!==null;
+ addItem(item);
+ show(editing?productReturn:catalogHome());
+ if(!editing)Upsell.afterProduct(item.productId);
+});
 let navigationMoving=false,scrollSettle;
 function wireCatalog(ctx){
  const root=ctx.data.nodes[0];

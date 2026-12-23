@@ -9,7 +9,7 @@ const miniScreen=(()=>{
  const shadow=backdrop.attachShadow({mode:'open'});
  const view=document.createElement('div');
  let active=false,source=null,copies,cleanup;
- const scrollable='.catalog-scroll,.cart-working,.bundle-options,.bundle-list,.panels,.dialog-content,[data-name="Sidebar"]';
+ const scrollable='.catalog-scroll,.cart-working,.upsell-list,.bundle-options,.bundle-list,.panels,.dialog-content,[data-name="Sidebar"]';
 
  function syncScroll({target}){
   const copy=copies.get(target);

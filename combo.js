@@ -12,7 +12,7 @@ function startCombo(product,item=null){
 }
 
 const ComboUI=(()=>{
- const main='939:46778',replacement='939:46857';
+ const main='939:46778',many='941:57314',replacement='939:46857',manyReplacements='942:57408';
  const resolve=id=>['K-030','539:24569','525:18670','539:24649','897:44173'].includes(id)?main:id;
  const icon=src=>{const img=element('img');img.src=src;img.alt='';img.draggable=false;return img;};
  const money=n=>n?(n>0?'+':'')+fmt(n):'';
@@ -106,7 +106,7 @@ const ComboUI=(()=>{
    minus.disabled=state.quantity<=1;plus.disabled=state.quantity>=99;
    const total=demo?796:comboPrice()*state.quantity;
    const previous=demo?884:separatePrice(state)*state.quantity;
-   renderKioskCta(add,'В корзину за',fmt(total),previous>total?fmt(previous):null);
+   renderKioskCta(add,'Добавить за',fmt(total),previous>total?fmt(previous):null);
   }
   function change(delta){
    state.quantity=Math.max(1,Math.min(99,state.quantity+delta));
@@ -117,23 +117,6 @@ const ComboUI=(()=>{
   update();counter.append(minus,number,plus);bar.append(back,counter,add);
   return bar;
  }
- // Native touch scrolling also works on the kiosk. Support dragging with a mouse in the prototype.
- function drag(area){
-  let start;
-  area.addEventListener('pointerdown',e=>{
-   if(e.pointerType==='mouse'&&e.button===0)start={id:e.pointerId,y:e.clientY,top:area.scrollTop};
-  });
-  area.addEventListener('pointermove',e=>{
-   if(!start||start.id!==e.pointerId||!e.buttons)return;
-   const delta=(e.clientY-start.y)*area.offsetHeight/area.getBoundingClientRect().height;
-   if(Math.abs(delta)>6||area.hasPointerCapture(e.pointerId)){
-    area.setPointerCapture(e.pointerId);area.scrollTop=start.top-delta;
-   }
-  });
-  area.addEventListener('pointerup',()=>start=null);
-  area.addEventListener('pointercancel',()=>start=null);
- }
-
  function picker(root,state,index,demo){
   const {name,options}=state.product.combo[index];
   const titles={Основа:'Выберите основу',Закуска:'Выберите закуску',Напиток:'Выберите напиток'};
@@ -168,60 +151,73 @@ const ComboUI=(()=>{
   select(choice);
   const rail=element('div','bundle-rail'),thumb=element('div','bundle-thumb');
   rail.append(thumb);
-  area.append(grid);drag(area);
+  area.append(grid);
   dialog.append(title,closeButton(dismiss),area,rail,actions);
   overlay.append(dialog);root.append(overlay);
-  const range=area.scrollHeight-area.clientHeight;
-  rail.hidden=range<=0;
-  if(range>0){
-   const h=demo?380:Math.max(52,736*area.clientHeight/area.scrollHeight);
-   thumb.style.height=h+'px';
-   const sync=()=>thumb.style.top=(736-h)*area.scrollTop/range+'px';
-   area.onscroll=sync;
-   if(!demo&&choice>=6)area.scrollTop=Math.floor(choice/3)*313;
-   sync();
+  KioskDialogs.scrollList(area,rail);
+  if(!rail.hidden){
+   const selected=grid.children[choice];
+   if(!demo&&selected.offsetTop+selected.offsetHeight>area.clientHeight){
+    area.scrollTop=selected.offsetTop-(area.clientHeight-selected.offsetHeight)/2;
+   }
+   area.onscroll();
   }
   if(!demo)ok.focus({preventScroll:true});
   dialog.onkeydown=e=>{if(e.key==='Escape')dismiss();};
  }
  // Fixed Figma examples are isolated from the editable menu and cart.
- function example(){
+ function example(id){
   const option=(name,image,extra=0)=>({name,image,extra});
   const drinks=[
    option('Фирменный чай','assets/menu-2e6f37e6e11f747c.png'),
    option('Клубничный холодный чай','assets/menu-61fc8b919d1ad251.png',19),
    option('Лимонад Пряная мята','assets/menu-a7eb2b3a1a3feb27.png',40),
    option('Мохито Лимонад малина','assets/menu-a011c101a3122984.png',40),
-   option('Айс Капучино','assets/menu-8a71f1cb20a6e769.png'),
-   option('Эвервесс Кола','assets/menu-ecae1c0b927b76e5.png')
+   option('Айс Капучино','assets/menu-8a71f1cb20a6e769.png',40),
+   option('Эвервесс Кола','assets/menu-ecae1c0b927b76e5.png'),
+   option('Фрустайл Апельсин','assets/menu-072.png',40),
+   option('Фрустайл Лимон-Лайм','assets/menu-0edf08cb0ea8895e.png',40),
+   option('Чай Липтон','assets/menu-c556262c798d7de1.png')
   ];
   drinks[1].rowName='Фирменный клубничный чай';
   const sample=(name,image)=>({demoSwap:true,options:[{...option(name,image),demoEdit:true}]});
   const combo=[sample('Праймбургер','assets/menu-99e546bc18ee237a.png'),
    sample('Картошка фри мал.','assets/menu-044.png'),
-   {name:'Напиток',options:[...drinks,...drinks.slice(3)]}];
+   {name:'Напиток',options:id===manyReplacements?drinks:drinks.slice(0,3)}];
   const group=(key,label,...names)=>({key,label,options:names.map(name=>({name,quantity:1}))});
   const burger={extraPrice:177,modifierGroups:[group('add','Добавить','Бекон','Сыр x 2'),
    group('sauce','Соусы','Кетчуп','Чипотле'),group('remove','Убрать','Маринованные огурцы')]};
-  return {product:{name:'Прайм комбо',combo},quantity:1,choices:[0,0,1],items:[burger],scroll:0};
+  const state={product:{name:'Прайм комбо',combo},quantity:1,choices:[0,0,1],items:[burger],scroll:0};
+  if(id===many){
+   combo.push({demoSwap:true,options:[option('Соус кетчуп','assets/menu-f6f279e08e86a542.png')]});
+   state.choices.push(0);
+   state.items=[];
+   state.product.subtitle='Бургер, закуска, напиток и соус';
+  }
+  return state;
  }
  function render(host,id,demo){
-  const state=demo?example():comboState;
+  const state=demo?example(id):comboState;
   const root=element('section','bundle'),surface=element('div','bundle-surface');
-  root.dataset.id=id;root.inert=demo;
+  root.dataset.id=id;
   const list=element('div','bundle-list'),header=element('div','bundle-header');
   header.append(element('div','bundle-title',state.product.name),
-   element('div','bundle-subtitle',subtitle(state.product.id)),closeButton(closeScreen));
+   element('div','bundle-subtitle',state.product.subtitle||subtitle(state.product.id)),closeButton(closeScreen));
   const rows=element('div','bundle-rows');
   state.product.combo.forEach((step,i)=>{
    if(!step.omitted)rows.append(makeRow(state,i,index=>picker(root,state,index,false)));
   });
-  list.append(header,rows);
-  surface.append(list,footer(state,demo));root.append(surface);host.append(root);
+  list.append(rows);
+  surface.append(header,list,footer(state,demo));root.append(surface);host.append(root);
   list.scrollTop=state.scroll;
   list.onscroll=()=>state.scroll=list.scrollTop;
-  drag(list);
-  if(demo&&id===replacement)picker(root,state,2,true);
+  KioskDialogs.scrollList(list);
+  if(demo){
+   if(id===replacement||id===manyReplacements)picker(root,state,2,true);
+   // Allow scrolling without opening another screen or changing a real order.
+   root.classList.add('bundle-preview');
+   for(const control of root.querySelectorAll('button'))control.inert=true;
+  }
  }
  return {main,resolve,render};
 })();
