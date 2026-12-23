@@ -42,6 +42,8 @@
 .bundle-choice[aria-pressed=true] {outline-color:#fab41e}
 .bundle-choice img {width:232px;height:174px;object-fit:contain}
 .bundle-option-name {width:200px;height:50px;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bundle-grid.long-titles .bundle-choice {height:322px}
+.bundle-grid.long-titles .bundle-option-name {height:75px;-webkit-line-clamp:3}
 .bundle-option-price {height:25px;color:#777}
 .bundle-rail {position:absolute;top:183px;right:52px;width:8px;height:736px;background:#f1f1f1;border-radius:16px;pointer-events:none}
 .bundle-thumb {position:absolute;background:#cbcbcb;width:100%;border-radius:16px}

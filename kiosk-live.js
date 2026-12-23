@@ -444,16 +444,17 @@ function alignCatalogRows(contexts){
  const sectionsOnPage=contexts.filter(ctx=>ctx.data.name.startsWith('Раздел /')&&ctx.els.get(ctx.data.id)?.isConnected);if(!sectionsOnPage.length)return;
  const heights=new Map(),oldStarts=sections.map(([id,y])=>[id,y]);let content;
  for(const ctx of sectionsOnPage){
+  const lineLimit=ctx.data.titleLines||2;
   const rows=new Map();
   for(const card of ctx.data.nodes.filter(n=>n.w===232&&n.t==='INSTANCE')){
    const desc=descendants(ctx,card.id),title=desc.find(n=>n.n==='Название'&&n.text!==undefined),price=desc.find(n=>n.n==='Цена'&&n.text===undefined);if(!title||!price)continue;
-   const label=ctx.els.get(title.id);Object.assign(label.style,{height:'auto',minHeight:'25px',maxHeight:'50px',lineHeight:'25px',display:'-webkit-box',webkitBoxOrient:'vertical',webkitLineClamp:'2',overflow:'hidden'});
+   const label=ctx.els.get(title.id);Object.assign(label.style,{height:'auto',minHeight:'25px',maxHeight:lineLimit*25+'px',lineHeight:'25px',display:'-webkit-box',webkitBoxOrient:'vertical',webkitLineClamp:String(lineLimit),overflow:'hidden'});
    if(!rows.has(card.p))rows.set(card.p,[]);rows.get(card.p).push({card,title,price,label});
   }
   let y=0,list;
   const ordered=[...rows.entries()].sort(([a],[b])=>ctx.map.get(a).y-ctx.map.get(b).y);
   for(const [index,[rowId,cards]]of ordered.entries()){
-   const titleHeight=Math.min(50,Math.max(25,...cards.map(({label})=>label.offsetHeight))),row=ctx.map.get(rowId);let rowHeight=0;list=ctx.map.get(row.p);
+   const titleHeight=Math.min(lineLimit*25,Math.max(25,...cards.map(({label})=>label.offsetHeight))),row=ctx.map.get(rowId);let rowHeight=0;list=ctx.map.get(row.p);
    for(const {card,title,price,label}of cards){
     const area=ctx.map.get(title.p),body=ctx.map.get(area.p),priceTop=area.y+titleHeight+16,bodyHeight=priceTop+price.h+16,height=body.y+bodyHeight;
     label.style.height=titleHeight+'px';ctx.els.get(area.id).style.height=titleHeight+'px';ctx.els.get(price.id).style.top=priceTop+'px';ctx.els.get(body.id).style.height=bodyHeight+'px';ctx.els.get(card.id).style.height=height+'px';rowHeight=Math.max(rowHeight,height);
@@ -465,7 +466,14 @@ function alignCatalogRows(contexts){
  let top=0;const changed=new Map();
  for(const [index,entry]of sections.entries()){const id=entry[0];changed.set(oldStarts[index][1],top);entry[1]=top;const ctx=sectionsOnPage.find(ctx=>ctx.data.id===id);if(ctx)ctx.els.get(id).style.top=top+'px';top+=heights.get(id)||screens[id].nodes[0].h;}
  for(const key of Object.keys(categoryY))if(changed.has(categoryY[key]))categoryY[key]=changed.get(categoryY[key]);
- if(content){content.style.height=(top+catalogBottomSpace)+'px';const scroll=content.parentElement;if(scroll?.dispatchEvent)scroll.dispatchEvent(new Event('scroll'));}
+ if(content){
+  const scroll=content.parentElement;
+  // Even a short last section must be able to reach the sticky heading.
+  const lastHeight=top-sections.at(-1)[1];
+  const space=Math.max(catalogBottomSpace,(scroll?.clientHeight||0)-lastHeight);
+  content.style.height=(top+space)+'px';
+  if(scroll?.dispatchEvent)scroll.dispatchEvent(new Event('scroll'));
+ }
 }
 function logout(){resetGames();clearTimeout(authTimer);sessionStorage.removeItem('kiosk-authorized');sessionStorage.removeItem('kiosk-use-points');sessionStorage.removeItem('kiosk-phone');phone='';const name=screens[currentId].name;show(name.includes('Корзина')?'543:25245':name.includes('K-070')?'580:19408':catalogHome());}
 function paintAccount(ctx){

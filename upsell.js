@@ -11,8 +11,9 @@ const Upsell=(()=>{
   {id:'950:63525',name:'K-013 / Каталог / Апсейл / Соусы',upsell:'sauces'}
  ];
  function afterProduct(id){
-  const category=products.find(product=>product.id===id)?.category.split(' / ')[0];
-  if(category==='Бургеры')openOffer(screenHost,'drinks');
+  const product=products.find(p=>p.id===id);
+  const category=product?.category.split(' / ')[0];
+  if(category==='Бургеры'||product?.upsell==='burger')openOffer(screenHost,'drinks');
   if(category==='Закуски'||category==='Картошка')openOffer(screenHost,'sauces');
  }
  function snapshot({product,variant,quantity}){

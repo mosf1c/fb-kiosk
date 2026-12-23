@@ -137,6 +137,7 @@ const ComboUI=(()=>{
   const actions=element('div','bundle-confirm'),ok=button('bundle-accept',undefined,confirm);
   actions.append(button('bundle-cancel','Отмена',dismiss),ok);
   const area=element('div','bundle-options'),grid=element('div','bundle-grid');
+  if(state.product.category==='Завтраки'&&name==='Основа')grid.classList.add('long-titles');
   function select(n){
    choice=n;
    [...grid.children].forEach((el,j)=>el.setAttribute('aria-pressed',String(j===n)));
